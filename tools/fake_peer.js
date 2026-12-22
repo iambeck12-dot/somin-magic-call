@@ -57,6 +57,8 @@
       var call = new FakeCall(this, m.from);
       this._conns['call-' + m.from] = call;
       this._emit('call', call);
+      // 가짜 상대 화면: 테스트용 가상 카메라 스트림을 상대 스트림처럼 전달
+      setTimeout(function(){ if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){ navigator.mediaDevices.getUserMedia({ video:true }).then(function(s){ call._emit('stream', s); }).catch(function(){}); } }, 300);
     } else if(m.t === 'callclose'){
       var c4 = this._conns['call-' + m.from]; if(c4) c4._emit('close');
     }
@@ -76,6 +78,7 @@
     var call = new FakeCall(this, targetId);
     var self = this;
     setTimeout(function(){ BC.postMessage({ t:'call', to: targetId, from: self.id }); }, 30);
+    setTimeout(function(){ if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){ navigator.mediaDevices.getUserMedia({ video:true }).then(function(s){ call._emit('stream', s); }).catch(function(){}); } }, 300);
     return call;
   };
   FakePeer.prototype.destroy = function(){
