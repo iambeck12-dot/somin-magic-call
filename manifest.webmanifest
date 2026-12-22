@@ -1,0 +1,17 @@
+{
+  "name": "소민이 마법 영상통화",
+  "short_name": "마법 영상통화",
+  "description": "5살 소민이를 위한 마법 보석함 요정 영상통화 놀이 — 요정과 놀고, 아빠·엄마와 실시간 영상통화와 비밀 요정 리모컨",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFE4F1",
+  "theme_color": "#FF69B4",
+  "lang": "ko",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,1461 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>소민이 마법 영상통화</title>
+<meta name="description" content="5살 소민이를 위한 마법 보석함 요정 영상통화 놀이">
+<meta name="theme-color" content="#FF69B4">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="마법 영상통화">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pink:#FF69B4; --pink-deep:#E05297; --pink-dark:#C2185B; --pink-soft:#FFD6E8;
+  --gold:#FFD166; --sky:#7CE0F9; --purple:#B79CF5; --purple-deep:#5E38A3;
+  --case:#FFF5F9; --text:#8A2458;
+}
+*{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ margin:0; padding:0; height:100%; overflow:hidden; overscroll-behavior:none; background:#FFE4F1; }
+body{ font-family:'Jua','Cafe24 Ssurround','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif; color:var(--text); touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+button{ font-family:inherit; }
+.screen{ position:fixed; inset:0; display:none; flex-direction:column; overflow:hidden; }
+.screen.active{ display:flex; }
+
+/* ============ 공통 효과 ============ */
+.fx{ position:fixed; inset:0; pointer-events:none; z-index:60; overflow:hidden; }
+.sticker{ position:absolute; transform:translate(-50%,-50%) scale(.3); opacity:0; animation:fly 1.15s cubic-bezier(.2,.7,.3,1) forwards; will-change:transform,opacity; pointer-events:none; text-shadow:0 2px 6px rgba(255,255,255,.7); }
+@keyframes fly{
+  0%{ transform:translate(-50%,-50%) scale(.3); opacity:0; }
+  15%{ transform:translate(-50%,-50%) scale(1.15); opacity:1; }
+  70%{ opacity:1; }
+  100%{ transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); opacity:0; }
+}
+.strawberry-fly{ position:absolute; font-size:44px; transform:translate(-50%,-50%); animation:flyStraw .62s ease-in forwards; }
+@keyframes flyStraw{
+  from{ transform:translate(-50%,-50%) scale(1.2) rotate(-10deg); opacity:1; }
+  to{ transform:translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(.55) rotate(12deg); opacity:1; }
+}
+.flash{ position:absolute; inset:0; background:radial-gradient(circle,#fff 0%,#FFE4F1 70%); opacity:0; pointer-events:none; z-index:55; }
+.flash.on{ animation:flashAnim .6s ease-out; }
+@keyframes flashAnim{ 0%{opacity:0} 25%{opacity:.9} 100%{opacity:0} }
+.toast{ position:fixed; left:50%; bottom:96px; transform:translateX(-50%) translateY(10px); background:rgba(70,20,60,.92); color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:100; max-width:88vw; text-align:center; line-height:1.35; }
+.toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ============ 요정 SVG 애니메이션 ============ */
+.fairy{ width:100%; height:100%; display:block; overflow:visible; }
+.fairy .ex{ display:none; }
+.fairy[data-expr="happy"] .ex-happy,
+.fairy[data-expr="smile"] .ex-smile,
+.fairy[data-expr="surprised"] .ex-surprised,
+.fairy[data-expr="heart"] .ex-heart{ display:inline; }
+.fairy[data-expr="happy"] .ex-happy .eye{ animation:blink 4s infinite; transform-box:fill-box; transform-origin:center; }
+.fairy .blush{ opacity:.85; animation:blushPulse 2s ease-in-out infinite alternate; }
+.fairy .fairy-wings{ transform-box:fill-box; transform-origin:50% 55%; animation:wingflap .7s ease-in-out infinite alternate; }
+@keyframes bob{ from{ transform:translateY(3px); } to{ transform:translateY(-8px); } }
+@keyframes wingflap{ from{ transform:scaleX(.9); } to{ transform:scaleX(1.05); } }
+@keyframes blink{ 0%,92%,100%{ transform:scaleY(1); } 95%{ transform:scaleY(.12); } }
+@keyframes blushPulse{ from{ opacity:.55; } to{ opacity:.95; } }
+.fairy-bob{ animation:bob 2.8s ease-in-out infinite alternate; }
+.fairy-bob svg{ width:100%; height:100%; }
+.fairy-wrap{ position:relative; display:flex; align-items:center; justify-content:center; }
+.fairy-wrap.dancing{ animation:dance .42s ease-in-out infinite alternate; }
+@keyframes dance{ from{ transform:rotate(-7deg) translateY(-4px); } to{ transform:rotate(7deg) translateY(-10px); } }
+.pulse{ animation:pulseAnim .45s ease-out; }
+@keyframes pulseAnim{ 0%{ transform:scale(1); } 40%{ transform:scale(1.1); } 100%{ transform:scale(1); } }
+.tilt{ animation:tiltAnim .5s ease-in-out; }
+@keyframes tiltAnim{ 0%{ transform:rotate(0); } 30%{ transform:rotate(-10deg); } 65%{ transform:rotate(8deg); } 100%{ transform:rotate(0); } }
+.accessory{ position:absolute; left:50%; top:0; transform:translateX(-50%); display:none; pointer-events:none; z-index:6; }
+.accessory.show{ display:block; animation:popAcc .45s cubic-bezier(.2,1.6,.4,1) both; }
+.accessory svg{ width:100%; height:auto; display:block; }
+.accessory.crown{ width:50%; top:-2%; }
+.accessory.catears{ width:64%; top:3%; }
+@keyframes popAcc{ 0%{ transform:translateX(-50%) scale(0); } 60%{ transform:translateX(-50%) scale(1.12); } 100%{ transform:translateX(-50%) scale(1); } }
+.tt-pop{ animation:popScale .25s ease-out; }
+@keyframes popScale{ from{ transform:scale(.6); opacity:0; } to{ transform:scale(1); opacity:1; } }
+
+/* ============ 홈 ============ */
+.home-screen{ background:linear-gradient(180deg,#FFE4F1 0%,#FFB7D5 50%,#F48FB1 100%); align-items:center; justify-content:center; }
+.compact{ position:relative; width:min(92vw,420px); padding:16px 16px 20px; border-radius:36px; background:linear-gradient(180deg,#FFF8FC,#FFEAF4); border:4px solid #F9A8D4; box-shadow:0 18px 40px rgba(244,114,182,.38), inset 0 4px 10px rgba(255,255,255,.9); display:flex; flex-direction:column; gap:12px; align-items:center; }
+.mirror{ width:100%; height:112px; border-radius:26px; border:4px solid #FCD34D; background:radial-gradient(circle at 30% 30%,#FFFFFF 0%,#E0F2FE 60%,#BAE6FD 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; box-shadow:inset 0 3px 8px rgba(255,255,255,.9), 0 4px 10px rgba(186,230,253,.6); position:relative; overflow:hidden; }
+.mirror h1{ font-size:22px; color:#C2185B; margin:0; font-weight:400; letter-spacing:1px; }
+.mirror p{ margin:0; font-size:12px; color:#AD5C8A; }
+.mirror .shine{ position:absolute; font-size:18px; color:#fff; opacity:.95; animation:twinkle 1.8s ease-in-out infinite alternate; }
+.mirror .sh1{ top:8px; left:14px; }
+.mirror .sh2{ top:16px; right:18px; animation-delay:.6s; }
+.mirror .sh3{ bottom:10px; right:44px; animation-delay:1.1s; font-size:13px; }
+@keyframes twinkle{ from{ opacity:.25; transform:scale(.8) rotate(0); } to{ opacity:1; transform:scale(1.2) rotate(25deg); } }
+.fairy-grid{ display:grid; grid-template-columns:repeat(2,128px); gap:12px 22px; justify-content:center; margin-top:2px; }
+.fairy-cell{ display:flex; flex-direction:column; align-items:center; gap:5px; }
+.fairy-btn{ width:128px; height:128px; border-radius:50%; border:5px solid #fff; background:radial-gradient(circle at 35% 30%,#FFFFFF,#FFE4F1 70%); box-shadow:0 8px 0 #E05297, 0 12px 22px rgba(224,82,151,.35); padding:0; overflow:hidden; cursor:pointer; transition:transform .08s, box-shadow .08s; display:block; }
+.fairy-btn:active{ transform:translateY(4px); box-shadow:0 4px 0 #E05297, 0 6px 12px rgba(224,82,151,.3); }
+.fairy-btn[data-fairy="star"]{ box-shadow:0 8px 0 #E7A600, 0 12px 22px rgba(231,166,0,.3); }
+.fairy-btn[data-fairy="star"]:active{ box-shadow:0 4px 0 #E7A600, 0 6px 12px rgba(231,166,0,.25); }
+.fairy-btn[data-fairy="ribbon"]{ box-shadow:0 8px 0 #7C5AC7, 0 12px 22px rgba(124,90,199,.3); }
+.fairy-btn[data-fairy="ribbon"]:active{ box-shadow:0 4px 0 #7C5AC7, 0 6px 12px rgba(124,90,199,.25); }
+.fairy-name{ font-size:13px; font-weight:700; color:#C2185B; background:rgba(255,255,255,.75); border-radius:999px; padding:1px 10px; }
+.orb-btn{ width:128px; height:128px; border-radius:50%; border:5px solid #fff; background:radial-gradient(circle at 35% 30%,#E8DAFF 0%,#B79CF5 45%,#7C5AC7 100%); box-shadow:0 8px 0 #5E38A3, 0 12px 22px rgba(94,56,163,.35); display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0; cursor:pointer; transition:transform .08s, box-shadow .08s; }
+.orb-btn:active{ transform:translateY(4px); box-shadow:0 4px 0 #5E38A3; }
+.orb-emoji{ font-size:50px; line-height:1; animation:orbFloat 2.4s ease-in-out infinite alternate; }
+@keyframes orbFloat{ from{ transform:translateY(2px) rotate(-4deg); } to{ transform:translateY(-6px) rotate(4deg); } }
+.orb-text{ font-size:12px; color:#fff; font-weight:700; margin-top:2px; text-shadow:0 1px 2px rgba(94,56,163,.6); }
+.home-tip{ font-size:12px; color:#AD5C8A; margin:0; text-align:center; }
+
+/* ============ 상단 바/공통 버튼 ============ */
+.topbar{ display:flex; align-items:center; justify-content:space-between; padding:max(12px,env(safe-area-inset-top)) 14px 4px; gap:10px; z-index:20; position:relative; }
+.icon-btn{ width:48px; height:48px; border-radius:50%; border:3px solid #fff; background:rgba(255,255,255,.6); font-size:22px; font-weight:800; color:#C2185B; box-shadow:0 4px 10px rgba(194,24,91,.2); display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(6px); padding:0; line-height:1; }
+.icon-btn.hangup{ background:#FF5C8A; color:#fff; font-size:20px; }
+.pill{ background:rgba(255,255,255,.72); border:2px solid #fff; border-radius:999px; padding:6px 16px; font-weight:700; color:#C2185B; font-size:15px; backdrop-filter:blur(6px); white-space:nowrap; }
+
+/* ============ 혼자 노는 요정 영상통화 ============ */
+.solo-screen{ background:linear-gradient(180deg,#FFE4F1 0%,#FFB7D5 55%,#F48FB1 100%); }
+.solo-stage{ position:relative; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 16px; min-height:0; gap:6px; }
+.aura{ position:absolute; left:50%; top:44%; width:78vmin; height:78vmin; max-width:360px; max-height:360px; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.85) 0%,rgba(255,214,235,.45) 45%,rgba(255,214,235,0) 70%); animation:auraPulse 3s ease-in-out infinite alternate; pointer-events:none; }
+@keyframes auraPulse{ from{ opacity:.7; transform:translate(-50%,-50%) scale(.94); } to{ opacity:1; transform:translate(-50%,-50%) scale(1.04); } }
+.solo-stage .fairy-wrap{ width:min(66vw,280px); aspect-ratio:1; z-index:2; }
+.bubble{ position:relative; z-index:3; min-height:44px; max-width:88%; background:#fff; border:3px solid #F9A8D4; border-radius:20px; padding:9px 18px; font-size:17px; font-weight:700; color:var(--text); text-align:center; box-shadow:0 6px 16px rgba(244,114,182,.25); line-height:1.35; }
+.bubble:empty{ opacity:0; border-color:transparent; box-shadow:none; }
+.pip{ position:absolute; top:66px; right:14px; width:96px; height:128px; border-radius:24px; border:4px solid #fff; overflow:hidden; box-shadow:0 8px 18px rgba(224,82,151,.35); background:#FFD6E8; z-index:15; }
+.pip video{ width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:block; }
+.pip .mirror-fallback{ position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:radial-gradient(circle at 30% 25%,#FFFFFF 0%,#FFD6E8 45%,#F48FB1 100%); font-size:34px; }
+.pip.no-cam video{ display:none; }
+.pip.no-cam .mirror-fallback{ display:flex; }
+.dock{ display:flex; justify-content:center; gap:8px; padding:8px 10px max(14px,env(safe-area-inset-bottom)); z-index:20; }
+.action{ width:clamp(56px,15.5vw,64px); height:clamp(56px,15.5vw,64px); border-radius:50%; border:3px solid #fff; background:rgba(255,255,255,.85); backdrop-filter:blur(10px); box-shadow:0 6px 14px rgba(194,24,91,.22); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:24px; cursor:pointer; padding:0; transition:transform .08s; flex:0 0 auto; line-height:1; }
+.action b{ font-size:10px; color:#C2185B; font-weight:700; line-height:1; margin-top:3px; }
+.action:active{ transform:scale(.92); }
+.action.on{ background:#FF69B4; }
+.action.on b{ color:#fff; }
+.answer-pop{ position:absolute; left:50%; bottom:104px; transform:translateX(-50%); display:none; gap:14px; z-index:45; }
+.answer-pop.show{ display:flex; animation:popScale .25s ease-out; }
+.answer-pop button{ border:3px solid #fff; border-radius:24px; padding:14px 26px; font-size:20px; font-weight:700; color:#fff; box-shadow:0 6px 14px rgba(194,24,91,.3); cursor:pointer; background:#FF69B4; font-family:inherit; }
+.answer-pop button[data-ans="no"]{ background:#B79CF5; }
+
+/* ============ 대기/로비 ============ */
+.lobby-screen{ background:linear-gradient(180deg,#F3E8FF 0%,#E4D6FF 50%,#C4A4F5 100%); }
+.lobby-body{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; padding:6px 20px 22px; min-height:0; overflow-y:auto; }
+.room-display{ font-size:54px; font-weight:700; letter-spacing:10px; color:var(--purple-deep); background:#fff; border:4px solid #C4A4F5; border-radius:24px; padding:4px 12px 4px 24px; min-width:236px; text-align:center; box-shadow:0 8px 0 #B79CF5, 0 12px 24px rgba(94,56,163,.25); font-variant-numeric:tabular-nums; line-height:1.25; }
+.keypad{ display:grid; grid-template-columns:repeat(3,74px); gap:10px; }
+.key{ height:56px; border-radius:18px; border:3px solid #fff; background:rgba(255,255,255,.88); font-size:24px; font-weight:700; color:var(--purple-deep); box-shadow:0 4px 0 #C4A4F5; cursor:pointer; font-family:inherit; padding:0; }
+.key:active{ transform:translateY(3px); box-shadow:0 1px 0 #C4A4F5; }
+.big-btn{ width:min(100%,340px); border-radius:22px; border:3px solid #fff; padding:12px 16px; font-size:18px; font-weight:700; color:#fff; cursor:pointer; box-shadow:0 6px 0 rgba(0,0,0,.18); display:flex; flex-direction:column; align-items:center; gap:2px; font-family:inherit; }
+.big-btn small{ font-size:12px; font-weight:700; opacity:.9; }
+.big-btn.pink{ background:linear-gradient(180deg,#FF8FC0,#FF4D94); }
+.big-btn.blue{ background:linear-gradient(180deg,#8FB8FF,#5A7BF0); }
+.big-btn.ghost{ background:rgba(255,255,255,.75); color:var(--purple-deep); box-shadow:0 6px 0 rgba(94,56,163,.18); }
+.big-btn.small{ padding:11px 16px; font-size:16px; }
+.waiting{ position:absolute; inset:0; background:rgba(60,30,100,.55); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; z-index:50; padding:20px; }
+.waiting.show{ display:flex; }
+.waiting-card{ width:min(100%,340px); background:linear-gradient(180deg,#FFF8FC,#FFEAF4); border:4px solid #F9A8D4; border-radius:32px; padding:22px 20px; text-align:center; color:var(--text); display:flex; flex-direction:column; align-items:center; gap:9px; box-shadow:0 20px 40px rgba(60,30,100,.35); }
+.spin-ring{ width:52px; height:52px; border-radius:50%; border:6px solid #FFD6E8; border-top-color:#FF69B4; animation:spin 1s linear infinite; }
+@keyframes spin{ to{ transform:rotate(360deg); } }
+.waiting-code{ font-size:44px; font-weight:700; letter-spacing:8px; color:#FF4D94; line-height:1.1; }
+.waiting h2{ margin:0; font-size:19px; font-weight:700; }
+.waiting p{ margin:0; font-size:13px; line-height:1.45; color:#AD5C8A; }
+.wait-status{ font-size:13px; color:var(--text); font-weight:700; min-height:18px; }
+
+/* ============ 실시간 통화 ============ */
+.call-screen{ background:#1b1024; color:#fff; }
+.call-top{ position:absolute; top:max(10px,env(safe-area-inset-top)); left:12px; right:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; z-index:30; }
+.mode-switch{ display:flex; gap:4px; background:rgba(45,18,55,.45); padding:4px; border-radius:999px; backdrop-filter:blur(8px); }
+.mode-btn{ border:none; border-radius:999px; padding:8px 12px; font-size:13px; font-weight:700; background:transparent; color:#fff; cursor:pointer; font-family:inherit; white-space:nowrap; }
+.mode-btn.on{ background:#FF69B4; color:#fff; box-shadow:0 2px 8px rgba(255,105,180,.5); }
+.call-panel{ position:absolute; inset:0; display:none; }
+.call-panel.active{ display:flex; flex-direction:column; }
+#panelA{ background:linear-gradient(180deg,#2a1230,#4a1d46); }
+.video-wrap{ position:absolute; inset:0; background:#241026; overflow:hidden; }
+.video-wrap video{ width:100%; height:100%; object-fit:cover; background:#241026; display:block; }
+.video-fallback{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; color:#FFC7E0; font-weight:700; font-size:16px; padding:30px; background:radial-gradient(circle at 50% 40%,#6b2a63,#2a1230 75%); }
+#drawCanvas{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; touch-action:none; }
+#drawCanvas.drawing{ pointer-events:auto; cursor:crosshair; }
+.remote-accessory{ position:absolute; top:12%; left:50%; transform:translateX(-50%); width:32%; max-width:150px; display:none; z-index:8; pointer-events:none; }
+.remote-accessory.show{ display:block; animation:popAcc .45s cubic-bezier(.2,1.6,.4,1) both; }
+.remote-accessory svg{ width:100%; height:auto; display:block; }
+.local-accessory{ position:absolute; left:50%; top:-4%; transform:translateX(-50%); width:76%; display:none; z-index:6; pointer-events:none; }
+.local-accessory.show{ display:block; }
+.local-accessory svg{ width:100%; height:auto; display:block; }
+.pip.pipA{ top:auto; bottom:112px; right:12px; }
+.dockA{ position:absolute; left:0; right:0; bottom:0; z-index:25; }
+.palette{ position:absolute; left:50%; bottom:94px; transform:translateX(-50%); display:none; gap:7px; padding:8px 10px; border-radius:999px; background:rgba(255,255,255,.94); box-shadow:0 6px 18px rgba(0,0,0,.25); z-index:26; }
+.palette.show{ display:flex; }
+.palette .color{ width:32px; height:32px; border-radius:50%; border:2px solid #fff; box-shadow:0 0 0 2px rgba(0,0,0,.08); font-size:15px; cursor:pointer; padding:0; line-height:1; }
+.palette .color.sel{ outline:3px solid #FF69B4; outline-offset:1px; }
+
+.modeB-child{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(180deg,#FFE4F1 0%,#FFB7D5 55%,#F48FB1 100%); padding:70px 16px 16px; gap:6px; }
+.modeB-child .aura{ top:42%; }
+.modeB-child .fairy-wrap{ width:min(68vw,290px); aspect-ratio:1; z-index:2; }
+.modeB-child .pip{ top:80px; right:14px; }
+.audio-only{ position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; left:-10px; top:-10px; }
+.modeB-parent{ position:absolute; inset:0; display:flex; flex-direction:column; background:#2a1230; }
+.parent-video-wrap{ position:relative; flex:1 1 44%; min-height:0; overflow:hidden; background:#241026; }
+.parent-video-wrap video{ width:100%; height:100%; object-fit:cover; display:block; background:#241026; }
+.remote-panel{ flex:0 0 auto; background:linear-gradient(180deg,#FFF8FC,#FFEAF4); color:var(--text); border-radius:26px 26px 0 0; padding:12px 12px max(12px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:8px; max-height:60%; overflow-y:auto; }
+.tabs{ display:flex; gap:6px; overflow-x:auto; padding-bottom:2px; }
+.tab{ flex:0 0 auto; border:2px solid #F9A8D4; background:#fff; color:var(--pink-dark); border-radius:999px; padding:8px 12px; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap; font-family:inherit; }
+.tab.on{ background:#FF69B4; border-color:#FF69B4; color:#fff; }
+.line-list{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.line-btn{ border:2px solid #F9A8D4; background:#fff; color:var(--text); border-radius:16px; padding:10px 9px; font-size:13px; font-weight:700; text-align:left; line-height:1.3; cursor:pointer; box-shadow:0 3px 0 #F9A8D4; font-family:inherit; }
+.line-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 #F9A8D4; }
+.custom-row{ display:flex; gap:6px; }
+.custom-row input{ flex:1; min-width:0; border:2px solid #F9A8D4; border-radius:14px; padding:10px 12px; font-size:15px; color:var(--text); outline:none; background:#fff; font-family:inherit; }
+.custom-row button{ border:none; border-radius:14px; padding:0 16px; background:#FF69B4; color:#fff; font-weight:700; font-size:14px; cursor:pointer; box-shadow:0 3px 0 var(--pink-dark); font-family:inherit; }
+
+@media (prefers-reduced-motion: reduce){
+  .fairy .fairy-wings, .fairy-bob, .aura, .fairy[data-expr="happy"] .ex-happy .eye, .fairy .blush, .orb-emoji, .mirror .shine{ animation:none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 홈 ============ -->
+<section id="home" class="screen home-screen active">
+  <div class="compact">
+    <div class="mirror">
+      <span class="shine sh1">✦</span><span class="shine sh2">✦</span><span class="shine sh3">✦</span>
+      <h1>소민이 마법 보석함</h1>
+      <p>요정 친구를 불러 마법 전화를 걸어 보세요!</p>
+    </div>
+    <div class="fairy-grid" id="fairyGrid"></div>
+    <button class="orb-btn" id="btnRealtime" aria-label="아빠 엄마와 실시간 통화">
+      <span class="orb-emoji">🔮</span>
+      <span class="orb-text">아빠·엄마 통화</span>
+    </button>
+    <p class="home-tip">요정 얼굴을 누르면 요정이 말을 걸어요 🧚</p>
+  </div>
+</section>
+
+<!-- ============ 혼자 노는 요정 영상통화 ============ -->
+<section id="solo" class="screen solo-screen">
+  <div class="topbar">
+    <button id="soloBack" class="icon-btn" aria-label="뒤로">←</button>
+    <div class="pill" id="soloName">요정</div>
+    <button id="soloEnd" class="icon-btn hangup" aria-label="통화 끊기">📞</button>
+  </div>
+  <div class="solo-stage">
+    <div class="aura"></div>
+    <div class="fairy-wrap" id="soloFairyWrap">
+      <div id="soloFairy" class="fairy-bob"></div>
+      <div id="soloAccessory" class="accessory"></div>
+    </div>
+    <div class="bubble" id="soloBubble"></div>
+  </div>
+  <div class="pip" id="soloPip">
+    <video id="soloCam" autoplay playsinline muted></video>
+    <div class="mirror-fallback"><span>🪞</span></div>
+  </div>
+  <div class="dock" id="soloDock">
+    <button class="action" data-act="heart"><span>💖</span><b>하트</b></button>
+    <button class="action" data-act="strawberry"><span>🍓</span><b>딸기</b></button>
+    <button class="action" data-act="dance"><span>🎵</span><b>춤</b></button>
+    <button class="action" data-act="magic"><span>✨</span><b>마법</b></button>
+    <button class="action" data-act="answer"><span>🙋</span><b>대답</b></button>
+  </div>
+  <div class="answer-pop" id="answerPop">
+    <button data-ans="yes">🙆 응!</button>
+    <button data-ans="no">🙅 아니</button>
+  </div>
+  <div class="fx" id="soloFx"></div>
+  <div class="flash" id="soloFlash"></div>
+</section>
+
+<!-- ============ 실시간 통화 로비 ============ -->
+<section id="lobby" class="screen lobby-screen">
+  <div class="topbar">
+    <button id="lobbyBack" class="icon-btn" aria-label="뒤로">←</button>
+    <div class="pill">아빠·엄마와 마법 통화</div>
+    <span style="width:48px"></span>
+  </div>
+  <div class="lobby-body">
+    <div class="room-display" id="roomDisplay">····</div>
+    <div class="keypad" id="keypad">
+      <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+      <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
+      <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+      <button class="key" data-key="del" aria-label="지우기">⌫</button><button class="key" data-key="0">0</button><button class="key" data-key="rand" aria-label="랜덤 번호">🎲</button>
+    </div>
+    <button id="btnHost" class="big-btn pink">🏠 방 만들기 <small>소민이 폰 — 아빠·엄마를 기다려요</small></button>
+    <button id="btnJoin" class="big-btn blue">📞 이 번호로 연결하기 <small>아빠·엄마 폰</small></button>
+  </div>
+  <div class="waiting" id="waiting">
+    <div class="waiting-card">
+      <div class="spin-ring"></div>
+      <h2 id="waitTitle">아빠·엄마를 기다리는 중…</h2>
+      <div class="waiting-code" id="waitCode">1234</div>
+      <p id="waitDesc">방 번호를 아빠·엄마 폰에 입력하거나<br>초대 링크를 보내 주세요.</p>
+      <div class="wait-status" id="waitStatus"></div>
+      <button id="btnCopyLink" class="big-btn pink small">🔗 초대 링크 복사</button>
+      <button id="btnCancelWait" class="big-btn ghost small">취소</button>
+    </div>
+  </div>
+  <div class="fx" id="lobbyFx"></div>
+</section>
+
+<!-- ============ 실시간 통화 ============ -->
+<section id="call" class="screen call-screen">
+  <div class="call-top">
+    <button id="callHangup" class="icon-btn hangup" aria-label="통화 끊기">📞</button>
+    <div class="mode-switch">
+      <button class="mode-btn on" data-mode="A">🎭 얼굴통화</button>
+      <button class="mode-btn" data-mode="B">🧚 비밀요정</button>
+    </div>
+    <div class="pill" id="callStatus" style="font-size:12px;padding:5px 10px;">연결됨</div>
+  </div>
+
+  <!-- 모드 A: 실시간 얼굴 영상통화 + 스티커/낙서 -->
+  <div id="panelA" class="call-panel active">
+    <div class="video-wrap" id="videoWrapA">
+      <video id="remoteA" autoplay playsinline></video>
+      <div class="video-fallback" id="remoteFallback">🧚 상대 화면을 기다리는 중…</div>
+      <div class="remote-accessory" id="remoteAccessory"></div>
+      <canvas id="drawCanvas"></canvas>
+    </div>
+    <div class="pip pipA" id="localWrapA">
+      <video id="localA" autoplay playsinline muted></video>
+      <div class="local-accessory" id="localAccessory"></div>
+      <div class="mirror-fallback"><span>🪞</span></div>
+    </div>
+    <div class="fx" id="callFx"></div>
+    <div class="palette" id="palette">
+      <button class="color sel" data-color="#FF4D94" style="background:#FF4D94" aria-label="분홍"></button>
+      <button class="color" data-color="#FFD166" style="background:#FFD166" aria-label="노랑"></button>
+      <button class="color" data-color="#7CE0F9" style="background:#7CE0F9" aria-label="하늘"></button>
+      <button class="color" data-color="#8CE99A" style="background:#8CE99A" aria-label="초록"></button>
+      <button class="color" data-color="#B197FC" style="background:#B197FC" aria-label="보라"></button>
+      <button class="color" data-color="#FFFFFF" style="background:#fff" aria-label="흰색"></button>
+      <button class="color" id="btnEraser" aria-label="지우개">🧽</button>
+      <button class="color" id="btnClear" aria-label="전체 지우기">🗑️</button>
+    </div>
+    <div class="dock dockA">
+      <button class="action" data-reaction="heart"><span>💖</span><b>하트</b></button>
+      <button class="action" data-reaction="star"><span>⭐</span><b>별</b></button>
+      <button class="action" data-overlay="crown"><span>👑</span><b>왕관</b></button>
+      <button class="action" data-overlay="catears"><span>🐱</span><b>고양이</b></button>
+      <button class="action" id="btnDrawToggle"><span>✏️</span><b>그리기</b></button>
+    </div>
+  </div>
+
+  <!-- 모드 B: 아빠 비밀 요정 리모컨 -->
+  <div id="panelB" class="call-panel">
+    <!-- 소민이(초대받는 쪽) 화면: 요정이 크게 -->
+    <div id="modeBChild" class="modeB-child">
+      <div class="aura"></div>
+      <div class="fairy-wrap" id="bFairyWrap">
+        <div id="bFairy" class="fairy-bob"></div>
+        <div id="bAccessory" class="accessory"></div>
+      </div>
+      <div class="bubble" id="bBubble"></div>
+      <div class="pip pipB" id="localWrapB">
+        <video id="localBchild" autoplay playsinline muted></video>
+        <div class="mirror-fallback"><span>🪞</span></div>
+      </div>
+      <video id="remoteBchild" class="audio-only" autoplay playsinline></video>
+      <div class="fx" id="callFxChild"></div>
+    </div>
+    <!-- 아빠·엄마(거는 쪽) 화면: 소민이 영상 + 리모컨 -->
+    <div id="modeBParent" class="modeB-parent">
+      <div class="parent-video-wrap">
+        <video id="remoteBparent" autoplay playsinline></video>
+        <div class="video-fallback" id="parentFallback">🧚 소민이 화면을 기다리는 중…</div>
+      </div>
+      <div class="remote-panel">
+        <div class="tabs" id="remoteTabs"></div>
+        <div class="line-list" id="remoteLines"></div>
+        <div class="custom-row">
+          <input id="remoteInput" type="text" placeholder="직접 입력해서 요정에게 말 걸기" maxlength="60" autocomplete="off">
+          <button id="remoteSend">보내기</button>
+        </div>
+      </div>
+      <div class="fx" id="callFxParent"></div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+/* =====================================================================
+   소민이 마법 영상통화 — AI 팀 협업 결과물
+   제미나이: 보석함 UI/UX · 요정 3종 SVG 명세 / 챗GPT: 대사·놀이 흐름
+   클로드 프로: 코드 설계·검토 / 피클: 조립·배포·검증
+   ===================================================================== */
+(function(){
+'use strict';
+
+/* ---------- 유틸 ---------- */
+const $ = (id) => document.getElementById(id);
+const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- 요정 데이터 (제미나이 디자인 명세) ---------- */
+const FAIRIES = {
+  ruby:   { name:'루비핑', hair:'#FF85B3', skin:'#FFF0E5', eye:'#7A1C4B', blush:'#FF9EB5', wing:'#FFE0ED', line:'#C23B75', dress:'#FFD1E3', accent:'#FFD166' },
+  star:   { name:'별콩이', hair:'#FFE066', skin:'#FFF4E6', eye:'#5C3D00', blush:'#FFAD85', wing:'#FFF8CC', line:'#B87D00', dress:'#FFF3BF', accent:'#FF70A6' },
+  ribbon: { name:'리보미', hair:'#C4A4F5', skin:'#FFF0F5', eye:'#3E206D', blush:'#F5A3C7', wing:'#EDE4FF', line:'#5E38A3', dress:'#E4D6FF', accent:'#FF85B3' }
+};
+const FAIRY_KEYS = ['ruby','star','ribbon'];
+
+function fairyMarkup(key){
+  const F = FAIRIES[key];
+  const L = F.line;
+  let wings = '', hairBack = '', hairFront = '', deco = '';
+  if(key === 'ruby'){
+    wings = `<ellipse cx="40" cy="126" rx="27" ry="37" fill="${F.wing}" stroke="${L}" stroke-width="3.2" transform="rotate(-22 40 126)"/>
+      <ellipse cx="160" cy="126" rx="27" ry="37" fill="${F.wing}" stroke="${L}" stroke-width="3.2" transform="rotate(22 160 126)"/>
+      <path d="M34 110 Q22 126 34 142" fill="none" stroke="${L}" stroke-width="2.5" stroke-linecap="round" opacity=".45"/>
+      <path d="M166 110 Q178 126 166 142" fill="none" stroke="${L}" stroke-width="2.5" stroke-linecap="round" opacity=".45"/>`;
+    hairBack = `<circle cx="100" cy="90" r="57" fill="${F.hair}" stroke="${L}" stroke-width="3.5"/>
+      <circle cx="46" cy="64" r="21" fill="${F.hair}" stroke="${L}" stroke-width="3.5"/>
+      <circle cx="154" cy="64" r="21" fill="${F.hair}" stroke="${L}" stroke-width="3.5"/>
+      <circle cx="46" cy="64" r="6" fill="${F.accent}" stroke="${L}" stroke-width="2.5"/>
+      <circle cx="154" cy="64" r="6" fill="${F.accent}" stroke="${L}" stroke-width="2.5"/>`;
+    hairFront = `<path d="M50 92 Q54 48 100 46 Q146 48 150 92 Q134 72 100 74 Q66 72 50 92 Z" fill="${F.hair}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>`;
+    deco = `<path d="M100 46 Q100 34 100 28" fill="none" stroke="${L}" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M100 26 C97 22 90 19 90 13 C90 9.5 93 8 95.5 8 C97.5 8 99 9.3 100 11 C101 9.3 102.5 8 104.5 8 C107 8 110 9.5 110 13 C110 19 103 22 100 26 Z" fill="${F.accent}" stroke="${L}" stroke-width="2.8" stroke-linejoin="round"/>`;
+  } else if(key === 'star'){
+    wings = `<path d="M42 94 Q48 116 68 122 Q48 128 42 150 Q36 128 16 122 Q36 116 42 94 Z" fill="${F.wing}" stroke="${L}" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M158 94 Q164 116 184 122 Q164 128 158 150 Q152 128 132 122 Q152 116 158 94 Z" fill="${F.wing}" stroke="${L}" stroke-width="3.2" stroke-linejoin="round"/>`;
+    hairBack = `<circle cx="100" cy="92" r="57" fill="${F.hair}" stroke="${L}" stroke-width="3.5"/>
+      <path d="M47 100 Q44 138 66 146 Q58 130 62 108 Z" fill="${F.hair}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>
+      <path d="M153 100 Q156 138 134 146 Q142 130 138 108 Z" fill="${F.hair}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>`;
+    hairFront = `<path d="M50 92 Q54 48 100 46 Q146 48 150 92 Q140 72 124 78 Q116 64 100 74 Q84 64 76 78 Q60 72 50 92 Z" fill="${F.hair}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>`;
+    deco = `<path d="M140 38 L143.6 46.4 L152.5 47 L145.6 52.9 L147.8 61.5 L140 56.8 L132.2 61.5 L134.4 52.9 L127.5 47 L136.4 46.4 Z" fill="${F.accent}" stroke="${L}" stroke-width="2.6" stroke-linejoin="round"/>`;
+  } else {
+    wings = `<ellipse cx="40" cy="126" rx="25" ry="36" fill="${F.wing}" stroke="${L}" stroke-width="3.2" transform="rotate(-16 40 126)"/>
+      <ellipse cx="160" cy="126" rx="25" ry="36" fill="${F.wing}" stroke="${L}" stroke-width="3.2" transform="rotate(16 160 126)"/>
+      <path d="M30 112 Q40 126 30 140" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>
+      <path d="M170 112 Q160 126 170 140" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>`;
+    hairBack = `<path d="M48 88 Q48 40 100 40 Q152 40 152 88 L156 172 Q128 184 100 178 Q72 184 44 172 Z" fill="${F.hair}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>`;
+    hairFront = `<path d="M52 90 Q58 46 100 44 Q142 46 148 90 Q136 70 112 76 Q100 62 88 76 Q64 70 52 90 Z" fill="${F.hair}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>`;
+    deco = `<path d="M136 44 Q158 26 168 42 Q160 60 136 52 Z" fill="${F.accent}" stroke="${L}" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M136 52 Q116 60 108 46 Q124 36 136 44 Z" fill="${F.accent}" stroke="${L}" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="136" cy="48" r="6" fill="#fff" stroke="${L}" stroke-width="2.5"/>`;
+  }
+  return `<svg class="fairy" data-expr="happy" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <g class="fairy-wings">${wings}</g>
+    <g class="fairy-body">
+      <path d="M100 136 L74 174 Q100 187 126 174 Z" fill="${F.dress}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="100" cy="152" r="5.5" fill="${F.accent}" stroke="${L}" stroke-width="2.4"/>
+    </g>
+    <g class="fairy-head">
+      ${hairBack}
+      <circle cx="100" cy="96" r="49" fill="${F.skin}" stroke="${L}" stroke-width="3.5"/>
+      ${hairFront}
+      ${deco}
+      <circle class="blush" cx="70" cy="114" r="8" fill="${F.blush}"/>
+      <circle class="blush" cx="130" cy="114" r="8" fill="${F.blush}"/>
+      <g class="ex ex-happy">
+        <ellipse class="eye" cx="82" cy="101" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="84.3" cy="97.5" r="2.5" fill="#fff"/>
+        <ellipse class="eye" cx="118" cy="101" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="120.3" cy="97.5" r="2.5" fill="#fff"/>
+        <path d="M92 115 Q100 123 108 115" fill="none" stroke="#B5426A" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <g class="ex ex-smile">
+        <path d="M74 102 Q82 92 90 102" fill="none" stroke="${F.eye}" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M110 102 Q118 92 126 102" fill="none" stroke="${F.eye}" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M90 113 Q100 127 110 113 Z" fill="#FF708D" stroke="#B5426A" stroke-width="2.5" stroke-linejoin="round"/>
+      </g>
+      <g class="ex ex-surprised">
+        <circle cx="82" cy="101" r="10" fill="#fff" stroke="${L}" stroke-width="3"/><circle cx="82" cy="101" r="4.5" fill="${F.eye}"/>
+        <circle cx="118" cy="101" r="10" fill="#fff" stroke="${L}" stroke-width="3"/><circle cx="118" cy="101" r="4.5" fill="${F.eye}"/>
+        <ellipse cx="100" cy="118" rx="5.5" ry="7" fill="#FF708D" stroke="#B5426A" stroke-width="2.5"/>
+      </g>
+      <g class="ex ex-heart">
+        <path d="M82 108 C78 103 70 100 70 93 C70 89 73 87 76 87 C79 87 81 89 82 91 C83 89 85 87 88 87 C91 87 94 89 94 93 C94 100 86 103 82 108 Z" fill="#FF4D94" stroke="${L}" stroke-width="2.2"/>
+        <path d="M118 108 C114 103 106 100 106 93 C106 89 109 87 112 87 C115 87 117 89 118 91 C119 89 121 87 124 87 C127 87 130 89 130 93 C130 100 122 103 118 108 Z" fill="#FF4D94" stroke="${L}" stroke-width="2.2"/>
+        <path d="M91 116 Q100 126 109 116" fill="none" stroke="#B5426A" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+    </g>
+  </svg>`;
+}
+
+/* ---------- 대사 데이터 (챗GPT 작성 / 응·아니·작별 일부는 피클 보충) ---------- */
+const DIALOGUES = {
+  ruby: {
+    greet: ["소민아, 보고 싶었어요!", "오늘도 만나서 행복해요!", "소민이에게 사랑을 보낼게요!"],
+    praise: ["우리 소민이 정말 멋져요!", "오늘도 참 잘했어요!", "소민이는 정말 소중해요!"],
+    brush: ["치카치카하면 이가 반짝여요!", "하얀 이빨을 함께 만들어봐요!"],
+    sleep: ["이제 포근하게 쉬어볼까요?", "오늘 밤 예쁜 꿈 꾸세요!"],
+    react: {
+      heart: ["우와! 사랑 하트가 왔어요!"],
+      strawberry: ["새콤달콤 딸기 정말 좋아요!"],
+      dance: ["우리 손잡고 춤춰볼까요?"],
+      magic: ["사랑의 마법을 걸어줄게요!"],
+      yes: ["응! 소민이 마음이랑 같아요!", "좋아요! 같이 해봐요!"],
+      no: ["소민이 마음을 말해주세요!", "괜찮아요, 소민이가 정해도 돼요!"]
+    },
+    bye: ["소민아, 또 만나요! 사랑해요!", "안녕! 다음에 또 불러 줘요!"]
+  },
+  star: {
+    greet: ["소민아! 별나라에서 왔어요!", "와아! 오늘도 신나게 놀아요!", "소민이를 만나서 반짝반짝!"],
+    praise: ["우와! 정말 최고예요!", "소민이는 멋쟁이예요!", "오늘도 아주 잘했어요!"],
+    brush: ["치카치카 별빛 양치 시작!", "이빨 별들이 반짝이게 해봐요!"],
+    sleep: ["이제 별나라로 출발해요!", "꿈속에서 신나게 만나요!"],
+    react: {
+      heart: ["하트가 별처럼 반짝여요!"],
+      strawberry: ["딸기다! 정말 신나요!"],
+      dance: ["빙글빙글! 같이 춤춰요!"],
+      magic: ["반짝반짝! 별빛 마법!"],
+      yes: ["좋아요! 신나게 해봐요!", "그래요! 별나라 약속!"],
+      no: ["좋아요! 소민이 생각은요?", "그럼 다른 놀이를 찾아볼까요?"]
+    },
+    bye: ["소민아, 또 별나라에서 만나요!", "반짝반짝 안녕! 또 놀자!"]
+  },
+  ribbon: {
+    greet: ["소민아, 포근하게 안아줄게요!", "오늘도 만나서 참 반가워요!", "리본처럼 예쁜 하루였나요?"],
+    praise: ["소민이는 마음도 예뻐요!", "참 따뜻하고 멋진 아이예요!", "소민이의 노력이 참 예뻐요!"],
+    brush: ["리본처럼 예쁘게 치카해봐요!", "깨끗한 이빨이 기다리고 있어요!"],
+    sleep: ["이불 속에서 포근히 쉬어요!", "리본 꿈을 예쁘게 묶어줄게요!"],
+    react: {
+      heart: ["보라 하트로 안아줄게요!"],
+      strawberry: ["딸기 향기가 솔솔 나네요!"],
+      dance: ["살랑살랑 리본 춤을 춰요!"],
+      magic: ["포근한 마법을 선물할게요!"],
+      yes: ["응, 소민이 생각이 참 좋아요!", "그래요, 천천히 같이 해요!"],
+      no: ["괜찮아요, 천천히 말해줘요!", "소민이 마음이 중요해요!"]
+    },
+    bye: ["소민아, 포근하게 안녕! 또 봐요!", "리본 활짝! 다음에 또 만나요!"]
+  }
+};
+
+/* ---------- 아빠 비밀 요정 리모컨 대사 (챗GPT 작성) ---------- */
+const REMOTE_LINES = {
+  '칭찬': { icon:'👏', lines: ["아빠는 소민이가 정말 자랑스러워!", "엄마가 오늘 소민이를 많이 칭찬해요!", "소민이는 도전하는 멋진 아이야!", "오늘도 열심히 해줘서 고마워!"] },
+  '양치시간': { icon:'🪥', lines: ["요정이 반짝 이빨을 기다리고 있어요!", "치카치카 대작전 출발!", "깨끗한 이빨을 보여주세요!", "양치하면 반짝별을 선물할게요!"] },
+  '잠자리': { icon:'🌙', lines: ["이제 꿈나라로 놀러 갈 시간이에요!", "오늘도 정말 수고했어요!", "포근한 이불이 기다리고 있어요!", "예쁜 꿈속에서 다시 만나요!"] },
+  '밥간식': { icon:'🍚', lines: ["맛있게 먹고 튼튼하게 자라요!", "꼭꼭 씹으면 힘이 쑥쑥 생겨요!", "소민이의 건강한 한 입을 응원해요!"] },
+  '심심할때': { icon:'🎲', lines: ["소민아! 우리 재미있게 놀아요!", "숨은 하트를 찾아볼까요?", "요정과 춤 대결 어때요!"] },
+  '사랑포옹': { icon:'💗', lines: ["아빠 엄마는 소민이를 사랑해요!", "요정이 꼬옥 안아줄게요!", "소민이는 언제나 사랑받는 아이예요!", "오늘도 소민이 곁에 있어요!"] }
+};
+const REMOTE_TABS = Object.keys(REMOTE_LINES);
+
+/* ---------- 왕관 / 고양이 귀 ---------- */
+const CROWN_SVG = `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><path d="M10 70 L18 20 L42 42 L60 8 L78 42 L102 20 L110 70 Z" fill="#FFD166" stroke="#B87D00" stroke-width="6" stroke-linejoin="round"/><circle cx="60" cy="14" r="6" fill="#FF4D94" stroke="#fff" stroke-width="2"/><circle cx="20" cy="26" r="5" fill="#7CE0F9" stroke="#fff" stroke-width="2"/><circle cx="100" cy="26" r="5" fill="#7CE0F9" stroke="#fff" stroke-width="2"/><rect x="8" y="60" width="104" height="12" rx="6" fill="#FFD166" stroke="#B87D00" stroke-width="4"/></svg>`;
+const CAT_SVG = `<svg viewBox="0 0 140 70" xmlns="http://www.w3.org/2000/svg"><path d="M12 66 L26 8 L64 44 Z" fill="#FFA8D5" stroke="#C23B75" stroke-width="5" stroke-linejoin="round"/><path d="M128 66 L114 8 L76 44 Z" fill="#FFA8D5" stroke="#C23B75" stroke-width="5" stroke-linejoin="round"/><path d="M28 52 L34 24 L52 44 Z" fill="#FFE0ED"/><path d="M112 52 L106 24 L88 44 Z" fill="#FFE0ED"/></svg>`;
+
+/* ---------- 상태 ---------- */
+const state = {
+  screen: 'home',
+  solo: { fairy: null, camStream: null, last: {}, lastInteract: 0, idleTimer: null, connectTimer: null, accToggle: false },
+  peer: null, conn: null, call: null,
+  localStream: null, remoteStream: null,
+  role: null, room: '', connected: false, mode: 'A',
+  remoteTab: REMOTE_TABS[0], bGreeted: false,
+  drawing: false, drawColor: '#FF4D94', erasing: false, drawingNow: false, lastPoint: null
+};
+
+/* ---------- 화면 전환 & 토스트 ---------- */
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = $(name); if(el) el.classList.add('active');
+  state.screen = name;
+}
+let toastTimer = null;
+function toast(msg){
+  const t = $('toast'); if(!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ---------- 소리 (Web Audio) ---------- */
+let audioCtx = null;
+function getAC(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return null;
+  if(!audioCtx) audioCtx = new AC();
+  if(audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function tone(freq, start, dur, type, vol){
+  const c = getAC(); if(!c) return;
+  try{
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.value = freq;
+    const t = c.currentTime + (start || 0);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.14, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (dur || 0.2));
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + (dur || 0.2) + 0.05);
+  }catch(e){}
+}
+function playBell(){
+  [659.25, 783.99, 987.77, 1318.51].forEach((f, i) => tone(f, i * 0.14, 0.42, 'sine', 0.15));
+  tone(523.25, 0.66, 0.55, 'triangle', 0.08);
+}
+function sfx(kind){
+  if(kind === 'heart'){ tone(880, 0, 0.14, 'sine', 0.14); tone(1174, 0.09, 0.2, 'sine', 0.12); }
+  else if(kind === 'sparkle'){ tone(1567, 0, 0.1, 'triangle', 0.1); tone(2093, 0.07, 0.12, 'triangle', 0.08); }
+  else if(kind === 'nom'){ tone(392, 0, 0.12, 'square', 0.06); tone(523, 0.12, 0.14, 'square', 0.06); }
+  else if(kind === 'magic'){ [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.07, 0.3, 'sine', 0.11)); }
+  else if(kind === 'bye'){ [783.99, 659.25, 523.25].forEach((f, i) => tone(f, i * 0.1, 0.25, 'sine', 0.1)); }
+}
+function vibrate(p){ try{ if(navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); }catch(e){} }
+
+/* ---------- TTS (Web Speech API) ---------- */
+let koVoice = null, speakTimer = null;
+function pickKoVoice(){
+  try{
+    if(!('speechSynthesis' in window)) return null;
+    const vs = speechSynthesis.getVoices() || [];
+    if(!vs.length) return null;
+    const ko = vs.filter(v => /^ko/i.test(v.lang));
+    if(!ko.length) return null;
+    const prefs = ['yuna', 'sunhi', 'heami', 'google', 'female', 'samantha'];
+    for(const p of prefs){ const m = ko.find(v => (v.name || '').toLowerCase().includes(p)); if(m) return m; }
+    return ko[0];
+  }catch(e){ return null; }
+}
+if('speechSynthesis' in window){
+  try{
+    koVoice = pickKoVoice();
+    speechSynthesis.onvoiceschanged = () => { koVoice = pickKoVoice(); };
+  }catch(e){}
+}
+function speak(text){
+  if(!text || !('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    clearTimeout(speakTimer);
+    speakTimer = setTimeout(() => {
+      try{
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ko-KR'; u.rate = 1.0; u.pitch = 1.3; u.volume = 1;
+        const v = koVoice || pickKoVoice();
+        if(v){ u.voice = v; koVoice = v; }
+        speechSynthesis.speak(u);
+      }catch(e){}
+    }, 70);
+  }catch(e){}
+}
+function stopSpeak(){ try{ speechSynthesis.cancel(); }catch(e){} clearTimeout(speakTimer); }
+
+/* ---------- 이펙트 ---------- */
+function currentFx(){
+  if(state.screen === 'solo') return $('soloFx');
+  if(state.screen === 'lobby') return $('lobbyFx');
+  if(state.screen === 'call'){
+    if(state.mode === 'A') return $('callFx');
+    return state.role === 'host' ? $('callFxChild') : $('callFxParent');
+  }
+  return $('soloFx');
+}
+function burstEmoji(emoji, origin, count, fxEl){
+  const fx = fxEl || currentFx(); if(!fx) return;
+  count = count || 8;
+  for(let i = 0; i < count; i++){
+    const s = document.createElement('span');
+    s.className = 'sticker'; s.textContent = emoji;
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 55 + Math.random() * 130;
+    s.style.left = origin.x + 'px'; s.style.top = origin.y + 'px';
+    s.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+    s.style.setProperty('--dy', (Math.sin(ang) * dist - 70) + 'px');
+    s.style.fontSize = (20 + Math.random() * 18) + 'px';
+    s.style.animationDelay = (Math.random() * 0.12) + 's';
+    fx.appendChild(s);
+    setTimeout(() => { if(s.parentNode) s.parentNode.removeChild(s); }, 1400);
+  }
+}
+function showAccessory(el, kind, duration){
+  if(!el) return;
+  el.innerHTML = kind === 'crown' ? CROWN_SVG : CAT_SVG;
+  el.classList.remove('crown', 'catears', 'show');
+  el.classList.add(kind === 'crown' ? 'crown' : 'catears');
+  void el.offsetWidth;
+  el.classList.add('show');
+  clearTimeout(el._hideTimer);
+  el._hideTimer = setTimeout(() => el.classList.remove('show'), duration || 3200);
+}
+function pulseEl(el){
+  if(!el) return;
+  el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+  setTimeout(() => el.classList.remove('pulse'), 500);
+}
+
+/* ---------- 표정 ---------- */
+let exprTimer = null, exprContainers = null;
+function setExpr(expr, containers){
+  const c = containers || (state.screen === 'solo' ? [$('soloFairy')] : [$('bFairy')]);
+  exprContainers = c;
+  c.forEach(el => { if(el) el.querySelectorAll('.fairy').forEach(s => { s.dataset.expr = expr; }); });
+  clearTimeout(exprTimer);
+  if(expr !== 'happy'){
+    exprTimer = setTimeout(() => {
+      c.forEach(el => { if(el) el.querySelectorAll('.fairy').forEach(s => { s.dataset.expr = 'happy'; }); });
+    }, 2800);
+  }
+}
+
+/* ---------- 홈 구성 ---------- */
+function buildHome(){
+  const grid = $('fairyGrid'); if(!grid) return;
+  grid.innerHTML = '';
+  FAIRY_KEYS.forEach(key => {
+    const cell = document.createElement('div'); cell.className = 'fairy-cell';
+    const btn = document.createElement('button');
+    btn.className = 'fairy-btn'; btn.dataset.fairy = key;
+    btn.setAttribute('aria-label', FAIRIES[key].name + '에게 전화 걸기');
+    btn.innerHTML = fairyMarkup(key);
+    btn.addEventListener('click', () => openSolo(key));
+    const nm = document.createElement('span'); nm.className = 'fairy-name'; nm.textContent = FAIRIES[key].name;
+    cell.appendChild(btn); cell.appendChild(nm);
+    grid.appendChild(cell);
+  });
+}
+
+/* ---------- 카메라 ---------- */
+function markPip(wrapEl, ok){
+  if(wrapEl) wrapEl.classList.toggle('no-cam', !ok);
+  const okCam = !!ok;
+  const a = $('localWrapA'), b = $('localWrapB');
+  if(a) a.classList.toggle('no-cam', !okCam);
+  if(b) b.classList.toggle('no-cam', !okCam);
+}
+async function openCamera(videos, wrapEl, withAudio){
+  try{
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no gum');
+    let stream = null;
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user' }, audio: !!withAudio });
+    }catch(e){
+      if(withAudio){
+        try{ stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user' }, audio:false }); }
+        catch(e2){ stream = await navigator.mediaDevices.getUserMedia({ audio:true }); }
+      } else throw e;
+    }
+    const hasVideo = stream.getVideoTracks().length > 0;
+    (videos || []).forEach(v => { if(v){ v.srcObject = stream; v.play().catch(() => {}); } });
+    markPip(wrapEl, hasVideo);
+    return stream;
+  }catch(e){
+    markPip(wrapEl, false);
+    return null;
+  }
+}
+function stopStream(stream){
+  try{ if(stream) stream.getTracks().forEach(t => t.stop()); }catch(e){}
+}
+
+/* ===================== 1) 혼자 노는 요정 영상통화 ===================== */
+function openSolo(key){
+  if(!FAIRIES[key]) return;
+  closeSolo(true);
+  state.solo.fairy = key;
+  state.solo.last = {};
+  state.solo.lastInteract = Date.now();
+  state.solo.accToggle = false;
+  $('soloFairy').innerHTML = fairyMarkup(key);
+  $('soloName').textContent = FAIRIES[key].name;
+  $('soloBubble').textContent = '';
+  $('soloAccessory').classList.remove('show');
+  $('answerPop').classList.remove('show');
+  $('soloFairyWrap').classList.remove('dancing');
+  showScreen('solo');
+  getAC();
+  playBell();
+  vibrate(25);
+  // PIP 전면 카메라
+  $('soloPip').classList.remove('no-cam');
+  openCamera([$('soloCam')], $('soloPip'), false).then(stream => {
+    if(state.solo.fairy !== key){ stopStream(stream); return; }
+    state.solo.camStream = stream;
+  });
+  // 벨소리 후 인사
+  state.solo.connectTimer = setTimeout(() => { if(state.solo.fairy === key){ setExpr('smile'); soloSay('greet'); } }, 1350);
+  startIdle();
+}
+function startIdle(){
+  clearInterval(state.solo.idleTimer);
+  const cats = ['praise', 'brush', 'sleep', 'praise', 'greet', 'brush', 'sleep'];
+  let n = 0;
+  state.solo.idleTimer = setInterval(() => {
+    if(state.screen !== 'solo' || !state.solo.fairy || document.hidden) return;
+    if(Date.now() - state.solo.lastInteract < 22000) return;
+    if('speechSynthesis' in window && speechSynthesis.speaking) return;
+    soloSay(cats[n++ % cats.length]);
+    state.solo.lastInteract = Date.now();
+  }, 4000);
+}
+function closeSolo(silent){
+  clearTimeout(state.solo.connectTimer);
+  clearInterval(state.solo.idleTimer);
+  clearTimeout(exprTimer);
+  stopSpeak();
+  stopStream(state.solo.camStream);
+  state.solo.camStream = null;
+  const cam = $('soloCam'); if(cam) cam.srcObject = null;
+  state.solo.fairy = null;
+  $('answerPop').classList.remove('show');
+  $('soloFairyWrap').classList.remove('dancing');
+  $('soloAccessory').classList.remove('show');
+  if(!silent){ showScreen('home'); }
+}
+function pickAndSay(pool, key, bubbleEl){
+  if(!pool || !pool.length) return;
+  let idx = Math.floor(Math.random() * pool.length);
+  if(pool.length > 1 && pool[idx] === state.solo.last[key]) idx = (idx + 1) % pool.length;
+  const line = pool[idx];
+  state.solo.last[key] = line;
+  if(bubbleEl) bubbleEl.textContent = line;
+  speak(line);
+  return line;
+}
+function soloSay(cat, sub){
+  const f = state.solo.fairy; if(!f) return;
+  const d = DIALOGUES[f];
+  let pool, key;
+  if(cat === 'react'){ pool = d.react[sub]; key = 'r_' + sub; }
+  else if(cat === 'bye'){ pool = d.bye; key = 'bye'; }
+  else { pool = d[cat]; key = cat; }
+  return pickAndSay(pool, key, $('soloBubble'));
+}
+function flashSolo(){
+  const f = $('soloFlash'); if(!f) return;
+  f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+  setTimeout(() => f.classList.remove('on'), 700);
+}
+function flyStrawberry(){
+  const fx = $('soloFx'); if(!fx) return;
+  const s = document.createElement('span');
+  s.className = 'strawberry-fly'; s.textContent = '🍓';
+  s.style.left = (innerWidth / 2) + 'px';
+  s.style.top = (innerHeight - 150) + 'px';
+  s.style.setProperty('--tx', '0px');
+  s.style.setProperty('--ty', (-(innerHeight * 0.42)) + 'px');
+  fx.appendChild(s);
+  setTimeout(() => { if(s.parentNode) s.parentNode.removeChild(s); }, 850);
+}
+function startDance(){
+  const w = $('soloFairyWrap'); if(!w) return;
+  w.classList.add('dancing');
+  setTimeout(() => w.classList.remove('dancing'), 3600);
+  [0, 500, 1000, 1500, 2000].forEach((t, i) => {
+    setTimeout(() => {
+      if(state.screen !== 'solo') return;
+      burstEmoji(i % 2 ? '🎶' : '🎵', { x: innerWidth / 2 + (Math.random() * 160 - 80), y: innerHeight * 0.42 }, 4, $('soloFx'));
+    }, t);
+  });
+}
+function soloAction(act){
+  if(!state.solo.fairy) return;
+  state.solo.lastInteract = Date.now();
+  const center = { x: innerWidth / 2, y: innerHeight * 0.38 };
+  if(act === 'heart'){
+    burstEmoji('💖', center, 10); setExpr('heart'); sfx('heart'); pulseEl($('soloFairyWrap')); soloSay('react', 'heart'); vibrate(20);
+  } else if(act === 'strawberry'){
+    flyStrawberry(); sfx('nom');
+    setTimeout(() => { if(state.solo.fairy){ setExpr('smile'); soloSay('react', 'strawberry'); } }, 640);
+  } else if(act === 'dance'){
+    startDance(); sfx('magic'); setExpr('smile'); soloSay('react', 'dance');
+  } else if(act === 'magic'){
+    flashSolo(); state.solo.accToggle = !state.solo.accToggle;
+    showAccessory($('soloAccessory'), state.solo.accToggle ? 'crown' : 'catears', 3200);
+    setExpr('surprised'); sfx('magic');
+    setTimeout(() => { if(state.solo.fairy) setExpr('heart'); }, 350);
+    burstEmoji('✨', center, 8);
+    soloSay('react', 'magic'); vibrate(30);
+  } else if(act === 'answer'){
+    $('answerPop').classList.toggle('show');
+  }
+}
+function answerAct(ans){
+  if(!state.solo.fairy) return;
+  state.solo.lastInteract = Date.now();
+  $('answerPop').classList.remove('show');
+  const center = { x: innerWidth / 2, y: innerHeight * 0.38 };
+  if(ans === 'yes'){
+    burstEmoji('💖', center, 8); setExpr('smile'); sfx('heart'); pulseEl($('soloFairyWrap')); soloSay('react', 'yes'); vibrate(20);
+  } else {
+    setExpr('happy'); sfx('sparkle');
+    const w = $('soloFairyWrap'); w.classList.add('tilt'); setTimeout(() => w.classList.remove('tilt'), 520);
+    soloSay('react', 'no');
+  }
+}
+function soloEndCall(){
+  if(!state.solo.fairy) return;
+  state.solo.lastInteract = Date.now();
+  const f = state.solo.fairy;
+  clearTimeout(state.solo.connectTimer);
+  clearInterval(state.solo.idleTimer);
+  setExpr('smile'); burstEmoji('💖', { x: innerWidth / 2, y: innerHeight * 0.38 }, 6, $('soloFx'));
+  sfx('bye');
+  pickAndSay(DIALOGUES[f].bye, 'bye', $('soloBubble'));
+  setTimeout(() => { closeSolo(false); }, 1900);
+}
+
+/* ===================== 2) 실시간 통화 (PeerJS) ===================== */
+const PEER_PREFIX = 'somin-mc-';
+const PEER_OPTIONS = {
+  debug: 1,
+  config: {
+    iceServers: [
+      { urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478', 'stun:global.stun.twilio.com:3478'] }
+    ]
+  }
+};
+function peerIdFor(code){ return PEER_PREFIX + code; }
+function send(obj){
+  try{ if(state.conn && state.conn.open) state.conn.send(obj); }catch(e){}
+}
+function setRoomCode(code){
+  state.room = code;
+  const el = $('roomDisplay'); if(!el) return;
+  el.textContent = code.length < 4 ? (code + '····'.slice(code.length)) : code;
+}
+function randomRoomCode(){
+  let c = ''; for(let i = 0; i < 4; i++) c += Math.floor(Math.random() * 10);
+  if(c === '0000') c = '1234';
+  return c;
+}
+function openLobby(){
+  if(!/^\d{4}$/.test(state.room)) setRoomCode(randomRoomCode());
+  $('waiting').classList.remove('show');
+  showScreen('lobby');
+}
+function showWaiting(show, title, desc){
+  const w = $('waiting');
+  if(title) $('waitTitle').textContent = title;
+  if(desc) $('waitDesc').innerHTML = desc;
+  if(show){ $('waitCode').textContent = state.room; w.classList.add('show'); }
+  else w.classList.remove('show');
+}
+function setWaitStatus(text){ const el = $('waitStatus'); if(el) el.textContent = text || ''; }
+
+async function prepareLocalStream(){
+  if(state.localStream) return state.localStream;
+  try{
+    return await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user' }, audio:true });
+  }catch(e){
+    try{
+      const photo = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:'user' }, audio:false });
+      toast('마이크 없이 연결할게요');
+      return photo;
+    }catch(e2){
+      try{
+        const audio = await navigator.mediaDevices.getUserMedia({ audio:true });
+        toast('카메라 없이 연결할게요');
+        return audio;
+      }catch(e3){
+        toast('카메라·마이크를 못 켰지만 연결을 시도할게요');
+        return new MediaStream();
+      }
+    }
+  }
+}
+function attachVideo(id, stream){
+  const v = $(id); if(!v) return;
+  if(v.srcObject !== stream){
+    v.srcObject = stream || null;
+    if(stream){ try{ v.play().catch(() => {}); }catch(e){} }
+  }
+}
+function applyStreams(){
+  // 모든 영상 요소에서 먼저 detach (숨겨진 요소의 소리 중복 방지)
+  ['remoteA','remoteBchild','remoteBparent'].forEach(id => attachVideo(id, null));
+  ['localA','localBchild'].forEach(id => attachVideo(id, null));
+  if(state.mode === 'A'){
+    attachVideo('remoteA', state.remoteStream);
+    attachVideo('localA', state.localStream);
+  } else if(state.role === 'host'){
+    attachVideo('remoteBchild', state.remoteStream);
+    attachVideo('localBchild', state.localStream);
+  } else {
+    attachVideo('remoteBparent', state.remoteStream);
+  }
+  const hasRemote = !!state.remoteStream;
+  const rf = $('remoteFallback'), pf = $('parentFallback');
+  if(rf) rf.style.display = hasRemote ? 'none' : 'flex';
+  if(pf) pf.style.display = hasRemote ? 'none' : 'flex';
+  const camOk = !!(state.localStream && state.localStream.getVideoTracks().length > 0);
+  ['localWrapA','localWrapB'].forEach(id => { const el = $(id); if(el) el.classList.toggle('no-cam', !camOk); });
+}
+
+function cleanupRealtime(stopMedia){
+  state.connected = false;
+  const conn = state.conn, call = state.call, peer = state.peer;
+  state.conn = null; state.call = null; state.peer = null;
+  try{ if(conn) conn.close(); }catch(e){}
+  try{ if(call) call.close(); }catch(e){}
+  try{ if(peer) peer.destroy(); }catch(e){}
+  if(stopMedia){
+    stopStream(state.localStream); state.localStream = null;
+    stopStream(state.remoteStream); state.remoteStream = null;
+    ['remoteA','remoteBchild','remoteBparent','localA','localBchild'].forEach(id => { const v = $(id); if(v) v.srcObject = null; });
+    clearCanvas(true);
+  }
+  state.bGreeted = false;
+  state.drawing = false; state.drawingNow = false; state.lastPoint = null;
+  $('drawCanvas') && $('drawCanvas').classList.remove('drawing');
+  $('palette') && $('palette').classList.remove('show');
+  const dt = $('btnDrawToggle'); if(dt) dt.classList.remove('on');
+}
+
+function bindConn(conn){
+  conn.on('open', () => { onConnected(); });
+  conn.on('data', (raw) => onData(raw));
+  conn.on('close', () => onPeerClosed());
+  conn.on('error', () => {});
+}
+function onConnected(){
+  if(state.connected) return;
+  state.connected = true;
+  $('waiting').classList.remove('show');
+  showScreen('call');
+  state.mode = 'A';
+  setCallMode('A', false);
+  toast(state.role === 'host' ? '아빠·엄마와 연결됐어요!' : '소민이 화면과 연결됐어요!');
+  sfx('magic'); vibrate(40);
+}
+function onPeerClosed(){
+  if(!state.connected) return;
+  toast('상대가 연결을 끊었어요');
+  cleanupRealtime(true);
+  showScreen('home');
+}
+function handlePeerError(err){
+  const type = err && err.type;
+  if(type === 'unavailable-id'){
+    toast('이미 쓰고 있는 방 번호예요. 다른 번호를 눌러 주세요.');
+    cleanupRealtime(false); showWaiting(false);
+  } else if(type === 'peer-unavailable'){
+    toast('그 방 번호를 찾을 수 없어요. 소민이 폰에서 방을 먼저 만들어 주세요.');
+    cleanupRealtime(false); showWaiting(false);
+  } else if(type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'socket-closed'){
+    toast('연결 서버에 문제가 있어요. 인터넷을 확인하고 다시 시도해 주세요.');
+    cleanupRealtime(false); showWaiting(false);
+  } else {
+    console.warn('[peer error]', type, err && err.message);
+  }
+}
+
+async function hostRoom(){
+  if(state.connected) return;
+  if(!/^\d{4}$/.test(state.room)){ toast('4자리 방 번호를 눌러 주세요'); return; }
+  if(typeof window.Peer !== 'function'){ toast('통화 부품을 불러오는 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+  cleanupRealtime(true);
+  state.role = 'host';
+  showWaiting(true, '아빠·엄마를 기다리는 중…', '방 번호를 아빠·엄마 폰에 입력하거나<br>초대 링크를 보내 주세요.');
+  setWaitStatus('카메라와 마이크를 준비하는 중…');
+  getAC();
+  const stream = await prepareLocalStream();
+  state.localStream = stream; applyStreams();
+  const peer = new window.Peer(peerIdFor(state.room), PEER_OPTIONS);
+  state.peer = peer;
+  peer.on('open', () => {
+    if(state.role !== 'host') return;
+    setWaitStatus('준비 완료! 아빠·엄마가 연결하기를 누르면 시작돼요.');
+  });
+  peer.on('call', (call) => {
+    if(state.role !== 'host'){ try{ call.close(); }catch(e){} return; }
+    state.call = call;
+    try{ call.answer(state.localStream || new MediaStream()); }catch(e){}
+    call.on('stream', (remote) => { state.remoteStream = remote; applyStreams(); });
+    call.on('close', () => onPeerClosed());
+    call.on('error', () => {});
+  });
+  peer.on('connection', (conn) => {
+    if(state.role !== 'host'){ try{ conn.close(); }catch(e){} return; }
+    if(state.conn){ try{ conn.close(); }catch(e){} return; }
+    state.conn = conn; bindConn(conn);
+  });
+  peer.on('error', (err) => handlePeerError(err));
+}
+
+async function joinRoom(){
+  if(state.connected) return;
+  if(!/^\d{4}$/.test(state.room)){ toast('4자리 방 번호를 눌러 주세요'); return; }
+  if(typeof window.Peer !== 'function'){ toast('통화 부품을 불러오는 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
+  cleanupRealtime(true);
+  state.role = 'caller';
+  showWaiting(true, '연결하는 중…', '소민이 폰의 방 번호 <b>' + state.room + '</b> 으로 연결하고 있어요.');
+  setWaitStatus('카메라와 마이크를 준비하는 중…');
+  getAC();
+  const stream = await prepareLocalStream();
+  state.localStream = stream; applyStreams();
+  const peer = new window.Peer(PEER_OPTIONS);
+  state.peer = peer;
+  peer.on('open', () => {
+    if(state.role !== 'caller') return;
+    setWaitStatus('연결 중… 잠시만 기다려 주세요!');
+    try{
+      const call = peer.call(peerIdFor(state.room), state.localStream || new MediaStream());
+      if(call){
+        state.call = call;
+        call.on('stream', (remote) => { state.remoteStream = remote; applyStreams(); });
+        call.on('close', () => onPeerClosed());
+        call.on('error', () => {});
+      }
+      const conn = peer.connect(peerIdFor(state.room), { reliable: true });
+      state.conn = conn; bindConn(conn);
+    }catch(e){ toast('연결에 실패했어요. 다시 시도해 주세요.'); cleanupRealtime(false); showWaiting(false); }
+  });
+  peer.on('error', (err) => handlePeerError(err));
+}
+
+function endRealtime(notifyPeer){
+  if(notifyPeer) send({ type:'bye' });
+  const wasConnected = state.connected;
+  cleanupRealtime(true);
+  $('waiting').classList.remove('show');
+  stopSpeak();
+  showScreen('home');
+  if(wasConnected) toast('통화를 마쳤어요');
+}
+
+/* ---------- 통화 모드 전환 ---------- */
+function setCallMode(mode, broadcast){
+  state.mode = (mode === 'B') ? 'B' : 'A';
+  const isA = state.mode === 'A';
+  $('panelA').classList.toggle('active', isA);
+  $('panelB').classList.toggle('active', !isA);
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('on', b.dataset.mode === state.mode));
+  const childView = $('modeBChild'), parentView = $('modeBParent');
+  if(childView) childView.style.display = (state.mode === 'B' && state.role === 'host') ? 'flex' : 'none';
+  if(parentView) parentView.style.display = (state.mode === 'B' && state.role === 'caller') ? 'flex' : 'none';
+  if(state.mode === 'B' && state.role === 'host'){
+    const key = state.solo.fairy || 'ruby';
+    $('bFairy').innerHTML = fairyMarkup(key);
+    $('bAccessory').classList.remove('show');
+    if(!state.bGreeted){
+      state.bGreeted = true;
+      $('bBubble').textContent = '아빠·엄마가 말을 걸어 주면 요정이 대신 말해 줄게요!';
+      setTimeout(() => { if(state.mode === 'B' && state.role === 'host') pickAndSay(DIALOGUES[key].greet, 'bgreet', $('bBubble')); }, 500);
+    }
+  }
+  if(state.mode === 'B' && state.role === 'caller'){
+    if(!$('remoteTabs').children.length) renderRemoteTabs();
+  }
+  applyStreams();
+  if(isA){ setTimeout(resizeCanvas, 60); }
+  if(broadcast) send({ type:'mode', mode: state.mode });
+}
+
+/* ---------- 스티커 / 오버레이 (모드 A) ---------- */
+function sendReaction(kind){
+  const emoji = kind === 'star' ? (Math.random() < 0.5 ? '⭐' : '✨') : (Math.random() < 0.5 ? '💖' : '💗');
+  const p = { x: 0.2 + Math.random() * 0.6, y: 0.22 + Math.random() * 0.36 };
+  burstEmoji(emoji, { x: p.x * innerWidth, y: p.y * innerHeight }, 7, $('callFx'));
+  sfx(kind === 'star' ? 'sparkle' : 'heart');
+  vibrate(20);
+  send({ type:'sticker', kind: kind, x: p.x, y: p.y });
+}
+function sendOverlay(kind){
+  showAccessory($('localAccessory'), kind, 3500);
+  sfx('magic'); vibrate(25);
+  send({ type:'overlay', kind: kind });
+}
+
+/* ---------- 함께 그리기 ---------- */
+let canvas = null, ctx = null;
+function resizeCanvas(){
+  canvas = $('drawCanvas'); if(!canvas) return;
+  const wrap = $('videoWrapA'); if(!wrap) return;
+  const r = wrap.getBoundingClientRect();
+  if(r.width < 2 || r.height < 2) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(r.width * dpr);
+  canvas.height = Math.round(r.height * dpr);
+  ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.clearRect(0, 0, r.width, r.height);
+}
+function clearCanvas(silent){
+  canvas = $('drawCanvas'); if(!canvas) return;
+  if(!ctx) ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.restore();
+  if(!silent) send({ type:'clear' });
+}
+function normPoint(e){
+  const r = canvas.getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+}
+function drawSeg(p0, p1, color, size){
+  canvas = $('drawCanvas'); if(!canvas) return;
+  if(!ctx) ctx = canvas.getContext('2d');
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if(w < 1 || h < 1) return;
+  const erase = color === 'erase';
+  ctx.save();
+  ctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
+  ctx.strokeStyle = erase ? 'rgba(0,0,0,1)' : color;
+  ctx.fillStyle = ctx.strokeStyle;
+  ctx.lineWidth = Math.max(2, size * Math.min(w, h));
+  ctx.beginPath();
+  ctx.moveTo(p0.x * w, p0.y * h);
+  ctx.lineTo(p1.x * w, p1.y * h);
+  ctx.stroke();
+  if(p0.x === p1.x && p0.y === p1.y){
+    ctx.beginPath(); ctx.arc(p0.x * w, p0.y * h, ctx.lineWidth / 2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+function handleRemoteDraw(d){
+  if(!Array.isArray(d.seg) || d.seg.length < 4) return;
+  drawSeg({ x: d.seg[0], y: d.seg[1] }, { x: d.seg[2], y: d.seg[3] }, d.color || '#FF4D94', d.size || 0.018);
+}
+function bindCanvas(){
+  canvas = $('drawCanvas'); if(!canvas) return;
+  canvas.addEventListener('pointerdown', (e) => {
+    if(!state.drawing) return;
+    e.preventDefault();
+    try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+    state.drawingNow = true;
+    const p = normPoint(e);
+    state.lastPoint = p;
+    const color = state.erasing ? 'erase' : state.drawColor;
+    const size = state.erasing ? 0.045 : 0.018;
+    drawSeg(p, p, color, size);
+    send({ type:'draw', seg:[p.x, p.y, p.x, p.y], color: color, size: size });
+  }, { passive:false });
+  canvas.addEventListener('pointermove', (e) => {
+    if(!state.drawingNow || !state.lastPoint) return;
+    e.preventDefault();
+    const p = normPoint(e);
+    const color = state.erasing ? 'erase' : state.drawColor;
+    const size = state.erasing ? 0.045 : 0.018;
+    drawSeg(state.lastPoint, p, color, size);
+    send({ type:'draw', seg:[state.lastPoint.x, state.lastPoint.y, p.x, p.y], color: color, size: size });
+    state.lastPoint = p;
+  }, { passive:false });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
+    canvas.addEventListener(ev, () => { state.drawingNow = false; state.lastPoint = null; });
+  });
+}
+function toggleDraw(){
+  state.drawing = !state.drawing;
+  const c = $('drawCanvas'), btn = $('btnDrawToggle'), pal = $('palette');
+  if(c) c.classList.toggle('drawing', state.drawing);
+  if(btn) btn.classList.toggle('on', state.drawing);
+  if(pal) pal.classList.toggle('show', state.drawing);
+  if(state.drawing){ resizeCanvas(); toast('손가락으로 그려 보세요!'); }
+}
+
+/* ---------- 비밀 요정 리모컨 (모드 B · 아빠 화면) ---------- */
+function renderRemoteTabs(){
+  const tabsEl = $('remoteTabs'); if(!tabsEl) return;
+  tabsEl.innerHTML = '';
+  REMOTE_TABS.forEach((name, i) => {
+    const b = document.createElement('button');
+    b.className = 'tab' + (i === 0 ? ' on' : '');
+    b.dataset.tab = name;
+    b.textContent = REMOTE_LINES[name].icon + ' ' + name;
+    b.addEventListener('click', () => selectRemoteTab(name));
+    tabsEl.appendChild(b);
+  });
+  selectRemoteTab(REMOTE_TABS[0]);
+}
+function selectRemoteTab(name){
+  state.remoteTab = name;
+  document.querySelectorAll('#remoteTabs .tab').forEach(t => t.classList.toggle('on', t.dataset.tab === name));
+  const list = $('remoteLines'); if(!list) return;
+  list.innerHTML = '';
+  (REMOTE_LINES[name] ? REMOTE_LINES[name].lines : []).forEach(text => {
+    const b = document.createElement('button');
+    b.className = 'line-btn'; b.textContent = text;
+    b.addEventListener('click', () => sendSay(text));
+    list.appendChild(b);
+  });
+}
+function sendSay(text){
+  text = String(text || '').trim().slice(0, 120);
+  if(!text) return;
+  if(!state.conn || !state.conn.open){ toast('아직 연결되지 않았어요'); return; }
+  send({ type:'say', text: text });
+  toast('요정이 말했어요 💗');
+  sfx('sparkle'); vibrate(20);
+}
+function handleRemoteSay(text){
+  if(state.mode !== 'B' || state.role !== 'host') return;
+  text = String(text || '').trim().slice(0, 120);
+  if(!text) return;
+  $('bBubble').textContent = text;
+  speak(text);
+  setExpr('heart', [$('bFairy')]);
+  burstEmoji('💖', { x: innerWidth / 2, y: innerHeight * 0.34 }, 10, $('callFxChild'));
+  showAccessory($('bAccessory'), Math.random() < 0.5 ? 'crown' : 'catears', 3200);
+  sfx('heart'); pulseEl($('bFairyWrap'));
+  vibrate([20, 40, 20]);
+  state.solo.lastInteract = Date.now();
+}
+
+/* ---------- 수신 데이터 ---------- */
+function onData(raw){
+  let d = raw;
+  if(typeof raw === 'string'){ try{ d = JSON.parse(raw); }catch(e){ return; } }
+  if(!d || !d.type) return;
+  switch(d.type){
+    case 'sticker': {
+      const emoji = d.kind === 'star' ? '⭐' : '💖';
+      const fx = currentFx();
+      if(fx) burstEmoji(emoji, { x: (d.x || 0.5) * innerWidth, y: (d.y || 0.4) * innerHeight }, 7, fx);
+      sfx(d.kind === 'star' ? 'sparkle' : 'heart');
+      break;
+    }
+    case 'overlay': {
+      if(state.mode === 'A') showAccessory($('remoteAccessory'), d.kind, 3500);
+      break;
+    }
+    case 'draw': handleRemoteDraw(d); break;
+    case 'clear': clearCanvas(true); break;
+    case 'say': handleRemoteSay(d.text); break;
+    case 'mode': setCallMode(d.mode, false); break;
+    case 'bye': {
+      if(state.connected){
+        state.connected = false;
+        toast('상대가 전화를 끊었어요');
+        cleanupRealtime(true);
+        showScreen('home');
+      }
+      break;
+    }
+  }
+}
+
+/* ===================== 이벤트 바인딩 ===================== */
+function bindEvents(){
+  // 홈
+  $('btnRealtime').addEventListener('click', openLobby);
+
+  // 혼자 통화
+  $('soloBack').addEventListener('click', () => closeSolo(false));
+  $('soloEnd').addEventListener('click', soloEndCall);
+  $('soloDock').addEventListener('click', (e) => {
+    const b = e.target.closest('.action'); if(!b) return;
+    soloAction(b.dataset.act);
+  });
+  $('answerPop').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if(!b) return;
+    answerAct(b.dataset.ans);
+  });
+
+  // 로비
+  $('lobbyBack').addEventListener('click', () => { cleanupRealtime(true); showScreen('home'); });
+  $('keypad').addEventListener('click', (e) => {
+    const b = e.target.closest('.key'); if(!b) return;
+    const k = b.dataset.key;
+    if(k === 'rand'){ setRoomCode(randomRoomCode()); sfx('sparkle'); return; }
+    if(k === 'del'){ setRoomCode(state.room.slice(0, -1)); return; }
+    if(state.room.length < 4){ setRoomCode(state.room + k); tone(520 + Number(k) * 40, 0, 0.08, 'sine', 0.08); }
+  });
+  $('btnHost').addEventListener('click', hostRoom);
+  $('btnJoin').addEventListener('click', joinRoom);
+  $('btnCancelWait').addEventListener('click', () => {
+    cleanupRealtime(true);
+    $('waiting').classList.remove('show');
+    stopSpeak();
+  });
+  $('btnCopyLink').addEventListener('click', async () => {
+    const link = location.origin + location.pathname + '?room=' + state.room + '&join=1';
+    try{ await navigator.clipboard.writeText(link); toast('초대 링크를 복사했어요!'); }
+    catch(e){ toast('초대 링크: ' + link); }
+  });
+
+  // 통화
+  $('callHangup').addEventListener('click', () => endRealtime(true));
+  document.querySelectorAll('.mode-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      if(!state.connected) return;
+      if(state.mode === b.dataset.mode) return;
+      setCallMode(b.dataset.mode, true);
+    });
+  });
+  document.querySelectorAll('#panelA [data-reaction]').forEach(b => {
+    b.addEventListener('click', () => sendReaction(b.dataset.reaction));
+  });
+  document.querySelectorAll('#panelA [data-overlay]').forEach(b => {
+    b.addEventListener('click', () => sendOverlay(b.dataset.overlay));
+  });
+  $('btnDrawToggle').addEventListener('click', toggleDraw);
+  $('palette').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.id === 'btnEraser'){ state.erasing = !state.erasing; b.classList.toggle('sel', state.erasing); return; }
+    if(b.id === 'btnClear'){ clearCanvas(false); return; }
+    if(b.classList.contains('color') && b.dataset.color){
+      state.drawColor = b.dataset.color; state.erasing = false;
+      const er = $('btnEraser'); if(er) er.classList.remove('sel');
+      document.querySelectorAll('#palette .color[data-color]').forEach(c => c.classList.toggle('sel', c === b));
+    }
+  });
+
+  // 리모컨 직접 입력
+  $('remoteSend').addEventListener('click', () => {
+    const inp = $('remoteInput');
+    sendSay(inp.value); inp.value = '';
+  });
+  $('remoteInput').addEventListener('keydown', (e) => {
+    if(e.key === 'Enter'){ e.preventDefault(); $('remoteSend').click(); }
+  });
+
+  // 리사이즈
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { if(state.screen === 'call' && state.mode === 'A') resizeCanvas(); }, 150);
+  });
+
+  // 첫 터치에서 오디오/TTS 잠금 해제
+  const unlock = () => {
+    getAC();
+    try{
+      if('speechSynthesis' in window){
+        const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u);
+        koVoice = pickKoVoice();
+      }
+    }catch(e){}
+    document.removeEventListener('touchstart', unlock);
+    document.removeEventListener('click', unlock);
+  };
+  document.addEventListener('touchstart', unlock, { passive:true });
+  document.addEventListener('click', unlock);
+
+  // 비디오 재생 재시도 (자동재생 정책 대비)
+  const tryPlayAll = () => {
+    ['soloCam','localA','localBchild','remoteA','remoteBchild','remoteBparent'].forEach(id => {
+      const v = $(id); if(v && v.srcObject){ try{ v.play().catch(() => {}); }catch(e){} }
+    });
+  };
+  document.addEventListener('touchstart', tryPlayAll, { passive:true });
+  document.addEventListener('click', tryPlayAll);
+}
+
+/* ===================== 시작 ===================== */
+function init(){
+  buildHome();
+  bindCanvas();
+  bindEvents();
+  renderRemoteTabs();
+
+  // URL ?room=1234&join=1 → 초대 링크로 바로 연결
+  let params = null;
+  try{ params = new URLSearchParams(location.search); }catch(e){}
+  if(params && params.get('room') && /^\d{4}$/.test(params.get('room'))){
+    setRoomCode(params.get('room'));
+    if(params.get('join') === '1'){
+      showScreen('lobby');
+      setTimeout(() => { if(!state.connected) joinRoom(); }, 450);
+    }
+  }
+
+  // 서비스워커 (PWA 오프라인)
+  if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+    window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+  }
+}
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
