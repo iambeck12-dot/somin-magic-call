@@ -1,5 +1,5 @@
 /* 소민이 마법 영상통화 — 서비스워커 (오프라인에서도 열리게) */
-const CACHE = 'somin-magic-call-v3';
+const CACHE = 'somin-magic-call-v4';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,8 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
+  'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+  'https://unpkg.com/three@0.149.0/build/three.min.js'
 ];
 
 self.addEventListener('install', (event) => {
