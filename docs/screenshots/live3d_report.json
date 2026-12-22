@@ -1,0 +1,89 @@
+{
+  "live_url": "https://iambeck12-dot.github.io/somin-magic-call/",
+  "title": "소민이 마법 영상통화",
+  "theme_tabs": 3,
+  "theme_tab_labels": [
+    "🧚 요정",
+    "🐾 동물",
+    "🦄 동화"
+  ],
+  "fairy_names": [
+    "루비핑",
+    "별콩이",
+    "리보미"
+  ],
+  "no_file_input": true,
+  "sw_controller": true,
+  "sw_caches": {
+    "somin-magic-call-v4": [
+      "https://iambeck12-dot.github.io/somin-magic-call/index.html",
+      "https://unpkg.com/three@0.149.0/build/three.min.js"
+    ]
+  },
+  "sw_cache_v4": true,
+  "sw_cached_three": true,
+  "animal_names": [
+    "나비",
+    "콩이",
+    "토토"
+  ],
+  "animal_home_class": "screen home-screen active home-theme-animal",
+  "story_names": [
+    "유니",
+    "마리",
+    "디노"
+  ],
+  "story_home_class": "screen home-screen active home-theme-story",
+  "unicorn_3d": true,
+  "unicorn_name": "유니",
+  "unicorn_heart_particles": 6,
+  "unicorn_magic_crown": true,
+  "cat_name": "나비",
+  "cat_eat_started": true,
+  "ruby_3d": true,
+  "tone_default_selected": "fairy",
+  "tone_buttons": [
+    "기본 ×1.00",
+    "아기톤 ×1.14",
+    "요정 하이톤 ×1.22"
+  ],
+  "tone_saved_baby": "baby",
+  "key_empty_after_save": true,
+  "tts_baby_last": {
+    "text": "멍멍! 오늘도 신나요!",
+    "pitch": 1.5,
+    "rate": 1
+  },
+  "dog_greet_bubble": "멍멍! 오늘도 신나요!",
+  "reload_theme": "animal",
+  "tone_restored_in_form": "baby",
+  "tone_restored_fairy": "fairy",
+  "tts_fairy_last": {
+    "text": "소민이에게 사랑을 보낼게요!",
+    "pitch": 1.7000000476837158,
+    "rate": 1
+  },
+  "ai_thinking_state_3d": "think",
+  "ai_thinking_ring": true,
+  "ai_speaking_state_3d": "speak",
+  "ai_speaking_mouth": 0.601,
+  "ai_speaking_particles": 1,
+  "ai_speaking_bubble": "소민아! 안녕! 오늘도 만나서 반가워요.",
+  "ai_pcm_rate_fairy": 1.2200000286102295,
+  "ai_listening_state_3d": "listen",
+  "ai_heart_reply": "하트 받았어요! 와, 고마워 소민아!",
+  "ai_cat_voice": "Leda",
+  "ai_cat_prompt_ok": true,
+  "ai_dino_state_3d": "speak",
+  "ai_dino_voice": "Puck",
+  "nowebgl_mode3d_off": true,
+  "nowebgl_failed": true,
+  "nowebgl_svg_visible": true,
+  "nowebgl_greet": "바닷속에서 놀러 왔어요!",
+  "nowebgl_heart": "소민아, 사랑의 하트가 바닷속 진주처럼 반짝여요!",
+  "aifail_3d_still_on": true,
+  "aifail_greet": "쿵쿵! 디노 등장!",
+  "aifail_heart": "쿵! 디노의 마음에 사랑 하트가 나타났어요!",
+  "aifail_heart_particles": 6,
+  "console_errors": []
+}

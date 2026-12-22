@@ -1,0 +1,273 @@
+{
+  "theme_tabs": 3,
+  "theme_tab_labels": [
+    "🧚 요정",
+    "🐾 동물",
+    "🦄 동화"
+  ],
+  "default_theme_selected": "fairy",
+  "default_btn_fairy_keys": [
+    "ruby",
+    "star",
+    "ribbon"
+  ],
+  "default_btn_names": [
+    "루비핑",
+    "별콩이",
+    "리보미"
+  ],
+  "home_has_no_file_input": true,
+  "home_has_no_photo_import_text": true,
+  "themes": {
+    "animal": {
+      "keys": [
+        "cat",
+        "dog",
+        "rabbit"
+      ],
+      "names": [
+        "나비",
+        "콩이",
+        "토토"
+      ],
+      "home_class": "screen home-screen active home-theme-animal",
+      "tip": "동물 친구 얼굴을 누르면 말을 걸어요 🐾",
+      "saved": "animal"
+    },
+    "story": {
+      "keys": [
+        "unicorn",
+        "mermaid",
+        "dino"
+      ],
+      "names": [
+        "유니",
+        "마리",
+        "디노"
+      ],
+      "home_class": "screen home-screen active home-theme-story",
+      "tip": "동화 친구 얼굴을 누르면 말을 걸어요 🦄",
+      "saved": "story"
+    }
+  },
+  "theme_persisted_after_reload": "story",
+  "home_story_btn_keys": [
+    "unicorn",
+    "mermaid",
+    "dino"
+  ],
+  "characters_3d": {
+    "ruby": {
+      "mode3d": true,
+      "s3d_ok": true,
+      "s3d_key": "ruby",
+      "name": "루비핑",
+      "meshes": 11,
+      "canvas": [
+        649,
+        649
+      ],
+      "std": 51.5,
+      "unique_colors": 5096
+    },
+    "star": {
+      "mode3d": true,
+      "s3d_ok": true,
+      "s3d_key": "star",
+      "name": "별콩이",
+      "meshes": 11,
+      "canvas": [
+        649,
+        649
+      ],
+      "std": 59.9,
+      "unique_colors": 6289
+    },
+    "ribbon": {
+      "mode3d": true,
+      "s3d_ok": true,
+      "s3d_key": "ribbon",
+      "name": "리보미",
+      "meshes": 11,
+      "canvas": [
+        649,
+        649
+      ],
+      "std": 47.6,
+      "unique_colors": 6100
+    },
+    "cat": {
+      "mode3d": true,
+      "s3d_ok": true,
+      "s3d_key": "cat",
+      "name": "나비",
+      "meshes": 15,
+      "canvas": [
+        649,
+        649
+      ],
+      "std": 51.0,
+      "unique_colors": 6826
+    },
+    "dog": {
+      "mode3d": true,
+      "s3d_ok": true,
+      "s3d_key": "dog",
+      "name": "콩이",
+      "meshes": 11,
+      "canvas": [
+        649,
+        649
+      ],
+      "std": 53.2,
+      "unique_colors": 5941
+    },
+    "rabbit": {
+      "mode3d": true,
+      "s3d_ok": true,
+      "s3d_key": "rabbit",
+      "name": "토토",
+      "meshes": 10,
+      "canvas": [
+        649,
+        649
+      ],
+      "std": 40.0,
+      "unique_colors": 5271
+    },
+    "unicorn": {
+      "mode3d": true,
+      "s3d_ok": true,
+      "s3d_key": "unicorn",
+      "name": "유니",
+      "meshes": 12,
+      "canvas": [
+        649,
+        649
+      ],
+      "std": 48.9,
+      "unique_colors": 7265
+    },
+    "mermaid": {
+      "mode3d": true,
+      "s3d_ok": true,
+      "s3d_key": "mermaid",
+      "name": "마리",
+      "meshes": 14,
+      "canvas": [
+        649,
+        649
+      ],
+      "std": 56.2,
+      "unique_colors": 5798
+    },
+    "dino": {
+      "mode3d": true,
+      "s3d_ok": true,
+      "s3d_key": "dino",
+      "name": "디노",
+      "meshes": 12,
+      "canvas": [
+        649,
+        649
+      ],
+      "std": 71.4,
+      "unique_colors": 6690
+    }
+  },
+  "all_9_3d_rendered": true,
+  "3d_heart_particles_active": 6,
+  "3d_expr_heart": "heart",
+  "3d_eat_started": true,
+  "3d_dancing": true,
+  "3d_magic_crown_visible": true,
+  "3d_magic_particles_active": 6,
+  "3d_magic_catears_visible": true,
+  "home_after_end": true,
+  "3d_loop_stopped_after_end": true,
+  "tone_default_storage": null,
+  "tone_default_selected": "fairy",
+  "tone_btn_labels": [
+    "기본 ×1.00",
+    "아기톤 ×1.14",
+    "요정 하이톤 ×1.22"
+  ],
+  "legacy_storage_keys_intact": true,
+  "tone_baby_saved": "baby",
+  "key_note_kept_after_save": true,
+  "tone_baby_restored_in_form": "baby",
+  "tone_fairy_saved": "fairy",
+  "3d_state_thinking": "think",
+  "3d_think_ring_visible": true,
+  "3d_state_speaking": "speak",
+  "3d_mouth_smooth": 0.634,
+  "3d_speak_particles": 1,
+  "pcm_playbacks": 2,
+  "pcm_rate_fairy": 1.2200000286102295,
+  "pcm_dur_values": [
+    0.32,
+    0.32
+  ],
+  "3d_state_listening": "listen",
+  "3d_state_think_on_button": "think",
+  "cat_heart_reply": "하트 받았어요! 와, 고마워 소민아!",
+  "cat_setup_model": "models/gemini-live-1",
+  "cat_setup_voice": "Leda",
+  "cat_prompt_has_nabi": true,
+  "cat_prompt_has_slow_hint": true,
+  "cat_prompt_has_note": true,
+  "pcm_rate_normal": 1,
+  "dog_prompt_has_kong": true,
+  "dog_setup_voice": "Aoede",
+  "normal_prompt_has_no_slow_hint": true,
+  "pcm_rate_baby": 1.1399999856948853,
+  "story_characters_ai": {
+    "unicorn": {
+      "name_in_prompt": true,
+      "voice": "Kore",
+      "state": "speak",
+      "mouth": 0.345
+    },
+    "mermaid": {
+      "name_in_prompt": true,
+      "voice": "Sulafat",
+      "state": "speak",
+      "mouth": 0.406
+    },
+    "dino": {
+      "name_in_prompt": true,
+      "voice": "Puck",
+      "state": "speak",
+      "mouth": 0.4
+    }
+  },
+  "has_speech_synthesis": true,
+  "tts_default_tone": {
+    "count": 1,
+    "last": {
+      "text": "소민아! 보고 싶었어요!",
+      "pitch": 1.7000000476837158,
+      "rate": 1
+    }
+  },
+  "tts_default_bubble": "소민아! 보고 싶었어요!",
+  "tts_saved_without_key_tone": "baby",
+  "tts_baby_last": {
+    "text": "마법 친구가 도착했어요!",
+    "pitch": 1.5,
+    "rate": 1
+  },
+  "legacy_unicorn_2d_visible": true,
+  "nowebgl_failed_flag": true,
+  "nowebgl_no_mode3d": true,
+  "nowebgl_svg_visible": true,
+  "nowebgl_greet_bubble": "소민아, 나비가 왔어요!",
+  "nowebgl_heart_bubble": "어머, 소민이가 나비에게 하트를 주셨어요? 정말 행복해요!",
+  "nowebgl_back_home": true,
+  "aifail_3d_still_on": true,
+  "aifail_state_idle": "idle",
+  "aifail_greet_bubble": "쿵쿵! 디노 등장!",
+  "aifail_heart_bubble": "쿵! 디노의 마음에 사랑 하트가 나타났어요!",
+  "aifail_3d_heart_particles": 6,
+  "console_errors": []
+}
