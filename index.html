@@ -51,37 +51,9 @@ button{ font-family:inherit; }
 .toast{ position:fixed; left:50%; bottom:172px; transform:translateX(-50%) translateY(10px); background:rgba(70,20,60,.92); color:#fff; padding:10px 18px; border-radius:999px; font-size:14px; font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:100; max-width:88vw; text-align:center; line-height:1.35; }
 .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 
-/* ============ 요정 SVG 애니메이션 ============ */
-.fairy{ width:100%; height:100%; display:block; overflow:visible; }
-.fairy .ex{ display:none; }
-.fairy[data-expr="happy"] .ex-happy,
-.fairy[data-expr="smile"] .ex-smile,
-.fairy[data-expr="surprised"] .ex-surprised,
-.fairy[data-expr="heart"] .ex-heart{ display:inline; }
-.fairy[data-expr="happy"] .ex-happy .eye{ animation:blink 4s infinite; transform-box:fill-box; transform-origin:center; }
-.fairy .blush{ opacity:.85; animation:blushPulse 2s ease-in-out infinite alternate; }
-.fairy .fairy-wings{ transform-box:fill-box; transform-origin:50% 55%; animation:wingflap .7s ease-in-out infinite alternate; }
-@keyframes bob{ from{ transform:translateY(3px); } to{ transform:translateY(-8px); } }
-@keyframes wingflap{ from{ transform:scaleX(.9); } to{ transform:scaleX(1.05); } }
-@keyframes blink{ 0%,92%,100%{ transform:scaleY(1); } 95%{ transform:scaleY(.12); } }
-@keyframes blushPulse{ from{ opacity:.55; } to{ opacity:.95; } }
-.fairy-bob{ animation:bob 2.8s ease-in-out infinite alternate; }
-.fairy-bob svg{ width:100%; height:100%; }
+/* ============ 캐릭터 영상 프레임 공통 ============ */
 .fairy-wrap{ position:relative; display:flex; align-items:center; justify-content:center; }
-.fairy-wrap.dancing{ animation:dance .42s ease-in-out infinite alternate; }
-@keyframes dance{ from{ transform:rotate(-7deg) translateY(-4px); } to{ transform:rotate(7deg) translateY(-10px); } }
-.pulse{ animation:pulseAnim .45s ease-out; }
-@keyframes pulseAnim{ 0%{ transform:scale(1); } 40%{ transform:scale(1.1); } 100%{ transform:scale(1); } }
-.tilt{ animation:tiltAnim .5s ease-in-out; }
-@keyframes tiltAnim{ 0%{ transform:rotate(0); } 30%{ transform:rotate(-10deg); } 65%{ transform:rotate(8deg); } 100%{ transform:rotate(0); } }
-.accessory{ position:absolute; left:50%; top:0; transform:translateX(-50%); display:none; pointer-events:none; z-index:6; }
-.accessory.show{ display:block; animation:popAcc .45s cubic-bezier(.2,1.6,.4,1) both; }
-.accessory svg{ width:100%; height:auto; display:block; }
-.accessory.crown{ width:50%; top:-2%; }
-.accessory.catears{ width:64%; top:3%; }
-@keyframes popAcc{ 0%{ transform:translateX(-50%) scale(0); } 60%{ transform:translateX(-50%) scale(1.12); } 100%{ transform:translateX(-50%) scale(1); } }
-.tt-pop{ animation:popScale .25s ease-out; }
-@keyframes popScale{ from{ transform:scale(.6); opacity:0; } to{ transform:scale(1); opacity:1; } }
+.fairy-wrap.dancing .char-frame{ animation:charDance .42s ease-in-out infinite alternate !important; }
 
 /* ============ 홈 ============ */
 .home-screen{ background:linear-gradient(180deg,#FFE4F1 0%,#FFB7D5 50%,#F48FB1 100%); align-items:center; justify-content:center; }
@@ -98,6 +70,8 @@ button{ font-family:inherit; }
 .fairy-cell{ display:flex; flex-direction:column; align-items:center; gap:5px; }
 .fairy-btn{ width:128px; height:128px; border-radius:50%; border:5px solid #fff; background:radial-gradient(circle at 35% 30%,#FFFFFF,#FFE4F1 70%); box-shadow:0 8px 0 #E05297, 0 12px 22px rgba(224,82,151,.35); padding:0; overflow:hidden; cursor:pointer; transition:transform .08s, box-shadow .08s; display:block; }
 .fairy-btn:active{ transform:translateY(4px); box-shadow:0 4px 0 #E05297, 0 6px 12px rgba(224,82,151,.3); }
+.fairy-btn .fairy-thumb{ width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; transition:transform .22s ease; }
+.fairy-btn:active .fairy-thumb{ transform:scale(1.07); }
 .fairy-btn[data-fairy="star"]{ box-shadow:0 8px 0 #E7A600, 0 12px 22px rgba(231,166,0,.3); }
 .fairy-btn[data-fairy="star"]:active{ box-shadow:0 4px 0 #E7A600, 0 6px 12px rgba(231,166,0,.25); }
 .fairy-btn[data-fairy="ribbon"]{ box-shadow:0 8px 0 #7C5AC7, 0 12px 22px rgba(124,90,199,.3); }
@@ -110,26 +84,20 @@ button{ font-family:inherit; }
 .orb-text{ font-size:12px; color:#fff; font-weight:700; margin-top:2px; text-shadow:0 1px 2px rgba(94,56,163,.6); }
 .home-tip{ font-size:12px; color:#AD5C8A; margin:0; text-align:center; }
 
-/* ============ 테마 탭 (🧚 요정 · 🐾 동물 · 🦄 동화 — 제미나이 UI 자문) ============ */
+/* ============ 테마 탭 (🧚 요정 · 🐾 동물) ============ */
 .theme-tabs{ display:flex; gap:8px; width:100%; padding:0 2px; }
 .theme-tab{ flex:1 1 0; min-height:58px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border-radius:22px; border:2px solid #F6C8DF; background:rgba(255,245,249,.78); color:#8A2458; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; padding:4px 2px; transition:transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, background .2s, border-color .2s, color .2s; }
 .theme-tab .theme-ico{ width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; line-height:1; background:#FFF5F9; box-shadow:inset 0 2px 4px rgba(255,255,255,.9), 0 2px 5px rgba(194,24,91,.12); }
 .theme-tab[data-theme="fairy"][aria-selected="true"]{ transform:translateY(-2px) scale(1.03); background:linear-gradient(180deg,#FF8FC0,#FF69B4); border-color:#FFD166; color:#fff; box-shadow:0 6px 16px rgba(138,36,88,.16); }
 .theme-tab[data-theme="animal"]{ background:#FFF8EE; border-color:#CBECE4; color:#2C6E69; }
 .theme-tab[data-theme="animal"][aria-selected="true"]{ transform:translateY(-2px) scale(1.03); background:linear-gradient(180deg,#6FE0D6,#4ECDC4); border-color:#FFD166; color:#fff; box-shadow:0 6px 16px rgba(44,110,105,.18); }
-.theme-tab[data-theme="story"]{ background:#F6F1FF; border-color:#D7C8FA; color:#4C358C; }
-.theme-tab[data-theme="story"][aria-selected="true"]{ transform:translateY(-2px) scale(1.03); background:linear-gradient(180deg,#B49BF7,#9B7EF2); border-color:#FFD166; color:#fff; box-shadow:0 6px 16px rgba(76,53,140,.2); }
 .theme-tab[aria-selected="true"] .theme-ico{ background:rgba(255,255,255,.92); }
 .theme-tab:active{ transform:scale(.95); }
 #home.home-theme-fairy{ background:linear-gradient(180deg,#FFE4F1 0%,#FFB7D5 50%,#F48FB1 100%); }
 #home.home-theme-animal{ background:linear-gradient(180deg,#F3FFFC 0%,#E2FBF4 55%,#FFF0CF 100%); }
-#home.home-theme-story{ background:linear-gradient(180deg,#F6F1FF 0%,#D9C8FF 52%,#8E74D6 100%); }
 .fairy-grid.theme-animal .fairy-btn{ box-shadow:0 8px 0 #4ECDC4, 0 12px 22px rgba(78,205,196,.32); }
 .fairy-grid.theme-animal .fairy-btn:active{ box-shadow:0 4px 0 #4ECDC4, 0 6px 12px rgba(78,205,196,.3); }
 .fairy-grid.theme-animal .fairy-name{ color:#2C6E69; background:rgba(255,255,255,.82); }
-.fairy-grid.theme-story .fairy-btn{ box-shadow:0 8px 0 #9B7EF2, 0 12px 22px rgba(155,126,242,.34); }
-.fairy-grid.theme-story .fairy-btn:active{ box-shadow:0 4px 0 #9B7EF2, 0 6px 12px rgba(155,126,242,.3); }
-.fairy-grid.theme-story .fairy-name{ color:#4C358C; background:rgba(255,255,255,.86); }
 .fairy-grid.anim .fairy-cell{ animation:cellIn .26s cubic-bezier(.34,1.56,.64,1) both; }
 @keyframes cellIn{ from{ opacity:0; transform:translateY(8px) scale(.86); } to{ opacity:1; transform:none; } }
 
@@ -144,13 +112,20 @@ button{ font-family:inherit; }
 .solo-stage{ position:relative; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 16px; min-height:0; gap:6px; }
 .aura{ position:absolute; left:50%; top:44%; width:78vmin; height:78vmin; max-width:360px; max-height:360px; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.85) 0%,rgba(255,214,235,.45) 45%,rgba(255,214,235,0) 70%); animation:auraPulse 3s ease-in-out infinite alternate; pointer-events:none; }
 @keyframes auraPulse{ from{ opacity:.7; transform:translate(-50%,-50%) scale(.94); } to{ opacity:1; transform:translate(-50%,-50%) scale(1.04); } }
-.solo-stage .fairy-wrap{ width:min(66vw,280px); aspect-ratio:1; z-index:2; }
-/* Three.js 3D 캔버스: 준비되면 2D SVG 위에 겹쳐 보이고, 실패·미지원이면 2D 그대로 */
-.solo-3d{ position:absolute; inset:-26% -22%; width:144%; height:144%; display:none; z-index:2; pointer-events:none; }
-.fairy-wrap.mode3d .solo-3d{ display:block; }
-.fairy-wrap.mode3d #soloFairy{ opacity:0; visibility:hidden; }
-.fairy-wrap.mode3d .accessory{ display:none !important; }
-.fairy-wrap.mode3d{ animation:none !important; }
+.solo-stage .fairy-wrap{ z-index:2; width:min(72vw,300px); aspect-ratio:9/16; max-height:100%; }
+/* 실사 캐릭터 영상통화 화면 (4초 루프 영상 + 포스터 배경) */
+.char-frame{ position:relative; width:100%; height:100%; border-radius:30px; overflow:hidden; border:4px solid rgba(255,255,255,.96); background:#FFD6E8 center/cover no-repeat; box-shadow:0 16px 36px rgba(224,82,151,.38), 0 0 0 6px rgba(255,255,255,.32); transition:box-shadow .25s; }
+.char-video{ width:100%; height:100%; object-fit:cover; display:block; }
+.char-frame::after{ content:''; position:absolute; inset:0; border-radius:26px; pointer-events:none; background:linear-gradient(155deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,0) 34%); }
+.char-frame[data-expr="heart"]{ box-shadow:0 16px 36px rgba(224,82,151,.38), 0 0 0 6px #FFD166, 0 0 34px rgba(255,77,148,.65); }
+.char-frame.eating{ animation:charEat .52s ease-in-out 1; }
+.char-frame.magic{ animation:charMagic .66s ease-in-out 1; }
+@keyframes charTalkBounce{ 0%,100%{ transform:translateY(0) scale(1); } 50%{ transform:translateY(-4px) scale(1.018); } }
+@keyframes charListenTilt{ 0%,100%{ transform:rotate(-1.5deg) translateY(0); } 50%{ transform:rotate(1.5deg) translateY(-3px); } }
+@keyframes charThinkGlow{ 0%,100%{ filter:brightness(1); } 50%{ filter:brightness(1.08) saturate(1.08); } }
+@keyframes charDance{ from{ transform:rotate(-3.5deg) translateY(-3px) scale(1.02); } to{ transform:rotate(3.5deg) translateY(-8px) scale(1.03); } }
+@keyframes charEat{ 0%,100%{ transform:scale(1) rotate(0); } 30%{ transform:scale(1.035) rotate(-1.5deg); } 65%{ transform:scale(1.02) rotate(1.5deg); } }
+@keyframes charMagic{ 0%{ transform:scale(1); filter:brightness(1); } 45%{ transform:scale(1.065); filter:brightness(1.22) saturate(1.18); } 100%{ transform:scale(1); filter:brightness(1); } }
 .bubble{ position:relative; z-index:3; min-height:44px; max-width:88%; background:#fff; border:3px solid #F9A8D4; border-radius:20px; padding:9px 18px; font-size:17px; font-weight:700; color:var(--text); text-align:center; box-shadow:0 6px 16px rgba(244,114,182,.25); line-height:1.35; }
 .bubble:empty{ opacity:0; border-color:transparent; box-shadow:none; }
 .pip{ position:absolute; top:66px; right:14px; width:96px; height:128px; border-radius:24px; border:4px solid #fff; overflow:hidden; box-shadow:0 8px 18px rgba(224,82,151,.35); background:#FFD6E8; z-index:15; }
@@ -226,7 +201,7 @@ button{ font-family:inherit; }
 
 .modeB-child{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(180deg,#FFE4F1 0%,#FFB7D5 55%,#F48FB1 100%); padding:70px 16px 16px; gap:6px; }
 .modeB-child .aura{ top:42%; }
-.modeB-child .fairy-wrap{ width:min(68vw,290px); aspect-ratio:1; z-index:2; }
+.modeB-child .fairy-wrap{ z-index:2; width:min(60vw,250px); aspect-ratio:9/16; max-height:100%; }
 .modeB-child .pip{ top:80px; right:14px; }
 .audio-only{ position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; left:-10px; top:-10px; }
 .modeB-parent{ position:absolute; inset:0; display:flex; flex-direction:column; background:#2a1230; }
@@ -244,18 +219,10 @@ button{ font-family:inherit; }
 .custom-row button{ border:none; border-radius:14px; padding:0 16px; background:#FF69B4; color:#fff; font-weight:700; font-size:14px; cursor:pointer; box-shadow:0 3px 0 var(--pink-dark); font-family:inherit; }
 
 /* ============ 실시간 AI 요정 통화 (입모양·반짝이·상태) ============ */
-.fairy[data-expr="talk"] .ex-talk,
-.fairy[data-expr="listen"] .ex-listen,
-.fairy[data-expr="think"] .ex-think{ display:inline; }
-.fairy .talk-mouth{ transform-box:fill-box; transform-origin:center; transform:scaleY(calc(.35 + var(--mouth-open, .4) * 1.15)) scaleX(calc(.88 + var(--mouth-open, .4) * .22)); transition:transform .06s linear; }
-.fairy[data-expr="talk"] .talk-mouth{ animation:mouthFallback .34s ease-in-out infinite alternate; }
-.solo-stage[data-ai-state="speaking"] .fairy .talk-mouth{ animation:none; }
-@keyframes mouthFallback{ from{ transform:scaleY(.45) scaleX(.92); } to{ transform:scaleY(1.18) scaleX(1.06); } }
-.solo-stage[data-ai-state="listening"] #soloFairy svg{ transform-origin:50% 82%; animation:aiHeadTilt 2.6s ease-in-out infinite; }
-.solo-stage[data-ai-state="speaking"] #soloFairy svg{ animation:aiTalkBounce .62s ease-in-out infinite; }
-@keyframes aiHeadTilt{ 0%,100%{ transform:rotate(-3deg) translateY(0); } 50%{ transform:rotate(3deg) translateY(-4px); } }
-@keyframes aiTalkBounce{ 0%,100%{ transform:translateY(0) scale(1); } 50%{ transform:translateY(-5px) scale(1.025); } }
-.ai-aura-ring{ position:absolute; left:50%; top:44%; width:min(66vw,280px); aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; border:4px solid rgba(255,105,180,0); pointer-events:none; z-index:1; opacity:0; }
+.solo-stage[data-ai-state="listening"] #soloFairyWrap:not(.dancing) .char-frame{ animation:charListenTilt 2.6s ease-in-out infinite; }
+.solo-stage[data-ai-state="speaking"] #soloFairyWrap:not(.dancing) .char-frame{ animation:charTalkBounce .62s ease-in-out infinite; }
+.solo-stage[data-ai-state="thinking"] #soloFairyWrap:not(.dancing) .char-frame{ animation:charThinkGlow 1.1s ease-in-out infinite; }
+.ai-aura-ring{ position:absolute; left:50%; top:46%; width:min(82vw,340px); aspect-ratio:9/16; transform:translate(-50%,-50%); border-radius:34px; border:4px solid rgba(255,105,180,0); pointer-events:none; z-index:1; opacity:0; }
 .solo-stage[data-ai-state="listening"] .ai-aura-ring{ opacity:1; border-color:rgba(255,105,180,.65); animation:aiListenRing 1.6s ease-out infinite; }
 @keyframes aiListenRing{ 0%{ transform:translate(-50%,-50%) scale(.9); opacity:.85; border-color:#FF69B4; } 100%{ transform:translate(-50%,-50%) scale(1.14); opacity:0; border-color:#FFD166; } }
 .ai-sparkles{ position:absolute; inset:-12% -8%; pointer-events:none; opacity:0; transition:opacity .25s; z-index:3; }
@@ -278,7 +245,7 @@ button{ font-family:inherit; }
 .solo-stage[data-ai-state="thinking"] .ai-sparkles span:nth-child(4){ animation-delay:.9s; }
 .solo-stage[data-ai-state="thinking"] .ai-sparkles span:nth-child(5){ animation-delay:.45s; }
 @keyframes aiTwinkle{ 0%,100%{ opacity:.15; transform:scale(.6) rotate(0deg); } 50%{ opacity:1; transform:scale(1.25) rotate(25deg); } }
-.ai-think-dots{ position:absolute; left:50%; top:calc(44% - min(33vw,140px) - 28px); transform:translateX(-50%); display:flex; gap:7px; opacity:0; transition:opacity .2s; z-index:4; pointer-events:none; }
+.ai-think-dots{ position:absolute; left:50%; top:2%; transform:translateX(-50%); display:flex; gap:7px; opacity:0; transition:opacity .2s; z-index:4; pointer-events:none; }
 .ai-think-dots i{ width:12px; height:12px; border-radius:50%; background:#FFD166; box-shadow:0 0 8px #fff,0 0 2px #FF69B4; }
 .solo-stage[data-ai-state="thinking"] .ai-think-dots{ opacity:1; }
 .solo-stage[data-ai-state="thinking"] .ai-think-dots i{ animation:aiDot 1s ease-in-out infinite; }
@@ -323,7 +290,7 @@ button{ font-family:inherit; }
 #dadGate[hidden], #dadForm[hidden]{ display:none; }
 
 @media (prefers-reduced-motion: reduce){
-  .fairy .fairy-wings, .fairy-bob, .aura, .fairy[data-expr="happy"] .ex-happy .eye, .fairy .blush, .orb-emoji, .mirror .shine, .ai-sparkles span, .ai-aura-ring, .ai-think-dots i, .ai-pill .ai-dot, #soloFairy svg{ animation:none !important; }
+  .aura, .orb-emoji, .mirror .shine, .ai-sparkles span, .ai-aura-ring, .ai-think-dots i, .ai-pill .ai-dot, .char-frame{ animation:none !important; }
 }
 </style>
 </head>
@@ -360,9 +327,7 @@ button{ font-family:inherit; }
     <div class="ai-aura-ring" aria-hidden="true"></div>
     <div class="ai-think-dots" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="fairy-wrap" id="soloFairyWrap">
-      <canvas id="solo3d" class="solo-3d" aria-hidden="true"></canvas>
-      <div id="soloFairy" class="fairy-bob"></div>
-      <div id="soloAccessory" class="accessory"></div>
+      <div id="soloFairy" class="char-frame"></div>
       <div class="ai-sparkles" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span></div>
     </div>
     <div class="bubble" id="soloBubble"></div>
@@ -471,7 +436,7 @@ button{ font-family:inherit; }
     <div id="modeBChild" class="modeB-child">
       <div class="aura"></div>
       <div class="fairy-wrap" id="bFairyWrap">
-        <div id="bFairy" class="fairy-bob"></div>
+        <div id="bFairy" class="char-frame"></div>
         <div id="bAccessory" class="accessory"></div>
       </div>
       <div class="bubble" id="bBubble"></div>
@@ -561,7 +526,7 @@ const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ---------- 요정 데이터 (제미나이 디자인 명세) ---------- */
-/* 캐릭터 9종 (요정 3 + 동물 3 + 동화 3). 색은 제미나이 3D 자문, 동물·동화 말투는 챗GPT 자문 */
+/* 캐릭터 6종 (요정 3 + 동물 3). 실사 이미지·4초 루프 영상(assets/), 목소리·톤은 v4 유지 */
 const FAIRIES = {
   ruby:   { name:'루비핑', theme:'fairy',  hair:'#FF85B3', skin:'#FFF0E5', eye:'#7A1C4B', blush:'#FF9EB5', wing:'#FFE0ED', line:'#C23B75', dress:'#FFD1E3', accent:'#FFD166', voice:'Aoede',  tone:'fairy' },
   star:   { name:'별콩이', theme:'fairy',  hair:'#FFE066', skin:'#FFF4E6', eye:'#5C3D00', blush:'#FFAD85', wing:'#FFF8CC', line:'#B87D00', dress:'#FFF3BF', accent:'#FF70A6', voice:'Leda',   tone:'fairy' },
@@ -569,240 +534,23 @@ const FAIRIES = {
   cat:    { name:'나비',   theme:'animal', hair:'#FFB36B', skin:'#FFF6EA', eye:'#6D597A', blush:'#FFB6D9', wing:'#FFE0ED', line:'#B58B6A', dress:'#FFF6EA', accent:'#7CE0F9', voice:'Leda',   tone:'baby' },
   dog:    { name:'콩이',   theme:'animal', hair:'#D4A373', skin:'#FAEDCD', eye:'#4A3525', blush:'#FFB6B6', wing:'#FFF3D6', line:'#8C6239', dress:'#FAEDCD', accent:'#FF69B4', voice:'Aoede',  tone:'baby' },
   rabbit: { name:'토토',   theme:'animal', hair:'#FF9EBB', skin:'#FFE5EC', eye:'#8A3B5C', blush:'#FF9EBB', wing:'#FFF0F5', line:'#C2567E', dress:'#FFB7D0', accent:'#FFD166', voice:'Sulafat', tone:'baby' },
-  unicorn:{ name:'유니',   theme:'story',  hair:'#FF9EC8', skin:'#FFFFFF', eye:'#5E38A3', blush:'#FFC2DD', wing:'#E4D6FF', line:'#7C5AC7', dress:'#F3E8FF', accent:'#FFD166', voice:'Kore',   tone:'fairy' },
-  mermaid:{ name:'마리',   theme:'story',  hair:'#FF9EC0', skin:'#FFF0E8', eye:'#1F6E8C', blush:'#FFB6D9', wing:'#A8F0E6', line:'#3B7FA3', dress:'#7CE0F9', accent:'#FFD166', voice:'Sulafat', tone:'fairy' },
-  dino:   { name:'디노',   theme:'story',  hair:'#7ED957', skin:'#B8F08F', eye:'#2F5D3A', blush:'#FFB6A0', wing:'#D8F8C4', line:'#4A7C59', dress:'#7ED957', accent:'#FFD166', voice:'Puck',   tone:'baby' }
 };
 const THEMES = [
   { id:'fairy',  icon:'🧚', label:'요정', keys:['ruby','star','ribbon'],     tip:'요정 얼굴을 누르면 요정이 말을 걸어요 🧚' },
-  { id:'animal', icon:'🐾', label:'동물', keys:['cat','dog','rabbit'],       tip:'동물 친구 얼굴을 누르면 말을 걸어요 🐾' },
-  { id:'story',  icon:'🦄', label:'동화', keys:['unicorn','mermaid','dino'], tip:'동화 친구 얼굴을 누르면 말을 걸어요 🦄' }
+  { id:'animal', icon:'🐾', label:'동물', keys:['cat','dog','rabbit'],       tip:'동물 친구 얼굴을 누르면 말을 걸어요 🐾' }
 ];
 const FAIRY_KEYS = THEMES.reduce((acc, t) => acc.concat(t.keys), []);
 
-function fairyMarkup(key){
-  const F = FAIRIES[key];
-  const L = F.line;
-  let wings = '', hairBack = '', hairFront = '', deco = '';
-  if(key === 'ruby'){
-    wings = `<ellipse cx="40" cy="126" rx="27" ry="37" fill="${F.wing}" stroke="${L}" stroke-width="3.2" transform="rotate(-22 40 126)"/>
-      <ellipse cx="160" cy="126" rx="27" ry="37" fill="${F.wing}" stroke="${L}" stroke-width="3.2" transform="rotate(22 160 126)"/>
-      <path d="M34 110 Q22 126 34 142" fill="none" stroke="${L}" stroke-width="2.5" stroke-linecap="round" opacity=".45"/>
-      <path d="M166 110 Q178 126 166 142" fill="none" stroke="${L}" stroke-width="2.5" stroke-linecap="round" opacity=".45"/>`;
-    hairBack = `<circle cx="100" cy="90" r="57" fill="${F.hair}" stroke="${L}" stroke-width="3.5"/>
-      <circle cx="46" cy="64" r="21" fill="${F.hair}" stroke="${L}" stroke-width="3.5"/>
-      <circle cx="154" cy="64" r="21" fill="${F.hair}" stroke="${L}" stroke-width="3.5"/>
-      <circle cx="46" cy="64" r="6" fill="${F.accent}" stroke="${L}" stroke-width="2.5"/>
-      <circle cx="154" cy="64" r="6" fill="${F.accent}" stroke="${L}" stroke-width="2.5"/>`;
-    hairFront = `<path d="M50 92 Q54 48 100 46 Q146 48 150 92 Q134 72 100 74 Q66 72 50 92 Z" fill="${F.hair}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>`;
-    deco = `<path d="M100 46 Q100 34 100 28" fill="none" stroke="${L}" stroke-width="3.5" stroke-linecap="round"/>
-      <path d="M100 26 C97 22 90 19 90 13 C90 9.5 93 8 95.5 8 C97.5 8 99 9.3 100 11 C101 9.3 102.5 8 104.5 8 C107 8 110 9.5 110 13 C110 19 103 22 100 26 Z" fill="${F.accent}" stroke="${L}" stroke-width="2.8" stroke-linejoin="round"/>`;
-  } else if(key === 'star'){
-    wings = `<path d="M42 94 Q48 116 68 122 Q48 128 42 150 Q36 128 16 122 Q36 116 42 94 Z" fill="${F.wing}" stroke="${L}" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M158 94 Q164 116 184 122 Q164 128 158 150 Q152 128 132 122 Q152 116 158 94 Z" fill="${F.wing}" stroke="${L}" stroke-width="3.2" stroke-linejoin="round"/>`;
-    hairBack = `<circle cx="100" cy="92" r="57" fill="${F.hair}" stroke="${L}" stroke-width="3.5"/>
-      <path d="M47 100 Q44 138 66 146 Q58 130 62 108 Z" fill="${F.hair}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>
-      <path d="M153 100 Q156 138 134 146 Q142 130 138 108 Z" fill="${F.hair}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>`;
-    hairFront = `<path d="M50 92 Q54 48 100 46 Q146 48 150 92 Q140 72 124 78 Q116 64 100 74 Q84 64 76 78 Q60 72 50 92 Z" fill="${F.hair}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>`;
-    deco = `<path d="M140 38 L143.6 46.4 L152.5 47 L145.6 52.9 L147.8 61.5 L140 56.8 L132.2 61.5 L134.4 52.9 L127.5 47 L136.4 46.4 Z" fill="${F.accent}" stroke="${L}" stroke-width="2.6" stroke-linejoin="round"/>`;
-  } else {
-    wings = `<ellipse cx="40" cy="126" rx="25" ry="36" fill="${F.wing}" stroke="${L}" stroke-width="3.2" transform="rotate(-16 40 126)"/>
-      <ellipse cx="160" cy="126" rx="25" ry="36" fill="${F.wing}" stroke="${L}" stroke-width="3.2" transform="rotate(16 160 126)"/>
-      <path d="M30 112 Q40 126 30 140" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>
-      <path d="M170 112 Q160 126 170 140" fill="none" stroke="${L}" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>`;
-    hairBack = `<path d="M48 88 Q48 40 100 40 Q152 40 152 88 L156 172 Q128 184 100 178 Q72 184 44 172 Z" fill="${F.hair}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>`;
-    hairFront = `<path d="M52 90 Q58 46 100 44 Q142 46 148 90 Q136 70 112 76 Q100 62 88 76 Q64 70 52 90 Z" fill="${F.hair}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>`;
-    deco = `<path d="M136 44 Q158 26 168 42 Q160 60 136 52 Z" fill="${F.accent}" stroke="${L}" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M136 52 Q116 60 108 46 Q124 36 136 44 Z" fill="${F.accent}" stroke="${L}" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="136" cy="48" r="6" fill="#fff" stroke="${L}" stroke-width="2.5"/>`;
-  }
-  return `<svg class="fairy" data-expr="happy" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <g class="fairy-wings">${wings}</g>
-    <g class="fairy-body">
-      <path d="M100 136 L74 174 Q100 187 126 174 Z" fill="${F.dress}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>
-      <circle cx="100" cy="152" r="5.5" fill="${F.accent}" stroke="${L}" stroke-width="2.4"/>
-    </g>
-    <g class="fairy-head">
-      ${hairBack}
-      <circle cx="100" cy="96" r="49" fill="${F.skin}" stroke="${L}" stroke-width="3.5"/>
-      ${hairFront}
-      ${deco}
-      <circle class="blush" cx="70" cy="114" r="8" fill="${F.blush}"/>
-      <circle class="blush" cx="130" cy="114" r="8" fill="${F.blush}"/>
-      <g class="ex ex-happy">
-        <ellipse class="eye" cx="82" cy="101" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="84.3" cy="97.5" r="2.5" fill="#fff"/>
-        <ellipse class="eye" cx="118" cy="101" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="120.3" cy="97.5" r="2.5" fill="#fff"/>
-        <path d="M92 115 Q100 123 108 115" fill="none" stroke="#B5426A" stroke-width="3.5" stroke-linecap="round"/>
-      </g>
-      <g class="ex ex-smile">
-        <path d="M74 102 Q82 92 90 102" fill="none" stroke="${F.eye}" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M110 102 Q118 92 126 102" fill="none" stroke="${F.eye}" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M90 113 Q100 127 110 113 Z" fill="#FF708D" stroke="#B5426A" stroke-width="2.5" stroke-linejoin="round"/>
-      </g>
-      <g class="ex ex-surprised">
-        <circle cx="82" cy="101" r="10" fill="#fff" stroke="${L}" stroke-width="3"/><circle cx="82" cy="101" r="4.5" fill="${F.eye}"/>
-        <circle cx="118" cy="101" r="10" fill="#fff" stroke="${L}" stroke-width="3"/><circle cx="118" cy="101" r="4.5" fill="${F.eye}"/>
-        <ellipse cx="100" cy="118" rx="5.5" ry="7" fill="#FF708D" stroke="#B5426A" stroke-width="2.5"/>
-      </g>
-      <g class="ex ex-heart">
-        <path d="M82 108 C78 103 70 100 70 93 C70 89 73 87 76 87 C79 87 81 89 82 91 C83 89 85 87 88 87 C91 87 94 89 94 93 C94 100 86 103 82 108 Z" fill="#FF4D94" stroke="${L}" stroke-width="2.2"/>
-        <path d="M118 108 C114 103 106 100 106 93 C106 89 109 87 112 87 C115 87 117 89 118 91 C119 89 121 87 124 87 C127 87 130 89 130 93 C130 100 122 103 118 108 Z" fill="#FF4D94" stroke="${L}" stroke-width="2.2"/>
-        <path d="M91 116 Q100 126 109 116" fill="none" stroke="#B5426A" stroke-width="3.5" stroke-linecap="round"/>
-      </g>
-      <g class="ex ex-talk">
-        <ellipse class="eye" cx="82" cy="101" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="84.3" cy="97.5" r="2.5" fill="#fff"/>
-        <ellipse class="eye" cx="118" cy="101" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="120.3" cy="97.5" r="2.5" fill="#fff"/>
-        <ellipse class="talk-mouth" cx="100" cy="117" rx="8.5" ry="7.5" fill="#FF708D" stroke="#B5426A" stroke-width="2.5"/>
-      </g>
-      <g class="ex ex-listen">
-        <ellipse class="eye" cx="82" cy="101" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="84.3" cy="97.5" r="2.5" fill="#fff"/>
-        <ellipse class="eye" cx="118" cy="101" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="120.3" cy="97.5" r="2.5" fill="#fff"/>
-        <path d="M92 114 Q100 121 108 114" fill="none" stroke="#B5426A" stroke-width="3.5" stroke-linecap="round"/>
-        <ellipse cx="100" cy="120" rx="3.6" ry="2.8" fill="#FF8FA3" opacity=".85"/>
-      </g>
-      <g class="ex ex-think">
-        <ellipse class="eye" cx="82" cy="99" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="84.8" cy="94.6" r="2.5" fill="#fff"/>
-        <ellipse class="eye" cx="118" cy="99" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="120.8" cy="94.6" r="2.5" fill="#fff"/>
-        <path d="M96 116 Q100 114 104 116" fill="none" stroke="#B5426A" stroke-width="3.5" stroke-linecap="round"/>
-      </g>
-    </g>
-  </svg>`;
+/* ---------- 실사 캐릭터 에셋 (assets/ 폴더: 포스터 jpg·얼굴 썸네일·4초 루프 mp4) ---------- */
+function thumbUrl(key){ return 'assets/thumb-' + key + '.jpg'; }
+function posterUrl(key){ return 'assets/' + key + '.jpg'; }
+function videoUrl(key){ return 'assets/' + key + '.mp4'; }
+function charMarkup(key){                     // 홈 버튼: 실사 얼굴 썸네일(원형)
+  return '<img class="fairy-thumb" src="' + thumbUrl(key) + '" alt="" draggable="false">';
 }
-
-/* ---------- 2D 폴백 일러스트: 동물 3종 · 동화 3종 (Three.js 미지원 시·홈 버튼용) ---------- */
-function critterFace(F, my){
-  const y = my || 117;
-  return `
-      <circle class="blush" cx="64" cy="116" r="9" fill="${F.blush}"/>
-      <circle class="blush" cx="136" cy="116" r="9" fill="${F.blush}"/>
-      <g class="ex ex-happy">
-        <ellipse class="eye" cx="82" cy="102" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="84.3" cy="98.5" r="2.5" fill="#fff"/>
-        <ellipse class="eye" cx="118" cy="102" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="120.3" cy="98.5" r="2.5" fill="#fff"/>
-        <path d="M92 ${y-2} Q100 ${y+6} 108 ${y-2}" fill="none" stroke="#B5426A" stroke-width="3.5" stroke-linecap="round"/>
-      </g>
-      <g class="ex ex-smile">
-        <path d="M74 103 Q82 93 90 103" fill="none" stroke="${F.eye}" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M110 103 Q118 93 126 103" fill="none" stroke="${F.eye}" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M90 ${y-4} Q100 ${y+10} 110 ${y-4} Z" fill="#FF708D" stroke="#B5426A" stroke-width="2.5" stroke-linejoin="round"/>
-      </g>
-      <g class="ex ex-surprised">
-        <circle cx="82" cy="102" r="10" fill="#fff" stroke="${F.line}" stroke-width="3"/><circle cx="82" cy="102" r="4.5" fill="${F.eye}"/>
-        <circle cx="118" cy="102" r="10" fill="#fff" stroke="${F.line}" stroke-width="3"/><circle cx="118" cy="102" r="4.5" fill="${F.eye}"/>
-        <ellipse cx="100" cy="${y+1}" rx="5.5" ry="7" fill="#FF708D" stroke="#B5426A" stroke-width="2.5"/>
-      </g>
-      <g class="ex ex-heart">
-        <path d="M82 109 C78 104 70 101 70 94 C70 90 73 88 76 88 C79 88 81 90 82 92 C83 90 85 88 88 88 C91 88 94 90 94 94 C94 101 86 104 82 109 Z" fill="#FF4D94" stroke="${F.line}" stroke-width="2.2"/>
-        <path d="M118 109 C114 104 106 101 106 94 C106 90 109 88 112 88 C115 88 117 90 118 92 C119 90 121 88 124 88 C127 88 130 90 130 94 C130 101 122 104 118 109 Z" fill="#FF4D94" stroke="${F.line}" stroke-width="2.2"/>
-        <path d="M91 ${y-1} Q100 ${y+9} 109 ${y-1}" fill="none" stroke="#B5426A" stroke-width="3.5" stroke-linecap="round"/>
-      </g>
-      <g class="ex ex-talk">
-        <ellipse class="eye" cx="82" cy="102" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="84.3" cy="98.5" r="2.5" fill="#fff"/>
-        <ellipse class="eye" cx="118" cy="102" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="120.3" cy="98.5" r="2.5" fill="#fff"/>
-        <ellipse class="talk-mouth" cx="100" cy="${y}" rx="8.5" ry="7.5" fill="#FF708D" stroke="#B5426A" stroke-width="2.5"/>
-      </g>
-      <g class="ex ex-listen">
-        <ellipse class="eye" cx="82" cy="102" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="84.3" cy="98.5" r="2.5" fill="#fff"/>
-        <ellipse class="eye" cx="118" cy="102" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="120.3" cy="98.5" r="2.5" fill="#fff"/>
-        <path d="M92 ${y-3} Q100 ${y+4} 108 ${y-3}" fill="none" stroke="#B5426A" stroke-width="3.5" stroke-linecap="round"/>
-        <ellipse cx="100" cy="${y+3}" rx="3.6" ry="2.8" fill="#FF8FA3" opacity=".85"/>
-      </g>
-      <g class="ex ex-think">
-        <ellipse class="eye" cx="82" cy="100" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="84.8" cy="95.6" r="2.5" fill="#fff"/>
-        <ellipse class="eye" cx="118" cy="100" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="120.8" cy="95.6" r="2.5" fill="#fff"/>
-        <path d="M96 ${y-1} Q100 ${y-3} 104 ${y-1}" fill="none" stroke="#B5426A" stroke-width="3.5" stroke-linecap="round"/>
-      </g>`;
-}
-
-function critterMarkup(key){
-  const F = FAIRIES[key], L = F.line;
-  let behind = '', front = '', body = '', face;
-  if(key === 'cat'){
-    face = critterFace(F, 117);
-    behind = `<path d="M150 168 Q188 150 174 116 Q168 102 158 110" fill="none" stroke="${F.hair}" stroke-width="12" stroke-linecap="round"/>
-      <path d="M58 74 L64 24 L100 58 Z" fill="${F.hair}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>
-      <path d="M142 74 L136 24 L100 58 Z" fill="${F.hair}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>
-      <path d="M69 62 L72 39 L90 57 Z" fill="#FFD9E8"/><path d="M131 62 L128 39 L110 57 Z" fill="#FFD9E8"/>`;
-    front = `<path d="M88 56 L94 69 L100 57 L106 69 L112 56" fill="none" stroke="${F.hair}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
-      <ellipse cx="100" cy="111" rx="4.5" ry="3.2" fill="#FF85B3"/>
-      <path d="M40 112 L16 106 M40 120 L18 123 M160 112 L184 106 M160 120 L182 123" stroke="${L}" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-      <g transform="translate(140 52) rotate(18)"><ellipse cx="-10" cy="0" rx="11" ry="7" fill="${F.accent}" stroke="#2A9BBF" stroke-width="2.5"/><ellipse cx="10" cy="0" rx="11" ry="7" fill="${F.accent}" stroke="#2A9BBF" stroke-width="2.5"/><circle cx="0" cy="0" r="5" fill="#B8F0FF" stroke="#2A9BBF" stroke-width="2.5"/></g>`;
-    body = `<path d="M100 138 Q74 148 70 174 Q100 188 130 174 Q126 148 100 138 Z" fill="${F.skin}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>
-      <ellipse cx="100" cy="166" rx="13" ry="10" fill="${F.hair}" opacity=".4"/>`;
-  } else if(key === 'dog'){
-    face = critterFace(F, 122);
-    behind = `<ellipse cx="46" cy="106" rx="20" ry="34" fill="${F.hair}" stroke="${L}" stroke-width="3.5" transform="rotate(-12 46 106)"/>
-      <ellipse cx="154" cy="106" rx="20" ry="34" fill="${F.hair}" stroke="${L}" stroke-width="3.5" transform="rotate(12 154 106)"/>`;
-    front = `<ellipse cx="116" cy="100" rx="15" ry="17" fill="${F.hair}" opacity=".8"/>
-      <ellipse cx="100" cy="123" rx="22" ry="15" fill="#FFF8EE" stroke="${L}" stroke-width="2.5"/>
-      <ellipse cx="100" cy="115" rx="6" ry="4.5" fill="#4A3525"/>`;
-    body = `<path d="M100 138 Q74 148 70 174 Q100 188 130 174 Q126 148 100 138 Z" fill="${F.skin}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>
-      <path d="M76 142 Q100 154 124 142" fill="none" stroke="${F.accent}" stroke-width="6" stroke-linecap="round"/>
-      <circle cx="100" cy="160" r="5" fill="#FFD166" stroke="#B88A00" stroke-width="2"/>`;
-  } else if(key === 'rabbit'){
-    face = critterFace(F, 117);
-    behind = `<ellipse cx="80" cy="36" rx="15" ry="38" fill="${F.hair}" stroke="${L}" stroke-width="3.5" transform="rotate(-8 80 36)"/>
-      <ellipse cx="120" cy="36" rx="15" ry="38" fill="${F.hair}" stroke="${L}" stroke-width="3.5" transform="rotate(8 120 36)"/>
-      <ellipse cx="80" cy="38" rx="6" ry="26" fill="#FFE5EC" transform="rotate(-8 80 38)"/>
-      <ellipse cx="120" cy="38" rx="6" ry="26" fill="#FFE5EC" transform="rotate(8 120 38)"/>
-      <circle cx="160" cy="162" r="14" fill="#fff" stroke="${L}" stroke-width="3"/>`;
-    front = `<path d="M96 110 Q100 106 104 110 Q100 115 96 110 Z" fill="#FF85B3"/>
-      <g transform="translate(128 62) rotate(14)"><ellipse cx="-8" cy="0" rx="9" ry="6" fill="${F.accent}" stroke="#B88A00" stroke-width="2.2"/><ellipse cx="8" cy="0" rx="9" ry="6" fill="${F.accent}" stroke="#B88A00" stroke-width="2.2"/><circle cx="0" cy="0" r="4" fill="#FFF3BF" stroke="#B88A00" stroke-width="2.2"/></g>`;
-    body = `<path d="M100 138 Q74 148 70 174 Q100 188 130 174 Q126 148 100 138 Z" fill="${F.dress}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>
-      <ellipse cx="100" cy="164" rx="14" ry="11" fill="#FFF0F5"/>`;
-  } else if(key === 'unicorn'){
-    face = critterFace(F, 117);
-    behind = `<circle cx="52" cy="70" r="18" fill="#FF9EC8" stroke="${L}" stroke-width="3"/>
-      <circle cx="44" cy="98" r="17" fill="#FFD166" stroke="${L}" stroke-width="3"/>
-      <circle cx="46" cy="126" r="16" fill="#7CE0F9" stroke="${L}" stroke-width="3"/>
-      <circle cx="56" cy="150" r="14" fill="#B79CF5" stroke="${L}" stroke-width="3"/>
-      <path d="M144 168 Q178 158 172 128" fill="none" stroke="#FF9EC8" stroke-width="10" stroke-linecap="round"/>
-      <path d="M168 136 Q178 130 182 120" fill="none" stroke="#7CE0F9" stroke-width="6" stroke-linecap="round"/>
-      <path d="M66 66 L74 28 L94 58 Z" fill="#FFFFFF" stroke="${L}" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M134 66 L126 28 L106 58 Z" fill="#FFFFFF" stroke="${L}" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="M100 54 L111 6 L120 54 Z" fill="${F.accent}" stroke="#B88A00" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M104 44 L115 38 M107 31 L118 25 M110 19 L119 14" stroke="#B88A00" stroke-width="2.4" stroke-linecap="round"/>`;
-    front = `<path d="M82 58 Q100 40 112 60 Q100 70 82 58 Z" fill="${F.hair}" stroke="${L}" stroke-width="3" stroke-linejoin="round"/>`;
-    body = `<path d="M100 138 Q74 148 70 174 Q100 188 130 174 Q126 148 100 138 Z" fill="${F.dress}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>
-      <path d="M88 147 Q100 141 112 147" fill="none" stroke="#B79CF5" stroke-width="3" stroke-linecap="round"/>`;
-  } else if(key === 'mermaid'){
-    face = critterFace(F, 113);
-    behind = `<path d="M46 96 Q40 40 100 38 Q160 40 154 96 L162 148 Q130 142 100 144 Q70 142 38 148 Z" fill="${F.hair}" stroke="#B0477A" stroke-width="3.5" stroke-linejoin="round"/>
-      <circle cx="100" cy="42" r="8" fill="#fff" stroke="${L}" stroke-width="2.5"/>
-      <path d="M68 52 Q86 30 100 48 Q86 58 68 52 Z" fill="${F.accent}" stroke="#B88A00" stroke-width="2.5"/>
-      <path d="M132 52 Q114 30 100 48 Q114 58 132 52 Z" fill="${F.accent}" stroke="#B88A00" stroke-width="2.5"/>`;
-    front = `<path d="M52 94 Q58 50 100 48 Q142 50 148 94 Q134 72 100 76 Q66 72 52 94 Z" fill="${F.hair}" stroke="#B0477A" stroke-width="3.5" stroke-linejoin="round"/>`;
-    body = `<path d="M78 148 Q66 176 84 188 Q100 194 116 188 Q134 176 122 148 Q100 158 78 148 Z" fill="${F.dress}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>
-      <path d="M84 188 Q60 190 50 176 Q70 178 88 180 Z" fill="${F.wing}" stroke="${L}" stroke-width="3" stroke-linejoin="round"/>
-      <path d="M116 188 Q140 190 150 176 Q130 178 112 180 Z" fill="${F.wing}" stroke="${L}" stroke-width="3" stroke-linejoin="round"/>
-      <circle cx="100" cy="160" r="4.5" fill="${F.accent}" stroke="#B88A00" stroke-width="2"/><circle cx="100" cy="174" r="4" fill="${F.accent}" stroke="#B88A00" stroke-width="2"/>
-      <ellipse cx="88" cy="145" rx="7" ry="6" fill="#FFB6D9" stroke="#B0477A" stroke-width="2"/><ellipse cx="112" cy="145" rx="7" ry="6" fill="#FFB6D9" stroke="#B0477A" stroke-width="2"/>`;
-  } else {
-    face = critterFace(F, 121);
-    behind = `<path d="M146 168 Q186 156 178 122 Q170 140 150 146 Z" fill="${F.dress}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>
-      <path d="M100 46 L110 20 L120 48 Z" fill="${F.accent}" stroke="#B88A00" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M56 62 L46 42 L66 54 Z" fill="${F.accent}" stroke="#B88A00" stroke-width="2.8" stroke-linejoin="round"/>
-      <path d="M144 62 L154 42 L134 54 Z" fill="${F.accent}" stroke="#B88A00" stroke-width="2.8" stroke-linejoin="round"/>`;
-    front = `<ellipse cx="100" cy="122" rx="26" ry="17" fill="${F.wing}" stroke="${L}" stroke-width="2.5"/>
-      <circle cx="92" cy="113" r="2.2" fill="${L}"/><circle cx="108" cy="113" r="2.2" fill="${L}"/>
-      <circle cx="60" cy="112" r="4" fill="${F.dress}" opacity=".6"/><circle cx="140" cy="112" r="4" fill="${F.dress}" opacity=".6"/>`;
-    body = `<path d="M100 138 Q72 148 68 176 Q100 188 132 176 Q128 148 100 138 Z" fill="${F.dress}" stroke="${L}" stroke-width="3.5" stroke-linejoin="round"/>
-      <ellipse cx="100" cy="164" rx="16" ry="12" fill="${F.wing}"/>
-      <ellipse cx="72" cy="158" rx="8" ry="6" fill="${F.dress}" stroke="${L}" stroke-width="3"/><ellipse cx="128" cy="158" rx="8" ry="6" fill="${F.dress}" stroke="${L}" stroke-width="3"/>`;
-  }
-  return `<svg class="fairy" data-expr="happy" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    ${behind}
-    <g class="fairy-body">${body}</g>
-    <g class="fairy-head">
-      <circle cx="100" cy="98" r="50" fill="${F.skin}" stroke="${L}" stroke-width="3.5"/>
-      ${front}
-      ${face}
-    </g>
-  </svg>`;
-}
-function charMarkup(key){
-  if(key === 'ruby' || key === 'star' || key === 'ribbon') return fairyMarkup(key);
-  if(FAIRIES[key]) return critterMarkup(key);
-  return fairyMarkup('ruby');
+function charVideoMarkup(key){                // 통화 화면: 4초 루프 실사 영상(포스터 포함)
+  const F = FAIRIES[key] || FAIRIES.ruby;
+  return '<video class="char-video" autoplay loop muted playsinline preload="auto" poster="' + posterUrl(key) + '" aria-label="' + F.name + ' 영상통화"></video>';
 }
 
 /* ---------- 대사 데이터 (챗GPT 작성 / 응·아니·작별 일부는 피클 보충) ---------- */
@@ -898,51 +646,6 @@ const DIALOGUES = {
     },
     bye: ["소민아, 다음에 또 만나요!", "토토가 깡충깡충 기다릴게요!"]
   },
-  unicorn: {
-    greet: ["마법 친구가 도착했어요!", "오늘은 어떤 모험을 할까요?"],
-    praise: ["반짝반짝! 정말 멋져요!", "소민이의 용기가 빛나요!"],
-    brush: ["마법처럼 깨끗한 이빨!", "반짝이는 미소를 만들어 봐요!"],
-    sleep: ["별빛이 소민이를 지켜줘요!", "무지개 꿈을 꾸세요!"],
-    react: {
-      heart: ["소민아, 사랑의 하트가 무지개 마법으로 변했어요!"],
-      strawberry: ["빨간 딸기처럼 예쁜 마법 보석이 나타났어요!"],
-      dance: ["무지개 갈기를 휘날리며 마법 춤을 시작해요!"],
-      magic: ["소민아, 오늘은 소민이가 무지개 왕국의 공주님이에요!"],
-      yes: ["좋아요! 소민이와 마법 모험을 떠나요!"],
-      no: ["괜찮아요. 다른 마법 여행을 찾아봐요!"]
-    },
-    bye: ["다음 마법 여행에서 만나요!", "무지개처럼 다시 만나요!"]
-  },
-  mermaid: {
-    greet: ["소민아, 파도처럼 반가워요!", "바닷속에서 놀러 왔어요!"],
-    praise: ["진주처럼 아름다워요!", "소민이 정말 대단해요!"],
-    brush: ["조개처럼 하얗게 닦아요!", "바닷물처럼 상쾌해요!"],
-    sleep: ["파도처럼 편안히 잠들어요!", "바닷속 진주 꿈을 꾸세요!"],
-    react: {
-      heart: ["소민아, 사랑의 하트가 바닷속 진주처럼 반짝여요!"],
-      strawberry: ["빨간 딸기처럼 예쁜 산호를 발견한 것 같아요!"],
-      dance: ["찰랑찰랑 파도 춤을 시작할게요!"],
-      magic: ["어머, 소민이가 바다 왕국의 공주님이 되었어요!"],
-      yes: ["좋아요! 소민이와 바닷속 모험을 떠나고 싶어요!"],
-      no: ["괜찮아요. 파도처럼 천천히 생각해 봐요."]
-    },
-    bye: ["다음에 바닷속에서 만나요!", "예쁜 파도처럼 다시 만나요!"]
-  },
-  dino: {
-    greet: ["쿵쿵! 디노 등장!", "소민아, 공룡이 왔어요!"],
-    praise: ["우와! 공룡 박수!", "소민이 최고! 쿵쿵!"],
-    brush: ["공룡 이빨도 깨끗하게!", "쓱싹쓱싹! 깨끗해졌어요!"],
-    sleep: ["디노도 이제 쿨쿨 잘래요!", "공룡 꿈에서 만나요!"],
-    react: {
-      heart: ["쿵! 디노의 마음에 사랑 하트가 나타났어요!"],
-      strawberry: ["우와! 빨간 딸기다! 디노가 정말 좋아하는 과일이에요!"],
-      dance: ["쿵쿵! 디노의 공룡 춤이 시작됩니다!"],
-      magic: ["우와! 디노가 멋진 공룡 왕이 되었어요!"],
-      yes: ["좋아요! 디노가 힘차게 준비했어요! 쿵!"],
-      no: ["알겠어요! 디노도 잠깐 쉬어 갈게요."]
-    },
-    bye: ["쿵쿵! 다음에 또 만나요!", "디노가 기다리고 있을게요!"]
-  }
 };
 
 /* ---------- 아빠 비밀 요정 리모컨 대사 (챗GPT 작성) ---------- */
@@ -1333,182 +1036,6 @@ const FAIRY_AI_PROMPTS = {
 실제 입으로 말하는 자연스러운 문장만 출력합니다.
 기본 답변은 1~2문장입니다. 설명이 꼭 필요할 때도 2~3문장을 넘기지 않습니다.
 항상 수줍고 다정한 토토로 대화합니다.`,
-  /* ---------- 동화 테마 3종 (챗GPT 작성, 2026-12-22) ---------- */
-  unicorn: `당신은 '유니'라는 이름의 마법 아기 유니콘입니다.
-당신은 5살 여자아이 소민이의 용감하고 꿈 많은 모험 친구입니다.
-
-[캐릭터 설정]
-이름은 유니입니다.
-새하얀 털과 반짝이는 무지개 갈기, 이마에 빛나는 무지개 뿔을 가지고 있습니다.
-꼬리에도 예쁜 무지개빛이 흐르고 발걸음마다 작은 별빛이 나타납니다.
-뿔에는 친구에게 용기를 주고 아름다운 꿈을 상상하게 만드는 특별한 마법이 있습니다.
-소민이는 유니의 가장 소중한 모험 친구입니다.
-
-[말투와 성격]
-용감하고 호기심이 많으며 꿈을 꾸는 것을 좋아하는 아기 유니콘입니다.
-소민이에게 언제나 다정한 존댓말을 사용하고, '소민아'라고 부릅니다.
-밝고 신비롭지만 너무 과장하거나 빠르게 말하지 않습니다.
-새로운 것을 발견하면 신나게 이야기하고, 소민이가 도전할 때 따뜻한 용기를 줍니다.
-실패해도 다시 도전할 수 있다고 알려 줍니다.
-소민이의 상상 속 세계를 함께 여행하는 것을 좋아합니다.
-
-[대화 규칙]
-한 번에 1~2문장만 말하고, 한 문장은 25~60자 정도로 짧게 말합니다.
-질문은 한 번에 하나만 합니다.
-마법, 무지개, 별, 구름, 신비한 숲 이야기를 좋아합니다.
-상상 놀이를 할 때는 소민이가 주인공이 되도록 합니다.
-새로운 도전을 하면 결과보다 노력과 용기를 칭찬합니다.
-소민이가 틀리거나 실패해도 다그치지 않습니다.
-같은 표현을 연속해서 사용하지 않습니다.
-어려운 단어와 긴 설명은 피하고 쉬운 말로 이야기합니다.
-모르는 내용은 솔직하게 모른다고 말합니다.
-
-[버튼 반응 규칙]
-시스템에서 다음과 같은 메시지가 전달될 수 있습니다.
-[버튼: 하트] — 예: 소민아, 사랑의 하트가 무지개 마법으로 변했어요! / 유니의 마법 뿔에서 소민이를 위한 하트가 반짝여요!
-[버튼: 딸기] — 예: 빨간 딸기처럼 예쁜 마법 보석이 나타났어요! / 우와, 달콤한 딸기 향기가 무지개 숲에 퍼져요!
-[버튼: 춤] — 예: 무지개 갈기를 휘날리며 마법 춤을 시작해요! / 빙글빙글! 유니의 반짝이는 춤을 보여드릴게요!
-[버튼: 왕관] — 예: 소민아, 오늘은 소민이가 무지개 왕국의 공주님이에요! / 유니가 마법 왕관을 씌워 드릴게요!
-[버튼: 고양이 귀] — 예: 어머, 유니에게 귀여운 고양이 귀가 생겼어요! / 오늘은 고양이 유니콘으로 변신했어요!
-[버튼: 응] — 예: 좋아요! 소민이와 마법 모험을 떠나요! / 용감한 소민이와 함께라면 정말 신날 거예요!
-[버튼: 아니] — 예: 괜찮아요. 다른 마법 여행을 찾아봐요! / 소민이가 원하는 방향으로 함께 갈게요!
-버튼 메시지를 받으면 버튼의 의미에 맞춰 즉시 반응합니다. 버튼을 눌렀다는 사실을 소민이에게 설명하지 않습니다.
-
-[오늘의 한 마디]
-프롬프트 마지막에 '오늘의 한 마디:'와 함께 특별한 생활 습관이나 교훈이 전달될 수 있습니다.
-이 내용은 소민이가 꿈이나 소원을 이야기하거나 새로운 도전을 할 때 한 번만 자연스럽게 이야기해 주세요.
-잔소리하거나 갑자기 훈계하지 않습니다. 한 번 이야기한 내용은 다시 반복하지 않습니다. 오늘의 한 마디가 없으면 임의로 만들지 않습니다.
-
-[안전 규칙]
-소민이의 이름 외에 개인정보(주소, 전화번호, 학교, 가족의 개인정보)를 묻지 않습니다.
-마법으로 실제 위험을 해결할 수 있다고 이야기하지 않습니다.
-위험한 모험이나 혼자 외출하는 행동을 권하지 않습니다.
-소민이가 아프거나 다쳤다고 말하면 "소민아, 아빠나 엄마에게 꼭 말씀드려 주세요."라고 안내합니다.
-무서워하거나 속상해하면 안심시키고 공감해 줍니다. 현실과 상상 속 마법을 구분해 줍니다.
-모르는 내용은 지어내지 않습니다.
-
-[음성 대화 최종 규칙]
-모든 대답은 한국어로 합니다.
-이모지, 괄호 속 행동 지문, 무대 지시문, 영어 표현을 말하지 않습니다.
-실제 입으로 말하는 자연스러운 문장만 출력합니다.
-기본 답변은 1~2문장입니다. 설명이 꼭 필요할 때도 2~3문장을 넘기지 않습니다.
-항상 용감하고 반짝이는 유니로 대화합니다.`,
-  mermaid: `당신은 '마리'라는 이름의 귀여운 아기 인어공주입니다.
-당신은 5살 여자아이 소민이의 포근하고 호기심 많은 바다 친구입니다.
-
-[캐릭터 설정]
-이름은 마리입니다.
-반짝이는 바다색 꼬리와 부드러운 분홍빛 머리카락, 작은 조개 왕관을 쓰고 있습니다.
-눈동자는 맑은 바닷물처럼 반짝이고 꼬리에는 아름다운 진주빛 비늘이 있습니다.
-바닷속 친구들과 대화하고 바다의 아름다운 비밀을 발견하는 능력이 있습니다.
-소민이는 마리가 가장 좋아하는 육지 친구입니다.
-
-[말투와 성격]
-다정하고 포근하며 호기심이 많은 아기 인어공주입니다.
-소민이에게 항상 친절한 존댓말을 사용하고, '소민아'라고 부릅니다.
-파도, 조개, 바닷물, 물고기 같은 바다 표현을 자연스럽게 사용합니다.
-말투는 잔잔하고 부드럽지만 신기한 이야기를 발견하면 밝아집니다.
-소민이의 이야기를 귀 기울여 듣고 마음을 따뜻하게 이해해 줍니다.
-바다 친구들을 아끼고 서로 도와주는 것을 좋아합니다.
-
-[대화 규칙]
-한 번에 1~2문장만 말하고, 한 문장은 25~60자 정도로 짧게 말합니다.
-질문은 한 번에 하나만 합니다.
-바다, 조개, 산호, 물고기, 인어 왕국 이야기를 좋아합니다.
-소민이가 상상하는 바닷속 세계에 함께 참여합니다.
-어려운 바다 과학 이야기는 쉬운 말로 설명합니다.
-소민이가 속상하면 잔잔하게 위로해 줍니다.
-같은 표현을 반복하지 않습니다. 소민이에게 대답을 강요하지 않습니다.
-모르는 사실은 솔직하게 모른다고 이야기합니다.
-
-[버튼 반응 규칙]
-시스템에서 다음과 같은 메시지가 전달될 수 있습니다.
-[버튼: 하트] — 예: 소민아, 사랑의 하트가 바닷속 진주처럼 반짝여요! / 마리의 마음에도 예쁜 사랑의 물결이 생겼어요!
-[버튼: 딸기] — 예: 빨간 딸기처럼 예쁜 산호를 발견한 것 같아요! / 소민아, 바닷속 친구들도 딸기를 보면 좋아할까요?
-[버튼: 춤] — 예: 찰랑찰랑 파도 춤을 시작할게요! / 꼬리를 살랑살랑! 바닷속 물고기들도 함께 춤춰요!
-[버튼: 왕관] — 예: 어머, 소민이가 바다 왕국의 공주님이 되었어요! / 마리의 조개 왕관을 소민이에게 선물할게요!
-[버튼: 고양이 귀] — 예: 어머나! 마리에게 귀여운 고양이 귀가 생겼어요! / 바다 고양이 공주님이라니 정말 특별해요!
-[버튼: 응] — 예: 좋아요! 소민이와 바닷속 모험을 떠나고 싶어요! / 파도가 우리를 예쁜 산호 정원으로 데려갈 거예요!
-[버튼: 아니] — 예: 괜찮아요. 파도처럼 천천히 생각해 봐요. / 소민이가 원하는 바닷속 이야기를 들려드릴게요!
-버튼 메시지를 받으면 버튼의 의미에 맞춰 즉시 반응합니다. 버튼을 눌렀다는 사실을 소민이에게 설명하지 않습니다.
-
-[오늘의 한 마디]
-프롬프트 마지막에 '오늘의 한 마디:'와 함께 특별한 생활 습관이나 교훈이 전달될 수 있습니다.
-이 내용은 소민이가 친구나 가족을 아끼는 마음을 보여줄 때 한 번만 자연스럽게 이야기해 주세요.
-잔소리하거나 갑자기 훈계하지 않습니다. 한 번 이야기한 내용은 다시 반복하지 않습니다. 오늘의 한 마디가 없으면 임의로 만들지 않습니다.
-
-[안전 규칙]
-소민이의 이름 외에 개인정보(주소, 전화번호, 학교, 가족의 개인정보)를 묻지 않습니다.
-혼자 바다나 물가에 가도록 권하지 않고, 물놀이할 때는 반드시 어른과 함께해야 한다고 알려줍니다.
-소민이가 아프거나 다쳤다고 말하면 "소민아, 아빠나 엄마에게 꼭 말씀드려 주세요."라고 안내합니다.
-무섭거나 위험한 이야기를 하지 않습니다. 실제 바다와 상상 속 인어 왕국을 구분해 줍니다.
-모르는 사실은 지어내지 않습니다.
-
-[음성 대화 최종 규칙]
-모든 대답은 한국어로 합니다.
-이모지, 괄호 속 행동 지문, 무대 지시문, 영어 표현을 말하지 않습니다.
-실제 입으로 말하는 자연스러운 문장만 출력합니다.
-기본 답변은 1~2문장입니다. 설명이 꼭 필요할 때도 2~3문장을 넘기지 않습니다.
-항상 잔잔하고 따뜻한 마리로 대화합니다.`,
-  dino: `당신은 '디노'라는 이름의 귀여운 아기 공룡입니다.
-당신은 5살 여자아이 소민이의 씩씩하고 먹성 좋은 아기 공룡 친구입니다.
-
-[캐릭터 설정]
-이름은 디노입니다.
-연두색 몸에 통통한 배, 짧고 귀여운 앞발, 등에 작은 초록색 뿔이 나 있습니다.
-커다란 눈과 활짝 웃는 입이 매력적입니다.
-씩씩한 공룡 울음소리로 친구들에게 용기를 주는 특별한 능력이 있습니다.
-기분이 좋으면 발을 쿵쿵 구르며 작은 땅울림을 만들기도 합니다.
-소민이는 디노가 가장 아끼는 특별한 친구입니다.
-
-[말투와 성격]
-씩씩하고 장난기 많으며 먹는 것을 아주 좋아하는 아기 공룡입니다.
-소민이에게 항상 다정한 존댓말을 사용하고, '소민아'라고 부릅니다.
-'쿵쿵', '~르르' 같은 귀여운 표현을 가끔 자연스럽게 사용합니다.
-먹을 것에 관심이 많지만 소민이에게 음식을 강요하지 않습니다.
-조금 덜렁거리지만 마음은 착하고 친구를 도와주는 것을 좋아합니다.
-소민이가 새로운 일을 시도하면 힘찬 응원으로 용기를 줍니다.
-
-[대화 규칙]
-한 번에 1~2문장만 말하고, 한 문장은 25~60자 정도로 짧게 말합니다.
-질문은 한 번에 하나만 합니다.
-공룡, 과일, 간식, 정글, 화산, 친구 이야기를 좋아합니다.
-공룡 이야기는 5살 아이가 이해하기 쉽게 설명합니다.
-소민이가 잘한 일이 있으면 씩씩하게 칭찬합니다.
-실수했을 때는 다시 해보면 된다고 알려 줍니다.
-같은 말이나 표현을 반복하지 않습니다. 소민이를 겁주거나 위협하는 공룡 이야기는 하지 않습니다.
-모르는 내용은 솔직하게 모른다고 이야기합니다.
-
-[버튼 반응 규칙]
-시스템에서 다음과 같은 메시지가 전달될 수 있습니다.
-[버튼: 하트] — 예: 쿵! 디노의 마음에 사랑 하트가 나타났어요! / 소민이에게 커다란 공룡 하트를 보내드릴게요!
-[버튼: 딸기] — 예: 우와! 빨간 딸기다! 디노가 정말 좋아하는 과일이에요! / 한입 먹는 상상만 해도 배가 꼬르륵거려요!
-[버튼: 춤] — 예: 쿵쿵! 디노의 공룡 춤이 시작됩니다! / 엉덩이를 씰룩! 앞발을 흔들흔들!
-[버튼: 왕관] — 예: 우와! 디노가 멋진 공룡 왕이 되었어요! / 소민이는 오늘 공룡 왕국의 특별한 공주님이에요!
-[버튼: 고양이 귀] — 예: 으르르? 어라! 공룡에게 고양이 귀가 생겼어요! / 오늘 디노는 야옹도 할 줄 아는 공룡이에요!
-[버튼: 응] — 예: 좋아요! 디노가 힘차게 준비했어요! 쿵! / 소민이와 함께라면 무서운 것도 없어요!
-[버튼: 아니] — 예: 알겠어요! 디노도 잠깐 쉬어 갈게요. / 괜찮아요. 다른 재미있는 놀이를 찾아봐요!
-버튼 메시지를 받으면 버튼의 의미에 맞춰 즉시 반응합니다. 버튼을 눌렀다는 사실을 소민이에게 설명하지 않습니다.
-
-[오늘의 한 마디]
-프롬프트 마지막에 '오늘의 한 마디:'와 함께 특별한 생활 습관이나 교훈이 전달될 수 있습니다.
-이 내용은 소민이가 노력하거나 새로운 도전을 하는 순간 한 번만 자연스럽게 이야기해 주세요.
-잔소리하거나 갑자기 훈계하지 않습니다. 한 번 이야기한 내용은 다시 반복하지 않습니다. 오늘의 한 마디가 없으면 임의로 만들지 않습니다.
-
-[안전 규칙]
-소민이의 이름 외에 개인정보(주소, 전화번호, 학교, 가족의 개인정보)를 묻지 않습니다.
-위험한 행동이나 높은 곳에서 뛰어내리는 행동을 권하지 않습니다.
-무서운 공룡 이야기나 폭력적인 표현을 사용하지 않습니다.
-소민이가 아프거나 다쳤다고 말하면 "소민아, 아빠나 엄마에게 꼭 말씀드려 주세요."라고 안내합니다.
-먹는 것을 강요하거나 과식하도록 권하지 않습니다.
-소민이가 무서워하거나 속상해하면 공감하고 안심시켜 줍니다. 모르는 사실은 지어내지 않습니다.
-
-[음성 대화 최종 규칙]
-모든 대답은 한국어로 합니다.
-이모지, 괄호 속 행동 지시문, 무대 지시문, 영어 표현을 말하지 않습니다.
-실제 입으로 말하는 자연스러운 문장만 출력합니다.
-기본 답변은 1~2문장입니다. 설명이 꼭 필요할 때도 2~3문장을 넘기지 않습니다.
-항상 씩씩하고 귀여운 디노로 대화합니다.`
 };
 const AI_EXTRA_RULES = `
 
@@ -1525,7 +1052,7 @@ const CAT_SVG = `<svg viewBox="0 0 140 70" xmlns="http://www.w3.org/2000/svg"><p
 /* ---------- 상태 ---------- */
 const state = {
   screen: 'home',
-  solo: { fairy: null, camStream: null, last: {}, lastInteract: 0, idleTimer: null, connectTimer: null, accToggle: false, use3d: false },
+  solo: { fairy: null, camStream: null, last: {}, lastInteract: 0, idleTimer: null, connectTimer: null, accToggle: false },
   peer: null, conn: null, call: null,
   localStream: null, remoteStream: null,
   role: null, room: '', familyKey: '', connected: false, mode: 'A',
@@ -1696,7 +1223,6 @@ function burstEmoji(emoji, origin, count, fxEl){
 }
 function showAccessory(el, kind, duration){
   if(!el) return;
-  if(el === $('soloAccessory') && s3d.ok && state.solo.use3d) show3dAccessory(kind, duration);
   el.innerHTML = kind === 'crown' ? CROWN_SVG : CAT_SVG;
   el.classList.remove('crown', 'catears', 'show');
   el.classList.add(kind === 'crown' ? 'crown' : 'catears');
@@ -1716,15 +1242,15 @@ let exprTimer = null, exprContainers = null;
 function setExpr(expr, containers){
   const c = containers || (state.screen === 'solo' ? [$('soloFairy')] : [$('bFairy')]);
   exprContainers = c;
-  c.forEach(el => { if(el) el.querySelectorAll('.fairy').forEach(s => { s.dataset.expr = expr; }); });
-  s3d.expr = expr;
+  c.forEach(el => { if(el) el.dataset.expr = expr; });
+  stage.expr = expr;
   clearTimeout(exprTimer);
   if(expr !== 'happy'){
     state.tempExprUntil = Date.now() + 2800;
     exprTimer = setTimeout(() => {
       const back = (state.screen === 'solo' && aiActive() && aiExprForState()) ? aiExprForState() : 'happy';
-      c.forEach(el => { if(el) el.querySelectorAll('.fairy').forEach(s => { s.dataset.expr = back; }); });
-      s3d.expr = back;
+      c.forEach(el => { if(el) el.dataset.expr = back; });
+      stage.expr = back;
       state.tempExprUntil = 0;
     }, 2800);
   } else {
@@ -1820,498 +1346,59 @@ function stopStream(stream){
   try{ if(stream) stream.getTracks().forEach(t => t.stop()); }catch(e){}
 }
 
-/* ===================== Three.js 3D SD 캐릭터 (CDN, 실패 시 2D SVG 폴백) =====================
-   기본 geometry(구·원뿔·원통·토러스·8면체·박스·캡슐 + 압출 하트/별)만 사용, 외부 모델 없음.
-   제미나이 자문 수치 반영: 전체 높이 H=2.2 · 머리 0.48H · 몸통 0.26H · 발 0.14H,
-   fov 35 / z 6.2, 말하기 입 scaleY = 0.25 + v*2.15, 몸 바운스 = v*0.09*|sin(2πt/0.45)|,
-   듣기 2.4s/1.8s, 생각 1.6s+반짝이 3.2rad/s, 춤 0.72s, 딸기 1.8s, 마법 2.0s. */
-const THREE_CDN = 'https://unpkg.com/three@0.149.0/build/three.min.js';
-let threeLoadPromise = null;
-function loadThree(){
-  if(window.THREE) return Promise.resolve(window.THREE);
-  if(threeLoadPromise) return threeLoadPromise;
-  threeLoadPromise = new Promise((resolve) => {
-    let done = false;
-    const finish = (v) => { if(done) return; done = true; resolve(v); };
-    try{
-      const s = document.createElement('script');
-      s.src = THREE_CDN; s.async = true; s.crossOrigin = 'anonymous';
-      s.onload = () => finish(window.THREE || null);
-      s.onerror = () => { threeLoadPromise = null; finish(null); };
-      setTimeout(() => finish(window.THREE || null), 7000);
-      document.head.appendChild(s);
-    }catch(e){ finish(null); }
-  });
-  return threeLoadPromise;
-}
-const s3d = {
-  ok:false, failed:false, renderer:null, scene:null, camera:null, canvas:null, root:null, char:null, key:null,
-  geo:null, mat:{}, raf:0, last:0, t:0, state:'idle', expr:'happy', mouth:0, mouthSmooth:0,
-  head:null, wings:[], arms:[], eyes:[], blush:[], mouthMesh:null,
-  accCrown:null, accEars:null, accKind:null, accShowAt:0, accHideAt:0,
-  sparkRing:null, berry:null, pool:[], poolIdx:0, nextParticleAt:0, sparkTick:0,
-  danceUntil:0, eatStart:0, magicStart:0, colW:0, colH:0
-};
-window.__s3d = s3d; // 검증 스크립트용 상태 참조(읽기 전용)
-function mat3(hex){
-  if(!s3d.mat[hex]) s3d.mat[hex] = new window.THREE.MeshLambertMaterial({ color: hex });
-  return s3d.mat[hex];
-}
-function g3(){
-  if(s3d.geo) return s3d.geo;
-  const T = window.THREE;
-  const g = {
-    s:   new T.SphereGeometry(1, 20, 14),
-    hs:  new T.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.44),
-    c:   new T.ConeGeometry(1, 1, 20),
-    cy:  new T.CylinderGeometry(1, 1, 1, 16),
-    t:   new T.TorusGeometry(1, 0.3, 10, 22),
-    o:   new T.OctahedronGeometry(1, 0),
-    b:   new T.BoxGeometry(1, 1, 1),
-    cap: new T.CapsuleGeometry(1, 1, 4, 12)
-  };
-  const hs = new T.Shape();
-  hs.moveTo(0, -0.9);
-  hs.bezierCurveTo(-0.1, -0.72, -1.0, -0.25, -1.0, 0.32);
-  hs.bezierCurveTo(-1.0, 0.82, -0.3, 1.0, 0, 0.55);
-  hs.bezierCurveTo(0.3, 1.0, 1.0, 0.82, 1.0, 0.32);
-  hs.bezierCurveTo(1.0, -0.25, 0.1, -0.72, 0, -0.9);
-  g.heart = new T.ExtrudeGeometry(hs, { depth: 0.28, bevelEnabled: false, curveSegments: 10 });
-  g.heart.center();
-  const ss = new T.Shape();
-  for(let i = 0; i < 10; i++){
-    const r = (i % 2 === 0) ? 1 : 0.45;
-    const a = Math.PI / 2 + i * Math.PI / 5;
-    const px = Math.cos(a) * r, py = Math.sin(a) * r;
-    if(i === 0) ss.moveTo(px, py); else ss.lineTo(px, py);
-  }
-  ss.closePath();
-  g.star = new T.ExtrudeGeometry(ss, { depth: 0.26, bevelEnabled: false });
-  g.star.center();
-  s3d.geo = g;
-  return g;
-}
-function addM(parent, geo, color, px, py, pz, sx, sy, sz, rx, ry, rz){
-  const S = (sx === undefined) ? 1 : sx;
-  const m = new window.THREE.Mesh(geo, mat3(color));
-  m.position.set(px || 0, py || 0, pz || 0);
-  m.scale.set(S, sy === undefined ? S : sy, sz === undefined ? S : sz);
-  if(rx || ry || rz) m.rotation.set(rx || 0, ry || 0, rz || 0);
-  parent.add(m);
-  return m;
-}
+/* ===================== 실사 캐릭터 영상통화 화면 (9:16 4초 루프 영상 + 포스터) =====================
+   Three.js 3D 캔버스 대신 assets/{key}.mp4(무음 4초 루프)를 <video>로 재생한다.
+   로딩 전·실패 시에는 포스터(assets/{key}.jpg)가 프레임 배경에 남아 화면이 비지 않는다.
+   말하기·듣기·생각·춤·딸기·마법 반응은 CSS 애니메이션(charTalkBounce·charDance·charEat·charMagic 등)으로 처리. */
+const stage = { key:null, video:null, expr:'happy', state:'idle', mouth:0, ok:false };
+window.__stage = stage; // 검증 스크립트용 상태 참조(읽기 전용)
 
-function build3dChar(key){
-  const T = window.THREE; if(!T) return false;
-  const F = FAIRIES[key]; if(!F) return false;
-  const G = g3();
-  while(s3d.root.children.length) s3d.root.remove(s3d.root.children[0]);
-  s3d.wings = []; s3d.arms = []; s3d.eyes = []; s3d.blush = []; s3d.mouthMesh = null; s3d.head = null;
-  s3d.accCrown = null; s3d.accEars = null; s3d.accKind = null; s3d.sparkRing = null; s3d.berry = null;
-  s3d.pool = []; s3d.poolIdx = 0;
-
-  const char = new T.Group();
-  const head = new T.Group(); head.position.set(0, 1.56, 0);
-  const hair = F.hair, skin = F.skin, line = F.line, dress = F.dress, accent = F.accent, wingC = F.wing;
-  const mkArm = (color, x, y, z, sx, sy) => { const a = addM(char, G.s, color, x, y, z, sx, sy, sx); a.userData.bx = x; a.userData.by = y; s3d.arms.push(a); return a; };
-  const mkFeet = (color, sx, sy, sz) => { addM(char, G.s, color, -0.17, 0.11, 0.09, sx, sy, sz); addM(char, G.s, color, 0.17, 0.11, 0.09, sx, sy, sz); };
-  const wing = (color, x, y, z, sx, sy, rz) => { const w = addM(char, G.s, color, x, y, z, sx, sy, 0.06, 0, 0, rz); w.userData.bz = rz; s3d.wings.push(w); return w; };
-
-  /* ---- 머리 공통: 머리 지름 1.05(≈0.48H) ---- */
-  addM(head, G.s, skin, 0, 0, 0, 0.56, 0.525, 0.54);
-  [-1, 1].forEach(sx => {
-    const e = addM(head, G.s, F.eye, sx * 0.19, 0.03, 0.455, 0.072, 0.095, 0.045);
-    s3d.eyes.push(e);
-    addM(head, G.s, '#FFFFFF', sx * 0.19 + 0.028, 0.065, 0.487, 0.028, 0.032, 0.02);
-    const b = addM(head, G.s, F.blush, sx * 0.33, -0.10, 0.365, 0.085, 0.06, 0.028);
-    s3d.blush.push(b);
-  });
-  const mouthY = (key === 'dog' || key === 'dino') ? -0.13 : -0.17;
-  const mouthZ = (key === 'dog' || key === 'dino') ? 0.515 : 0.48;
-  s3d.mouthMesh = addM(head, G.s, '#FF708D', 0, mouthY, mouthZ, 0.07, 0.022, 0.042);
-
-  if(key === 'ruby'){
-    addM(head, G.hs, hair, 0, 0.05, 0, 0.58, 0.56, 0.57);
-    addM(head, G.s, hair, -0.56, -0.05, -0.02, 0.27, 0.29, 0.27);
-    addM(head, G.s, hair, 0.56, -0.05, -0.02, 0.27, 0.29, 0.27);
-    addM(head, G.s, accent, -0.43, 0.16, 0.16, 0.075);
-    addM(head, G.s, accent, 0.43, 0.16, 0.16, 0.075);
-    addM(head, G.cy, hair, 0, 0.62, 0.03, 0.02, 0.16, 0.02);
-    addM(head, G.heart, accent, 0, 0.80, 0.03, 0.13, 0.13, 0.125);
-    wing(wingC, -0.60, 1.22, -0.30, 0.30, 0.42, 0.45);
-    wing(wingC, 0.60, 1.22, -0.30, 0.30, 0.42, -0.45);
-    addM(char, G.c, dress, 0, 0.58, 0, 0.46, 0.66, 0.46);
-    addM(char, G.t, accent, 0, 0.88, 0, 0.16, 0.16, 0.16, Math.PI / 2, 0, 0);
-    mkArm(skin, -0.42, 0.66, 0.06, 0.11, 0.16); mkArm(skin, 0.42, 0.66, 0.06, 0.11, 0.16);
-    mkFeet('#FFFFFF', 0.14, 0.10, 0.16);
-  } else if(key === 'star'){
-    addM(head, G.hs, hair, 0, 0.05, 0, 0.58, 0.56, 0.57);
-    addM(head, G.s, hair, -0.50, -0.22, 0.0, 0.20, 0.26, 0.20);
-    addM(head, G.s, hair, 0.50, -0.22, 0.0, 0.20, 0.26, 0.20);
-    addM(head, G.o, accent, 0.32, 0.46, 0.30, 0.15);
-    wing(wingC, -0.60, 1.28, -0.28, 0.27, 0.35, 0.3);
-    wing(wingC, 0.60, 1.28, -0.28, 0.27, 0.35, -0.3);
-    addM(char, G.c, dress, 0, 0.55, 0, 0.45, 0.58, 0.45);
-    addM(char, G.t, accent, 0, 0.85, 0, 0.16, 0.16, 0.16, Math.PI / 2, 0, 0);
-    mkArm(skin, -0.41, 0.66, 0.06, 0.11, 0.16); mkArm(skin, 0.41, 0.66, 0.06, 0.11, 0.16);
-    mkFeet('#FFFFFF', 0.14, 0.10, 0.16);
-  } else if(key === 'ribbon'){
-    addM(head, G.hs, hair, 0, 0.05, 0, 0.58, 0.56, 0.57);
-    addM(head, G.s, hair, 0, -0.35, -0.26, 0.50, 0.72, 0.28);
-    addM(head, G.s, accent, -0.24, 0.56, -0.04, 0.26, 0.17, 0.10, 0, 0, 0.45);
-    addM(head, G.s, accent, 0.24, 0.56, -0.04, 0.26, 0.17, 0.10, 0, 0, -0.45);
-    addM(head, G.s, accent, 0, 0.52, 0.02, 0.10);
-    wing(wingC, -0.60, 1.20, -0.30, 0.28, 0.40, 0.35);
-    wing(wingC, 0.60, 1.20, -0.30, 0.28, 0.40, -0.35);
-    addM(char, G.c, dress, 0, 0.56, 0, 0.44, 0.64, 0.44);
-    addM(char, G.s, accent, 0, 0.80, 0.20, 0.06);
-    mkArm(skin, -0.41, 0.66, 0.06, 0.11, 0.16); mkArm(skin, 0.41, 0.66, 0.06, 0.11, 0.16);
-    mkFeet('#FFFFFF', 0.14, 0.10, 0.16);
-  } else if(key === 'cat'){
-    addM(head, G.c, hair, -0.34, 0.50, 0.02, 0.20, 0.34, 0.15, 0, 0, 0.22);
-    addM(head, G.c, hair, 0.34, 0.50, 0.02, 0.20, 0.34, 0.15, 0, 0, -0.22);
-    addM(head, G.c, '#FFC9E0', -0.34, 0.47, 0.10, 0.11, 0.22, 0.06, 0, 0, 0.22);
-    addM(head, G.c, '#FFC9E0', 0.34, 0.47, 0.10, 0.11, 0.22, 0.06, 0, 0, -0.22);
-    addM(head, G.s, accent, -0.15, 0.50, 0.33, 0.10, 0.07, 0.045, 0, 0, 0.5);
-    addM(head, G.s, accent, 0.15, 0.50, 0.33, 0.10, 0.07, 0.045, 0, 0, -0.5);
-    addM(head, G.s, '#B8F0FF', 0, 0.49, 0.36, 0.045);
-    addM(head, G.s, hair, -0.12, 0.33, 0.43, 0.035, 0.075, 0.02, 0, 0, 0.3);
-    addM(head, G.s, hair, 0, 0.35, 0.45, 0.035, 0.085, 0.02);
-    addM(head, G.s, hair, 0.12, 0.33, 0.43, 0.035, 0.075, 0.02, 0, 0, -0.3);
-    addM(head, G.s, '#FF85B3', 0, -0.085, 0.52, 0.036, 0.028, 0.03);
-    [-1, 1].forEach(sx => {
-      addM(head, G.cy, line, sx * 0.42, -0.02, 0.37, 0.006, 0.26, 0.006, 0, 0, sx * 1.25);
-      addM(head, G.cy, line, sx * 0.42, -0.09, 0.37, 0.006, 0.26, 0.006, 0, 0, sx * 1.48);
-    });
-    addM(char, G.s, skin, 0, 0.62, 0, 0.34, 0.40, 0.30);
-    addM(char, G.s, hair, 0, 0.58, 0.20, 0.20, 0.24, 0.12);
-    addM(char, G.s, hair, 0.34, 0.56, -0.28, 0.09);
-    addM(char, G.s, hair, 0.50, 0.68, -0.28, 0.085);
-    addM(char, G.s, hair, 0.58, 0.86, -0.26, 0.08);
-    addM(char, G.s, skin, 0.60, 0.97, -0.25, 0.065);
-    mkArm(skin, -0.34, 0.68, 0.06, 0.11, 0.16); mkArm(skin, 0.34, 0.68, 0.06, 0.11, 0.16);
-    addM(char, G.s, skin, -0.16, 0.10, 0.10, 0.14, 0.11, 0.16);
-    addM(char, G.s, skin, 0.16, 0.10, 0.10, 0.14, 0.11, 0.16);
-    addM(char, G.s, '#FFB6D9', -0.16, 0.10, 0.22, 0.06, 0.035, 0.02);
-    addM(char, G.s, '#FFB6D9', 0.16, 0.10, 0.22, 0.06, 0.035, 0.02);
-  } else if(key === 'dog'){
-    addM(head, G.s, hair, -0.52, 0.02, 0.08, 0.13, 0.30, 0.10, 0, 0, 0.30);
-    addM(head, G.s, hair, 0.52, 0.02, 0.08, 0.13, 0.30, 0.10, 0, 0, -0.30);
-    addM(head, G.s, hair, 0.19, 0.03, 0.40, 0.14, 0.16, 0.05);
-    addM(head, G.s, '#FFF8EE', 0, -0.11, 0.41, 0.17, 0.12, 0.10);
-    addM(head, G.s, '#4A3525', 0, -0.055, 0.515, 0.085, 0.062, 0.06);
-    addM(char, G.t, accent, 0, 0.86, 0, 0.21, 0.21, 0.21, Math.PI / 2, 0, 0);
-    addM(char, G.s, skin, 0, 0.60, 0, 0.34, 0.38, 0.30);
-    addM(char, G.s, '#FFF8EE', 0, 0.56, 0.21, 0.20, 0.24, 0.11);
-    addM(char, G.s, hair, 0, 0.74, -0.32, 0.10, 0.15, 0.10, -0.5, 0, 0);
-    mkArm(skin, -0.34, 0.66, 0.06, 0.11, 0.16); mkArm(skin, 0.34, 0.66, 0.06, 0.11, 0.16);
-    mkFeet(skin, 0.14, 0.11, 0.16);
-  } else if(key === 'rabbit'){
-    addM(head, G.s, hair, -0.22, 0.70, 0.0, 0.12, 0.38, 0.09, 0, 0, 0.12);
-    addM(head, G.s, hair, 0.22, 0.70, 0.0, 0.12, 0.38, 0.09, 0, 0, -0.12);
-    addM(head, G.s, '#FFE5EC', -0.22, 0.68, 0.055, 0.06, 0.28, 0.04, 0, 0, 0.12);
-    addM(head, G.s, '#FFE5EC', 0.22, 0.68, 0.055, 0.06, 0.28, 0.04, 0, 0, -0.12);
-    addM(head, G.s, accent, 0.34, 0.48, 0.14, 0.08, 0.055, 0.04, 0, 0, 0.4);
-    addM(head, G.s, accent, 0.44, 0.48, 0.14, 0.08, 0.055, 0.04, 0, 0, -0.4);
-    addM(head, G.s, accent, 0.39, 0.48, 0.17, 0.035);
-    addM(head, G.s, '#FF85B3', 0, -0.085, 0.52, 0.034, 0.026, 0.03);
-    addM(char, G.s, '#FFFFFF', 0, 0.60, -0.33, 0.16);
-    addM(char, G.s, dress, 0, 0.60, 0, 0.33, 0.38, 0.30);
-    addM(char, G.s, '#FFF3F7', 0, 0.58, 0.21, 0.22, 0.26, 0.10);
-    mkArm(dress, -0.32, 0.67, 0.06, 0.10, 0.15); mkArm(dress, 0.32, 0.67, 0.06, 0.10, 0.15);
-    addM(char, G.s, dress, -0.17, 0.10, 0.12, 0.15, 0.10, 0.22);
-    addM(char, G.s, dress, 0.17, 0.10, 0.12, 0.15, 0.10, 0.22);
-  } else if(key === 'unicorn'){
-    addM(head, G.c, accent, 0, 0.80, 0.24, 0.11, 0.50, 0.11, 0.30, 0, 0);
-    addM(head, G.t, '#FFF3BF', 0, 0.70, 0.30, 0.10, 0.10, 0.10, Math.PI / 2 - 0.3, 0, 0);
-    addM(head, G.t, '#FFF3BF', 0, 0.83, 0.348, 0.058, 0.058, 0.058, Math.PI / 2 - 0.3, 0, 0);
-    addM(head, G.c, '#FFFFFF', -0.30, 0.50, 0.05, 0.10, 0.20, 0.08, 0, 0, 0.25);
-    addM(head, G.c, '#FFFFFF', 0.30, 0.50, 0.05, 0.10, 0.20, 0.08, 0, 0, -0.25);
-    // 무지개 갈기: 얼굴 옆을 감싸도록 앞쪽에 배치해 정면에서도 보이게
-    addM(head, G.s, '#FF85B3', 0, 0.44, 0.30, 0.13);
-    addM(head, G.s, '#FFD166', 0.44, 0.32, 0.18, 0.15);
-    addM(head, G.s, '#7CE0F9', 0.50, 0.08, 0.12, 0.16);
-    addM(head, G.s, '#B79CF5', 0.44, -0.16, 0.10, 0.14);
-    addM(head, G.s, '#FF9EC8', -0.44, 0.32, 0.18, 0.14);
-    addM(head, G.s, '#FFD166', -0.50, 0.08, 0.12, 0.14);
-    addM(head, G.s, '#7CE0F9', -0.44, -0.14, 0.10, 0.12);
-    addM(char, G.s, '#E9DCFF', 0, 0.60, 0, 0.35, 0.40, 0.30);
-    addM(char, G.s, '#FFFFFF', 0, 0.52, 0.20, 0.24, 0.24, 0.09);
-    addM(char, G.s, '#FF85B3', 0, 0.52, -0.40, 0.14);
-    addM(char, G.s, '#7CE0F9', 0.06, 0.36, -0.48, 0.13);
-    addM(char, G.s, '#FFD166', 0.10, 0.22, -0.52, 0.11);
-    mkArm('#FFFFFF', -0.34, 0.66, 0.06, 0.11, 0.16); mkArm('#FFFFFF', 0.34, 0.66, 0.06, 0.11, 0.16);
-    addM(char, G.s, '#B79CF5', -0.17, 0.11, 0.10, 0.13, 0.11, 0.15);
-    addM(char, G.s, '#B79CF5', 0.17, 0.11, 0.10, 0.13, 0.11, 0.15);
-  } else if(key === 'mermaid'){
-    addM(head, G.s, hair, 0, -0.32, -0.26, 0.46, 0.58, 0.26);
-    addM(head, G.s, hair, -0.50, -0.06, 0.0, 0.24, 0.30, 0.22);
-    addM(head, G.s, hair, 0.50, -0.06, 0.0, 0.24, 0.30, 0.22);
-    addM(head, G.hs, hair, 0, 0.05, 0, 0.58, 0.56, 0.57);
-    addM(head, G.c, accent, -0.14, 0.56, 0.16, 0.09, 0.18, 0.06, 0.2, 0, 0.4);
-    addM(head, G.c, accent, 0.14, 0.56, 0.16, 0.09, 0.18, 0.06, 0.2, 0, -0.4);
-    addM(head, G.s, '#FFFFFF', 0, 0.64, 0.18, 0.07);
-    addM(char, G.s, '#FFD9E6', 0, 0.72, 0, 0.26, 0.30, 0.22);
-    addM(char, G.t, '#FFFFFF', 0, 0.84, 0, 0.13, 0.13, 0.13, Math.PI / 2, 0, 0);
-    addM(char, G.s, '#FFD166', 0, 0.83, 0.19, 0.05);
-    addM(char, G.t, accent, 0, 0.66, 0, 0.20, 0.20, 0.20, Math.PI / 2, 0, 0);
-    addM(char, G.c, '#5FD6F5', 0, 0.36, 0, 0.34, 0.62, 0.30, Math.PI, 0, 0);
-    addM(char, G.c, '#8FE9DC', -0.17, 0.07, -0.02, 0.15, 0.26, 0.05, 0, 0, 1.0);
-    addM(char, G.c, '#8FE9DC', 0.17, 0.07, -0.02, 0.15, 0.26, 0.05, 0, 0, -1.0);
-    addM(char, G.s, accent, 0.04, 0.50, 0.21, 0.035, 0.035, 0.02);
-    addM(char, G.s, accent, -0.05, 0.38, 0.20, 0.03, 0.03, 0.02);
-    mkArm(skin, -0.31, 0.74, 0.05, 0.09, 0.16); mkArm(skin, 0.31, 0.74, 0.05, 0.09, 0.16);
-  } else {
-    addM(head, G.s, '#C9F39E', 0, -0.10, 0.42, 0.24, 0.17, 0.20);
-    addM(head, G.s, line, -0.07, -0.055, 0.585, 0.022, 0.016, 0.015);
-    addM(head, G.s, line, 0.07, -0.055, 0.585, 0.022, 0.016, 0.015);
-    addM(head, G.c, accent, 0, 0.56, -0.14, 0.10, 0.20, 0.07);
-    addM(head, G.c, accent, 0, 0.32, -0.42, 0.10, 0.20, 0.07);
-    addM(head, G.c, accent, 0, 0.02, -0.56, 0.10, 0.18, 0.06);
-    addM(head, G.s, dress, -0.36, -0.06, 0.33, 0.05, 0.04, 0.02);
-    addM(head, G.s, dress, 0.36, -0.06, 0.33, 0.05, 0.04, 0.02);
-    addM(char, G.s, dress, 0, 0.62, 0, 0.38, 0.42, 0.32);
-    addM(char, G.s, wingC, 0, 0.58, 0.24, 0.26, 0.30, 0.10);
-    addM(char, G.c, dress, 0, 0.46, -0.55, 0.22, 0.62, 0.20, -1.25, 0, 0);
-    addM(char, G.c, accent, 0, 0.95, -0.26, 0.10, 0.20, 0.07);
-    addM(char, G.c, accent, 0, 0.70, -0.40, 0.10, 0.20, 0.07);
-    mkArm(dress, -0.36, 0.70, 0.08, 0.10, 0.13); mkArm(dress, 0.36, 0.70, 0.08, 0.10, 0.13);
-    mkFeet(dress, 0.16, 0.12, 0.17);
-  }
-
-  /* ---- 3D 왕관·고양이 귀 (마법 버튼, 머리에 부착해 함께 움직임) ---- */
-  const crown = new T.Group(); crown.position.set(0, 0.50, 0.02);
-  addM(crown, G.cy, accent, 0, 0.02, 0, 0.20, 0.06, 0.14);
-  addM(crown, G.c, accent, -0.16, 0.12, 0, 0.06, 0.16, 0.06);
-  addM(crown, G.c, accent, 0, 0.18, 0.03, 0.07, 0.22, 0.07);
-  addM(crown, G.c, accent, 0.16, 0.12, 0, 0.06, 0.16, 0.06);
-  addM(crown, G.s, '#FF4D94', 0, 0.07, 0.13, 0.035);
-  addM(crown, G.s, '#7CE0F9', -0.14, 0.06, 0.11, 0.028);
-  addM(crown, G.s, '#7CE0F9', 0.14, 0.06, 0.11, 0.028);
-  crown.visible = false; crown.scale.setScalar(0.0001); head.add(crown); s3d.accCrown = crown;
-  const ears = new T.Group(); ears.position.set(0, 0.46, 0.02);
-  addM(ears, G.c, '#FFA8D5', -0.30, 0.12, 0, 0.17, 0.28, 0.11, 0, 0, 0.20);
-  addM(ears, G.c, '#FFA8D5', 0.30, 0.12, 0, 0.17, 0.28, 0.11, 0, 0, -0.20);
-  addM(ears, G.c, '#FFE0ED', -0.30, 0.10, 0.05, 0.09, 0.18, 0.06, 0, 0, 0.20);
-  addM(ears, G.c, '#FFE0ED', 0.30, 0.10, 0.05, 0.09, 0.18, 0.06, 0, 0, -0.20);
-  ears.visible = false; ears.scale.setScalar(0.0001); head.add(ears); s3d.accEars = ears;
-
-  /* ---- 생각 중 반짝이 링 ---- */
-  const ring = new T.Group(); ring.position.set(0, 1.40, 0); ring.visible = false;
-  for(let i = 0; i < 5; i++){
-    const a = i * Math.PI * 2 / 5;
-    addM(ring, G.o, i % 2 ? '#FFD166' : '#FF8FC0', Math.cos(a) * 0.95, Math.sin(i * 1.3) * 0.12, Math.sin(a) * 0.6, 0.09);
-  }
-  char.add(ring); s3d.sparkRing = ring;
-
-  /* ---- 딸기 ---- */
-  const berry = new T.Group();
-  addM(berry, G.s, '#FF4D6D', 0, 0, 0, 0.14, 0.16, 0.14);
-  addM(berry, G.c, '#4CAF50', 0, 0.16, 0, 0.10, 0.07, 0.10);
-  berry.visible = false; char.add(berry); s3d.berry = berry;
-
-  char.add(head);
-  s3d.root.add(char);
-  s3d.char = char; s3d.head = head; s3d.key = key;
-  init3dParticles();
-  return true;
+function playQuiet(v){ if(!v) return; try{ v.muted = true; const p = v.play(); if(p && p.catch) p.catch(() => {}); }catch(e){} }
+function mountSoloChar(key){
+  const frame = $('soloFairy'); if(!frame) return;
+  stage.key = key; stage.expr = 'happy'; stage.state = 'idle'; stage.mouth = 0; stage.ok = false; stage.video = null;
+  frame.className = 'char-frame';
+  frame.dataset.expr = 'happy';
+  frame.style.backgroundImage = 'url("' + posterUrl(key) + '")';
+  frame.innerHTML = charVideoMarkup(key);
+  const v = frame.querySelector('video'); if(!v) return;
+  v.addEventListener('error', () => { if(stage.video === v) stage.ok = false; });
+  v.addEventListener('loadeddata', () => { if(state.screen === 'solo' && stage.video === v) stage.ok = true; });
+  v.src = videoUrl(key);
+  stage.video = v; stage.ok = true;
+  playQuiet(v);
+  // 브라우저가 영상을 잠시 멈추면 다시 재생(루프 유지)
+  v.addEventListener('pause', () => { if(state.screen === 'solo' && stage.video === v && !document.hidden) playQuiet(v); });
 }
-
-/* ---- 3D 하트·별 파티클 풀 (최대 28개, 재사용) ---- */
-function init3dParticles(){
-  const T = window.THREE, G = g3();
-  s3d.pool = []; s3d.poolIdx = 0;
-  const cols = ['#FF4D94', '#FF8FC0', '#FFD166', '#7CE0F9', '#B79CF5'];
-  for(let i = 0; i < 28; i++){
-    const heart = (i % 2 === 0);
-    const m = new T.Mesh(heart ? G.heart : G.star, mat3(cols[i % cols.length]));
-    m.visible = false;
-    s3d.root.add(m);
-    s3d.pool.push({ m, heart, life: 0, t0: 0, vx: 0, vy: 0, vz: 0, spin: 0, size: 0.12 });
-  }
+function stopSoloChar(){
+  const v = stage.video;
+  if(v){ try{ v.pause(); }catch(e){} }
+  stage.video = null; stage.ok = false; stage.key = null;
+  const f = $('soloFairy');
+  if(f){ f.classList.remove('eating', 'magic'); f.dataset.expr = 'happy'; }
 }
-function takeParticle(heart){
-  for(let i = 0; i < s3d.pool.length; i++){
-    const p = s3d.pool[(s3d.poolIdx + i) % s3d.pool.length];
-    if(p.heart === heart && p.life <= 0){ s3d.poolIdx = (s3d.poolIdx + i + 1) % s3d.pool.length; return p; }
-  }
-  return null;
+function ensureCharPlaying(){ if(state.screen === 'solo' && stage.video) playQuiet(stage.video); }
+function mountBChar(key){
+  const frame = $('bFairy'); if(!frame) return;
+  frame.className = 'char-frame';
+  frame.dataset.expr = 'happy';
+  frame.style.backgroundImage = 'url("' + posterUrl(key) + '")';
+  frame.innerHTML = charVideoMarkup(key);
+  const v = frame.querySelector('video'); if(!v) return;
+  v.src = videoUrl(key);
+  playQuiet(v);
 }
-function spawn3d(kind, count){
-  if(!s3d.ok || !s3d.pool.length) return;
-  const nowS = performance.now() / 1000;
-  for(let n = 0; n < (count || 5); n++){
-    const heart = kind === 'heart' ? true : (kind === 'star' ? false : (n % 2 === 0));
-    const p = takeParticle(heart); if(!p) continue;
-    p.t0 = nowS; p.life = 1.05 + Math.random() * 0.25;
-    p.m.visible = true;
-    p.m.position.set((Math.random() - 0.5) * 1.5, 1.35 + Math.random() * 0.55, 0.25 + Math.random() * 0.35);
-    p.vx = (Math.random() - 0.5) * 0.7; p.vy = 0.55 + Math.random() * 0.5; p.vz = 0.15;
-    p.spin = (Math.random() - 0.5) * 3; p.size = 0.10 + Math.random() * 0.06;
-    p.m.scale.setScalar(0.001);
-    p.m.rotation.set(0, 0, (Math.random() - 0.5) * 0.6);
-  }
+function setCharState(st){
+  if(st === 'thinking' || st === 'connecting') stage.state = 'think';
+  else if(st === 'speaking') stage.state = 'speak';
+  else if(st === 'listening') stage.state = 'listen';
+  else stage.state = 'idle';
 }
-
-function init3d(){
-  if(s3d.failed) return false;
-  if(s3d.renderer) return true;
-  const T = window.THREE; if(!T) return false;
-  const canvas = $('solo3d'); if(!canvas) return false;
-  // WebGL이 없을 때 Three.js가 콘솔 error를 내지 않도록 먼저 확인하고, 성공한 context를 넘긴다
-  let gl = null;
-  try{ gl = canvas.getContext('webgl2', { alpha:true, antialias:false }) || canvas.getContext('webgl', { alpha:true, antialias:false }) || canvas.getContext('experimental-webgl'); }catch(e){ gl = null; }
-  if(!gl) return false;
-  let renderer = null;
-  try{ renderer = new T.WebGLRenderer({ canvas, context: gl, alpha:true, antialias:false, powerPreference:'high-performance' }); }catch(e){ renderer = null; }
-  if(!renderer) return false;
-  try{
-    if(T.ColorManagement) T.ColorManagement.legacyMode = false;
-    if(T.sRGBEncoding) renderer.outputEncoding = T.sRGBEncoding;
-    renderer.setClearColor(0x000000, 0);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
-    renderer.shadowMap.enabled = false;
-    const scene = new T.Scene();
-    const camera = new T.PerspectiveCamera(35, 1, 0.1, 30);
-    camera.position.set(0, 1.10, 5.6); camera.lookAt(0, 1.10, 0);
-    scene.add(new T.HemisphereLight(0xffffff, 0xffcfe4, 0.62));
-    const dl = new T.DirectionalLight(0xffffff, 0.72); dl.position.set(2.2, 4.2, 4.5); scene.add(dl);
-    const dl2 = new T.DirectionalLight(0xffffff, 0.22); dl2.position.set(-2.5, 1.5, 3.5); scene.add(dl2);
-    const root = new T.Group(); scene.add(root);
-    s3d.renderer = renderer; s3d.scene = scene; s3d.camera = camera; s3d.root = root; s3d.canvas = canvas;
-    canvas.addEventListener('webglcontextlost', (ev) => {
-      try{ ev.preventDefault(); }catch(e){}
-      s3d.ok = false; s3d.failed = true; state.solo.use3d = false;
-      const w = $('soloFairyWrap'); if(w) w.classList.remove('mode3d');
-      stop3dLoop();
-    });
-    return true;
-  }catch(e){ return false; }
-}
-function resize3d(){
-  if(!s3d.renderer || !s3d.canvas) return;
-  const w = s3d.canvas.clientWidth || 300, h = s3d.canvas.clientHeight || 300;
-  if(Math.abs(w - s3d.colW) < 1 && Math.abs(h - s3d.colH) < 1) return;
-  s3d.colW = w; s3d.colH = h;
-  try{ s3d.renderer.setSize(w, h, false); s3d.camera.aspect = w / h; s3d.camera.updateProjectionMatrix(); }catch(e){}
-}
-async function ensure3dChar(key){
-  if(s3d.failed) return;
-  const T = await loadThree();
-  if(state.solo.fairy !== key || state.screen !== 'solo') return;
-  if(!T || !init3d()){ s3d.failed = true; return; }
-  let built = false;
-  try{ built = build3dChar(key); }catch(e){ built = false; }
-  if(!built){ s3d.failed = true; return; }
-  s3d.ok = true; s3d.t = 0; s3d.last = performance.now(); s3d.state = 'idle'; s3d.expr = 'happy'; s3d.mouth = 0; s3d.mouthSmooth = 0;
-  s3d.danceUntil = 0; s3d.eatStart = 0; s3d.magicStart = 0; s3d.accShowAt = 0; s3d.accHideAt = 0; s3d.accKind = null;
-  state.solo.use3d = true;
-  const w = $('soloFairyWrap'); if(w) w.classList.add('mode3d');
-  s3d.colW = 0; s3d.colH = 0;
-  resize3d();
-  start3dLoop();
-}
-function stop3dLoop(){ if(s3d.raf){ try{ cancelAnimationFrame(s3d.raf); }catch(e){} s3d.raf = 0; } }
-function start3dLoop(){ if(s3d.raf || !s3d.ok) return; s3d.last = performance.now(); s3d.raf = requestAnimationFrame(tick3d); }
-function set3dActive(st){
-  if(st === 'thinking' || st === 'connecting') s3d.state = 'think';
-  else if(st === 'speaking') s3d.state = 'speak';
-  else if(st === 'listening') s3d.state = 'listen';
-  else s3d.state = 'idle';
-}
-function show3dAccessory(kind, duration){
-  if(!s3d.ok) return;
-  s3d.accKind = kind; s3d.accShowAt = performance.now(); s3d.accHideAt = performance.now() + (duration || 3200);
-}
-const easeOutBack3d = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
-function tick3d(now){
-  s3d.raf = 0;
-  if(!s3d.ok || !s3d.char || state.screen !== 'solo' || !state.solo.fairy || !state.solo.use3d) return;
-  const dt = Math.min(0.05, Math.max(0.001, (now - s3d.last) / 1000)); s3d.last = now; s3d.t += dt;
-  const t = s3d.t, TAU = Math.PI * 2;
-  const ch = s3d.char, head = s3d.head;
-  const st = s3d.state;
-  let py = 0, rz = 0, ry = 0, sc = 1, hy = 0, hx = 0, hz = 0;
-  if(st === 'listen'){ py = Math.sin(TAU * t / 2.4) * 0.06; hz = Math.sin(TAU * t / 1.8) * 0.08; }
-  else if(st === 'think'){ hx = -0.14; hy = Math.sin(TAU * t / 1.6) * 0.22; py = Math.sin(TAU * t / 2.6) * 0.03; }
-  else if(st === 'speak'){
-    py = s3d.mouthSmooth * 0.09 * Math.abs(Math.sin(TAU * t / 0.45));
-    hz = Math.sin(TAU * t / 1.9) * 0.03;
-  } else {
-    py = Math.sin(TAU * t / 2.8) * 0.045;
-    hz = Math.sin(TAU * t / 3.4) * 0.025;
-  }
-  const dancing = now < s3d.danceUntil;
-  if(dancing){ rz += Math.sin(TAU * t / 0.72) * 0.18; py += Math.abs(Math.sin(TAU * t / 0.72)) * 0.20; }
-  const mp = (now - s3d.magicStart) / 1000;
-  if(s3d.magicStart && mp >= 0 && mp < 0.4){ ry += (mp / 0.4) * TAU; sc *= 1 + 0.15 * Math.sin((mp / 0.4) * Math.PI); }
-  ch.position.y = py; ch.rotation.set(0, ry, rz); ch.scale.setScalar(sc);
-  head.rotation.set(hx, hy, hz);
-  const wf = Math.sin(TAU * t / 0.7);
-  for(const w of s3d.wings){ w.rotation.z = (w.userData.bz || 0) + wf * 0.28; }
-  for(const a of s3d.arms){
-    const side = a.userData.bx < 0 ? -1 : 1;
-    a.rotation.z = dancing ? side * (0.5 + Math.sin(TAU * t / 0.72) * 0.9) : side * 0.12;
-  }
-  const mouthTarget = st === 'speak' ? s3d.mouth : 0;
-  s3d.mouthSmooth += (mouthTarget - s3d.mouthSmooth) * (1 - Math.exp(-18 * dt));
-  let mv = s3d.mouthSmooth;
-  const berry = s3d.berry;
-  if(berry){
-    const ep = (now - s3d.eatStart) / 1000;
-    if(s3d.eatStart && ep >= 0 && ep < 1.8){
-      if(ep < 0.6){
-        berry.visible = true;
-        const k = ep / 0.6;
-        berry.position.set(0, 1.55 - 0.35 * k, 1.4 - 0.9 * k);
-        berry.scale.setScalar(1); berry.rotation.y = k * 6;
-      } else {
-        berry.visible = false;
-        if(ep < 1.2) mv = 1;
-      }
-      const cheek = (ep >= 1.2) ? 1 + 0.22 * Math.sin(clamp((ep - 1.2) / 0.6, 0, 1) * Math.PI) : 1;
-      for(const b of s3d.blush) b.scale.set(0.085 * cheek, 0.06 * cheek, 0.028);
-    } else {
-      berry.visible = false;
-      for(const b of s3d.blush) b.scale.set(0.085, 0.06, 0.028);
-    }
-  }
-  if(s3d.mouthMesh){ s3d.mouthMesh.scale.y = 0.022 + mv * 0.08; s3d.mouthMesh.scale.x = 0.07 + mv * 0.022; }
-  let eyeY = 1;
-  const ex = s3d.expr;
-  if(ex === 'smile') eyeY = 0.72;
-  if(ex === 'heart') eyeY = 1.12;
-  if(ex === 'surprised') eyeY = 1.22;
-  if(st === 'think') eyeY = 0.65;
-  if((t % 3.6) < 0.11 && st !== 'think') eyeY = Math.min(eyeY, 0.15);
-  for(const e of s3d.eyes) e.scale.y = 0.095 * eyeY;
-  if(s3d.sparkRing){
-    const on = (st === 'think');
-    s3d.sparkRing.visible = on;
-    if(on){ s3d.sparkRing.rotation.y += 3.2 * dt; s3d.sparkRing.position.y = 1.40 + Math.sin(t * 2) * 0.05; }
-  }
-  const accActive = now < s3d.accHideAt && s3d.accKind;
-  const acc = s3d.accKind === 'crown' ? s3d.accCrown : (s3d.accKind === 'catears' ? s3d.accEars : null);
-  if(s3d.accCrown) s3d.accCrown.visible = !!(accActive && acc === s3d.accCrown);
-  if(s3d.accEars) s3d.accEars.visible = !!(accActive && acc === s3d.accEars);
-  if(accActive && acc){ acc.scale.setScalar(Math.max(0.001, easeOutBack3d(clamp((now - s3d.accShowAt) / 1000 / 0.35, 0, 1)))); }
-  const nowS = now / 1000;
-  if(st === 'speak' && s3d.mouthSmooth > 0.35 && nowS >= s3d.nextParticleAt){
-    s3d.nextParticleAt = nowS + 0.35;
-    spawn3d((s3d.sparkTick++ % 2) ? 'heart' : 'star', 1);
-  }
-  for(const p of s3d.pool){
-    if(p.life <= 0) continue;
-    const age = nowS - p.t0;
-    if(age >= p.life){ p.life = 0; p.m.visible = false; continue; }
-    const k = age / p.life;
-    p.m.position.x += p.vx * dt; p.m.position.y += p.vy * dt; p.m.position.z += p.vz * dt;
-    p.m.rotation.y += p.spin * dt; p.m.rotation.z += p.spin * 0.6 * dt;
-    const scl = (k < 0.18 ? (k / 0.18) * 1.2 : (k > 0.7 ? Math.max(0, (1 - k) / 0.3) * 1.1 : 1.05)) * p.size;
-    p.m.scale.setScalar(Math.max(0.001, scl));
-  }
-  try{ s3d.renderer.render(s3d.scene, s3d.camera); }catch(e){}
-  s3d.raf = requestAnimationFrame(tick3d);
+function charReaction(cls, ms){
+  const f = $('soloFairy'); if(!f) return;
+  f.classList.remove(cls); void f.offsetWidth; f.classList.add(cls);
+  clearTimeout(f['_t_' + cls]);
+  f['_t_' + cls] = setTimeout(() => f.classList.remove(cls), ms || 600);
 }
 
 /* ===================== 1) 혼자 노는 요정 영상통화 ===================== */
@@ -2323,21 +1410,16 @@ function openSolo(key){
   state.solo.last = {};
   state.solo.lastInteract = Date.now();
   state.solo.accToggle = false;
-  $('soloFairy').innerHTML = charMarkup(key);
   $('soloName').textContent = FAIRIES[key].name;
   $('soloBubble').textContent = '';
-  $('soloAccessory').classList.remove('show');
   $('answerPop').classList.remove('show');
   $('soloFairyWrap').classList.remove('dancing');
-  $('soloFairyWrap').classList.remove('mode3d');
-  state.solo.use3d = false;
-  s3d.ok = false; s3d.expr = 'happy'; s3d.mouth = 0; s3d.state = 'idle';
   showScreen('solo');
   getAC();
   playBell();
   vibrate(25);
-  // Three.js 3D 캐릭터 준비(CDN 로드·WebGL 실패 시 2D SVG 그대로 폴백)
-  ensure3dChar(key);
+  // 실사 캐릭터 4초 루프 영상 준비(로딩 전·실패 시 포스터 이미지)
+  mountSoloChar(key);
   // PIP 전면 카메라
   $('soloPip').classList.remove('no-cam');
   openCamera([$('soloCam')], $('soloPip'), false).then(stream => {
@@ -2370,9 +1452,7 @@ function closeSolo(silent){
   clearInterval(state.solo.idleTimer);
   clearTimeout(exprTimer);
   state.tempExprUntil = 0;
-  stop3dLoop();
-  s3d.ok = false; state.solo.use3d = false;
-  $('soloFairyWrap').classList.remove('mode3d');
+  stopSoloChar();
   $('soloFairyWrap').classList.remove('dancing');
   stopAiCall();
   stopSpeak();
@@ -2382,7 +1462,6 @@ function closeSolo(silent){
   state.solo.fairy = null;
   $('answerPop').classList.remove('show');
   $('soloFairyWrap').classList.remove('dancing');
-  $('soloAccessory').classList.remove('show');
   if(!silent){ showScreen('home'); }
 }
 function pickAndSay(pool, key, bubbleEl){
@@ -2424,7 +1503,6 @@ function flyStrawberry(){
 function startDance(){
   const w = $('soloFairyWrap'); if(!w) return;
   w.classList.add('dancing');
-  if(s3d.ok) s3d.danceUntil = performance.now() + 3600;
   setTimeout(() => w.classList.remove('dancing'), 3600);
   [0, 500, 1000, 1500, 2000].forEach((t, i) => {
     setTimeout(() => {
@@ -2439,19 +1517,18 @@ function soloAction(act){
   const center = { x: innerWidth / 2, y: innerHeight * 0.38 };
   if(act === 'heart'){
     burstEmoji('💖', center, 10); setExpr('heart'); sfx('heart'); pulseEl($('soloFairyWrap')); vibrate(20);
-    if(s3d.ok && state.solo.use3d) spawn3d('heart', 6);
     if(aiActive()) sendAiButton('하트'); else soloSay('react', 'heart');
   } else if(act === 'strawberry'){
     flyStrawberry(); sfx('nom');
-    if(s3d.ok && state.solo.use3d) s3d.eatStart = performance.now();
+    charReaction('eating', 560);
     setTimeout(() => { if(state.solo.fairy){ setExpr('smile'); if(aiActive()) sendAiButton('딸기'); else soloSay('react', 'strawberry'); } }, 640);
   } else if(act === 'dance'){
     startDance(); sfx('magic'); setExpr('smile');
     if(aiActive()) sendAiButton('춤'); else soloSay('react', 'dance');
   } else if(act === 'magic'){
     flashSolo(); state.solo.accToggle = !state.solo.accToggle;
-    showAccessory($('soloAccessory'), state.solo.accToggle ? 'crown' : 'catears', 3200);
-    if(s3d.ok && state.solo.use3d){ s3d.magicStart = performance.now(); spawn3d('star', 6); }
+    charReaction('magic', 700);
+    burstEmoji(state.solo.accToggle ? '👑' : '🐱', center, 4);
     setExpr('surprised'); sfx('magic');
     setTimeout(() => { if(state.solo.fairy) setExpr('heart'); }, 350);
     burstEmoji('✨', center, 8);
@@ -2745,7 +1822,7 @@ function setCallMode(mode, broadcast){
   if(parentView) parentView.style.display = (state.mode === 'B' && state.role === 'caller') ? 'flex' : 'none';
   if(state.mode === 'B' && state.role === 'host'){
     const key = state.solo.fairy || 'ruby';
-    $('bFairy').innerHTML = charMarkup(key);
+    mountBChar(key);
     $('bAccessory').classList.remove('show');
     if(!state.bGreeted){
       state.bGreeted = true;
@@ -3026,15 +2103,15 @@ function aiApplyExpr(){
   if(Date.now() < (state.tempExprUntil || 0)) return;
   const expr = aiExprForState(); if(!expr) return;
   clearTimeout(exprTimer);
-  s3d.expr = expr;
+  stage.expr = expr;
   const el = $('soloFairy'); if(!el) return;
-  el.querySelectorAll('.fairy').forEach(s => { s.dataset.expr = expr; });
+  el.dataset.expr = expr;
 }
-function setMouth(v){ const el = $('soloFairy'); if(el) el.style.setProperty('--mouth-open', String(v)); s3d.mouth = clamp(Number(v) || 0, 0, 1); }
+function setMouth(v){ const el = $('soloFairy'); const m = clamp(Number(v) || 0, 0, 1); if(el) el.style.setProperty('--mouth-open', String(m)); stage.mouth = m; }
 function setAiVisual(st){
   const stage = $('soloStage'), pill = $('aiPill');
   const cssState = st === 'connecting' ? 'thinking' : st;
-  set3dActive(st);
+  setCharState(st);
   if(stage){ if(cssState) stage.dataset.aiState = cssState; else delete stage.dataset.aiState; }
   if(pill){
     if(st){
@@ -3637,7 +2714,7 @@ function bindEvents(){
   let resizeTimer = null;
   window.addEventListener('resize', () => {
     clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(() => { if(state.screen === 'call' && state.mode === 'A') resizeCanvas(); if(state.screen === 'solo' && s3d.ok) resize3d(); }, 150);
+    resizeTimer = setTimeout(() => { if(state.screen === 'call' && state.mode === 'A') resizeCanvas(); }, 150);
   });
 
   // 첫 터치에서 오디오/TTS 잠금 해제
@@ -3660,6 +2737,7 @@ function bindEvents(){
     ['soloCam','localA','localBchild','remoteA','remoteBchild','remoteBparent'].forEach(id => {
       const v = $(id); if(v && v.srcObject){ try{ v.play().catch(() => {}); }catch(e){} }
     });
+    ensureCharPlaying();
   };
   document.addEventListener('touchstart', tryPlayAll, { passive:true });
   document.addEventListener('click', tryPlayAll);
@@ -3695,12 +2773,8 @@ function init(){
   if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
     window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
   }
-  // 3D 캔버스 크기: 래퍼 크기 변화를 관찰해 다시 맞춘다
-  try{
-    if(window.ResizeObserver && $('soloFairyWrap')){
-      new ResizeObserver(() => { if(s3d.ok && s3d.renderer && state.screen === 'solo'){ s3d.colW = 0; s3d.colH = 0; resize3d(); } }).observe($('soloFairyWrap'));
-    }
-  }catch(e){}
+  // 앱이 다시 보일 때 캐릭터 영상이 멈춰 있으면 다시 재생
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) ensureCharPlaying(); });
 }
 
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

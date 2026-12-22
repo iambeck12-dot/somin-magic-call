@@ -41,7 +41,7 @@ def main():
         shot(p, 'live-02-solo-greet.png')
 
         p.locator('#soloDock [data-act="heart"]').click(); p.wait_for_timeout(500)
-        report['solo_heart_expr'] = p.locator('#soloFairy svg').get_attribute('data-expr')
+        report['solo_heart_expr'] = p.locator('#soloFairy').get_attribute('data-expr')
         report['solo_heart_stickers'] = p.locator('#soloFx .sticker').count()
         shot(p, 'live-03-solo-heart.png')
 
@@ -122,7 +122,7 @@ def main():
         first.click(); B.wait_for_timeout(700)
         report['line_sent'] = line
         report['A_bubble_after_line'] = A.locator('#bBubble').text_content()
-        report['A_fairy_expr'] = A.locator('#bFairy svg').get_attribute('data-expr')
+        report['A_fairy_expr'] = A.locator('#bFairy').get_attribute('data-expr')
         report['A_hearts_after_line'] = A.locator('#callFxChild .sticker').count()
         shot(A, 'live-13-modeB-child-line.png')
 

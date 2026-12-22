@@ -1,5 +1,5 @@
 /* 소민이 마법 영상통화 — 서비스워커 (오프라인에서도 열리게) */
-const CACHE = 'somin-magic-call-v4';
+const CACHE = 'somin-magic-call-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -7,8 +7,20 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
-  'https://unpkg.com/three@0.149.0/build/three.min.js'
+  // 실사 캐릭터 6종: 얼굴 썸네일 + 영상통화 포스터(작은 JPEG) — 영상 mp4는 처음 재생할 때 캐시
+  './assets/thumb-ruby.jpg',
+  './assets/thumb-star.jpg',
+  './assets/thumb-ribbon.jpg',
+  './assets/thumb-cat.jpg',
+  './assets/thumb-dog.jpg',
+  './assets/thumb-rabbit.jpg',
+  './assets/ruby.jpg',
+  './assets/star.jpg',
+  './assets/ribbon.jpg',
+  './assets/cat.jpg',
+  './assets/dog.jpg',
+  './assets/rabbit.jpg',
+  'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -35,21 +47,38 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       caches.match('./index.html').then((hit) => hit || fetch(req).then((res) => {
         const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put('./index.html', copy));
+        caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {});
         return res;
       })).catch(() => caches.match('./index.html'))
     );
     return;
   }
 
-  // 정적 자산: 캐시 퍼스트 + 네트워크 폴백(성공 시 캐시 갱신)
+  // 실사 캐릭터 영상(mp4): 브라우저가 Range(206)로 요청해도 전체 파일(200)을 받아 캐시한다
+  if (url.pathname.endsWith('.mp4')) {
+    event.respondWith(
+      caches.match(req.url).then((hit) => {
+        if (hit) return hit;
+        return fetch(req.url).then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req.url, copy)).catch(() => {});
+          }
+          return res;
+        }).catch(() => caches.match(req.url));
+      })
+    );
+    return;
+  }
+
+  // 정적 자산: 캐시 퍼스트 + 네트워크 폴백(성공 시 캐시 갱신, 200 전체 응답만 저장)
   event.respondWith(
     caches.match(req).then((hit) => {
       if (hit) return hit;
       return fetch(req).then((res) => {
-        if (res && (res.ok || res.type === 'opaque')) {
+        if (res && (res.status === 200 || res.type === 'opaque')) {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         }
         return res;
       }).catch(() => hit);

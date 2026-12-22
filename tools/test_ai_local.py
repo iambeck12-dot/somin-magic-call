@@ -92,19 +92,19 @@ def main():
         SHOT(p, 'ai-03-connecting.png')
         # setupComplete → thinking → greeting → speaking
         p.wait_for_function("document.getElementById('soloStage').dataset.aiState === 'thinking'", timeout=5000)
-        report['thinking_expr'] = p.locator('#soloFairy svg').get_attribute('data-expr')
+        report['thinking_expr'] = p.locator('#soloFairy').get_attribute('data-expr')
         report['thinking_pill'] = p.locator('#aiPillText').text_content()
         SHOT(p, 'ai-05-thinking.png')
         p.wait_for_function("document.getElementById('soloStage').dataset.aiState === 'speaking'", timeout=5000)
         p.wait_for_timeout(120)
-        report['speaking_expr'] = p.locator('#soloFairy svg').get_attribute('data-expr')
+        report['speaking_expr'] = p.locator('#soloFairy').get_attribute('data-expr')
         report['speaking_pill'] = p.locator('#aiPillText').text_content()
         report['mouth_open_var_set'] = p.evaluate("document.getElementById('soloFairy').style.getPropertyValue('--mouth-open')")
         report['bubble_while_speaking'] = p.locator('#soloBubble').text_content()
         SHOT(p, 'ai-06-speaking.png')
         # 재생이 끝나면 듣는 중
         p.wait_for_function("document.getElementById('soloStage').dataset.aiState === 'listening'", timeout=5000)
-        report['listening_expr'] = p.locator('#soloFairy svg').get_attribute('data-expr')
+        report['listening_expr'] = p.locator('#soloFairy').get_attribute('data-expr')
         report['listening_pill'] = p.locator('#aiPillText').text_content()
         SHOT(p, 'ai-04-listening.png')
 
@@ -120,7 +120,7 @@ def main():
         p.wait_for_function("document.getElementById('soloStage').dataset.aiState === 'speaking'", timeout=3000)
         p.wait_for_timeout(100)
         report['heart_bubble'] = p.locator('#soloBubble').text_content()
-        report['heart_expr'] = p.locator('#soloFairy svg').get_attribute('data-expr')
+        report['heart_expr'] = p.locator('#soloFairy').get_attribute('data-expr')
         SHOT(p, 'ai-07-heart-reply.png')
         p.wait_for_function("document.getElementById('soloStage').dataset.aiState === 'listening'", timeout=5000)
 
@@ -172,7 +172,7 @@ def main():
         p.evaluate("window.__geminiInterrupt()")
         p.wait_for_timeout(120)
         report['interrupted_state'] = p.evaluate("document.getElementById('soloStage').dataset.aiState")
-        report['interrupted_expr'] = p.locator('#soloFairy svg').get_attribute('data-expr')
+        report['interrupted_expr'] = p.locator('#soloFairy').get_attribute('data-expr')
 
         # 세션 재개: 핸들 저장 → 끊김 → 재연결(같은 핸들, 재인사 없음)
         p.evaluate("window.__geminiResumeHandle('HANDLE_TEST_1')"); p.wait_for_timeout(80)
@@ -219,7 +219,7 @@ def main():
         SHOT(p2, 'ai-08-fallback.png')
         p2.locator('#soloDock [data-act="heart"]').click(); p2.wait_for_timeout(350)
         report['fallback_heart_bubble'] = p2.locator('#soloBubble').text_content()
-        report['fallback_heart_expr'] = p2.locator('#soloFairy svg').get_attribute('data-expr')
+        report['fallback_heart_expr'] = p2.locator('#soloFairy').get_attribute('data-expr')
 
         # 연결 테스트 실패 배지
         p2.locator('#soloBack').click(); p2.wait_for_timeout(300)

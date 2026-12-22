@@ -56,7 +56,7 @@ def main():
             p.locator(f'#soloDock [data-act="{act}"]').click()
             p.wait_for_timeout(wait)
             if act == 'heart':
-                report['solo_heart_expr'] = p.locator('#soloFairy svg').get_attribute('data-expr')
+                report['solo_heart_expr'] = p.locator('#soloFairy').get_attribute('data-expr')
                 report['solo_heart_stickers'] = p.locator('#soloFx .sticker').count()
                 p.screenshot(path=os.path.join(SHOTS, 'local-03-solo-heart.png'))
             if act == 'magic':
@@ -183,7 +183,7 @@ def main():
         B.wait_for_timeout(600)
         report['line_sent'] = first_line
         report['A_bubble_after_line'] = A.locator('#bBubble').text_content()
-        report['A_fairy_expr_after_line'] = A.locator('#bFairy svg').get_attribute('data-expr')
+        report['A_fairy_expr_after_line'] = A.locator('#bFairy').get_attribute('data-expr')
         report['A_modeB_hearts'] = A.locator('#callFxChild .sticker').count()
         A.screenshot(path=os.path.join(SHOTS, 'local-13-modeB-child-line.png'))
 
