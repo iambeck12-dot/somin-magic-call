@@ -214,8 +214,81 @@ button{ font-family:inherit; }
 .custom-row input{ flex:1; min-width:0; border:2px solid #F9A8D4; border-radius:14px; padding:10px 12px; font-size:15px; color:var(--text); outline:none; background:#fff; font-family:inherit; }
 .custom-row button{ border:none; border-radius:14px; padding:0 16px; background:#FF69B4; color:#fff; font-weight:700; font-size:14px; cursor:pointer; box-shadow:0 3px 0 var(--pink-dark); font-family:inherit; }
 
+/* ============ 실시간 AI 요정 통화 (입모양·반짝이·상태) ============ */
+.fairy[data-expr="talk"] .ex-talk,
+.fairy[data-expr="listen"] .ex-listen,
+.fairy[data-expr="think"] .ex-think{ display:inline; }
+.fairy .talk-mouth{ transform-box:fill-box; transform-origin:center; transform:scaleY(calc(.35 + var(--mouth-open, .4) * 1.15)) scaleX(calc(.88 + var(--mouth-open, .4) * .22)); transition:transform .06s linear; }
+.fairy[data-expr="talk"] .talk-mouth{ animation:mouthFallback .34s ease-in-out infinite alternate; }
+.solo-stage[data-ai-state="speaking"] .fairy .talk-mouth{ animation:none; }
+@keyframes mouthFallback{ from{ transform:scaleY(.45) scaleX(.92); } to{ transform:scaleY(1.18) scaleX(1.06); } }
+.solo-stage[data-ai-state="listening"] #soloFairy svg{ transform-origin:50% 82%; animation:aiHeadTilt 2.6s ease-in-out infinite; }
+.solo-stage[data-ai-state="speaking"] #soloFairy svg{ animation:aiTalkBounce .62s ease-in-out infinite; }
+@keyframes aiHeadTilt{ 0%,100%{ transform:rotate(-3deg) translateY(0); } 50%{ transform:rotate(3deg) translateY(-4px); } }
+@keyframes aiTalkBounce{ 0%,100%{ transform:translateY(0) scale(1); } 50%{ transform:translateY(-5px) scale(1.025); } }
+.ai-aura-ring{ position:absolute; left:50%; top:44%; width:min(66vw,280px); aspect-ratio:1; transform:translate(-50%,-50%); border-radius:50%; border:4px solid rgba(255,105,180,0); pointer-events:none; z-index:1; opacity:0; }
+.solo-stage[data-ai-state="listening"] .ai-aura-ring{ opacity:1; border-color:rgba(255,105,180,.65); animation:aiListenRing 1.6s ease-out infinite; }
+@keyframes aiListenRing{ 0%{ transform:translate(-50%,-50%) scale(.9); opacity:.85; border-color:#FF69B4; } 100%{ transform:translate(-50%,-50%) scale(1.14); opacity:0; border-color:#FFD166; } }
+.ai-sparkles{ position:absolute; inset:-12% -8%; pointer-events:none; opacity:0; transition:opacity .25s; z-index:3; }
+.ai-sparkles span{ position:absolute; font-size:22px; line-height:1; color:#FFD166; text-shadow:0 0 8px #fff,0 0 3px #fff; opacity:0; }
+.ai-sparkles span:nth-child(1){ top:6%; left:12%; }
+.ai-sparkles span:nth-child(2){ top:2%; right:18%; font-size:18px; color:#FF8FC0; }
+.ai-sparkles span:nth-child(3){ top:40%; left:-2%; font-size:17px; color:#7CE0F9; }
+.ai-sparkles span:nth-child(4){ top:48%; right:0; }
+.ai-sparkles span:nth-child(5){ bottom:6%; left:16%; font-size:19px; color:#FF8FC0; }
+.solo-stage[data-ai-state="speaking"] .ai-sparkles{ opacity:1; }
+.solo-stage[data-ai-state="speaking"] .ai-sparkles span{ animation:aiTwinkle .85s ease-in-out infinite; }
+.solo-stage[data-ai-state="speaking"] .ai-sparkles span:nth-child(2){ animation-delay:.17s; }
+.solo-stage[data-ai-state="speaking"] .ai-sparkles span:nth-child(3){ animation-delay:.34s; }
+.solo-stage[data-ai-state="speaking"] .ai-sparkles span:nth-child(4){ animation-delay:.5s; }
+.solo-stage[data-ai-state="speaking"] .ai-sparkles span:nth-child(5){ animation-delay:.66s; }
+.solo-stage[data-ai-state="thinking"] .ai-sparkles{ opacity:1; }
+.solo-stage[data-ai-state="thinking"] .ai-sparkles span{ animation:aiTwinkle 1.25s ease-in-out infinite; }
+.solo-stage[data-ai-state="thinking"] .ai-sparkles span:nth-child(2){ animation-delay:.3s; }
+.solo-stage[data-ai-state="thinking"] .ai-sparkles span:nth-child(3){ animation-delay:.6s; }
+.solo-stage[data-ai-state="thinking"] .ai-sparkles span:nth-child(4){ animation-delay:.9s; }
+.solo-stage[data-ai-state="thinking"] .ai-sparkles span:nth-child(5){ animation-delay:.45s; }
+@keyframes aiTwinkle{ 0%,100%{ opacity:.15; transform:scale(.6) rotate(0deg); } 50%{ opacity:1; transform:scale(1.25) rotate(25deg); } }
+.ai-think-dots{ position:absolute; left:50%; top:calc(44% - min(33vw,140px) - 28px); transform:translateX(-50%); display:flex; gap:7px; opacity:0; transition:opacity .2s; z-index:4; pointer-events:none; }
+.ai-think-dots i{ width:12px; height:12px; border-radius:50%; background:#FFD166; box-shadow:0 0 8px #fff,0 0 2px #FF69B4; }
+.solo-stage[data-ai-state="thinking"] .ai-think-dots{ opacity:1; }
+.solo-stage[data-ai-state="thinking"] .ai-think-dots i{ animation:aiDot 1s ease-in-out infinite; }
+.solo-stage[data-ai-state="thinking"] .ai-think-dots i:nth-child(2){ animation-delay:.18s; }
+.solo-stage[data-ai-state="thinking"] .ai-think-dots i:nth-child(3){ animation-delay:.36s; }
+@keyframes aiDot{ 0%,100%{ transform:translateY(0); opacity:.45; } 50%{ transform:translateY(-9px); opacity:1; } }
+.ai-pill{ position:absolute; top:70px; left:50%; transform:translateX(-50%); display:none; align-items:center; gap:6px; background:rgba(255,255,255,.88); border:2px solid #fff; border-radius:999px; padding:6px 14px; font-size:13px; font-weight:700; color:#C2185B; box-shadow:0 4px 12px rgba(224,82,151,.25); z-index:18; white-space:nowrap; backdrop-filter:blur(6px); }
+.ai-pill.show{ display:inline-flex; }
+.ai-pill .ai-dot{ width:9px; height:9px; border-radius:50%; background:#FF69B4; animation:aiPulse 1s ease-in-out infinite; }
+.ai-pill[data-state="speaking"] .ai-dot{ background:#FFD166; }
+.ai-pill[data-state="thinking"] .ai-dot{ background:#B79CF5; }
+@keyframes aiPulse{ 0%,100%{ transform:scale(.8); opacity:.55; } 50%{ transform:scale(1.3); opacity:1; } }
+
+/* ============ 아빠 전용 숨김 설정창 ============ */
+.lock-btn{ position:absolute; right:10px; bottom:8px; width:32px; height:32px; border-radius:50%; border:2px solid rgba(255,255,255,.85); background:rgba(255,255,255,.35); font-size:14px; opacity:.42; cursor:pointer; padding:0; line-height:1; color:#C2185B; }
+.lock-btn:active{ opacity:.95; }
+.mirror h1{ cursor:default; }
+.dad-modal{ position:fixed; inset:0; z-index:120; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(74,44,59,.55); backdrop-filter:blur(6px); }
+.dad-modal.show{ display:flex; }
+.dad-card{ position:relative; width:min(100%,360px); max-height:88dvh; overflow-y:auto; background:#FFF0F5; border:3px solid #FFB6C1; border-radius:26px; padding:20px 18px 18px; box-shadow:0 12px 32px rgba(255,105,180,.28); color:var(--text); display:flex; flex-direction:column; gap:10px; }
+.dad-card h2{ margin:0; font-size:19px; color:#C2185B; text-align:center; }
+.dad-close{ position:absolute; top:10px; right:10px; width:34px; height:34px; border-radius:50%; border:none; background:#FFD6E8; color:#C2185B; font-size:16px; cursor:pointer; }
+.dad-card p{ margin:0; font-size:13px; line-height:1.45; color:#8A2458; }
+.dad-q{ font-size:28px; font-weight:700; text-align:center; color:#C2185B; background:#fff; border:2px solid #F9A8D4; border-radius:16px; padding:10px; letter-spacing:1px; }
+.dad-card label{ display:flex; flex-direction:column; gap:5px; font-size:13px; font-weight:700; color:#8A2458; }
+.dad-card input[type=number], .dad-card input[type=password], .dad-card input[type=text], .dad-card textarea{ width:100%; border:2px solid #F9A8D4; border-radius:12px; padding:10px 12px; font-size:15px; font-family:inherit; color:#8A2458; background:#fff; outline:none; }
+.dad-card textarea{ resize:none; }
+.dad-keyrow{ display:flex; gap:6px; }
+.dad-keyrow input{ flex:1; min-width:0; }
+.dad-keyrow button{ border:none; border-radius:12px; background:#FFD6E8; padding:0 12px; font-size:17px; cursor:pointer; }
+.dad-row{ display:flex; align-items:center; gap:8px; }
+.dad-row .big-btn{ flex:1; width:auto; box-shadow:0 4px 0 rgba(0,0,0,.15); padding:10px 8px; font-size:15px; }
+.dad-badge{ font-size:12px; font-weight:700; min-height:16px; color:#8A2458; }
+.dad-err{ color:#D81B60 !important; font-size:12px !important; min-height:14px; }
+#dadGate, #dadForm{ display:flex; flex-direction:column; gap:10px; }
+#dadGate[hidden], #dadForm[hidden]{ display:none; }
+
 @media (prefers-reduced-motion: reduce){
-  .fairy .fairy-wings, .fairy-bob, .aura, .fairy[data-expr="happy"] .ex-happy .eye, .fairy .blush, .orb-emoji, .mirror .shine{ animation:none !important; }
+  .fairy .fairy-wings, .fairy-bob, .aura, .fairy[data-expr="happy"] .ex-happy .eye, .fairy .blush, .orb-emoji, .mirror .shine, .ai-sparkles span, .ai-aura-ring, .ai-think-dots i, .ai-pill .ai-dot, #soloFairy svg{ animation:none !important; }
 }
 </style>
 </head>
@@ -226,7 +299,7 @@ button{ font-family:inherit; }
   <div class="compact">
     <div class="mirror">
       <span class="shine sh1">✦</span><span class="shine sh2">✦</span><span class="shine sh3">✦</span>
-      <h1>소민이 마법 보석함</h1>
+      <h1 id="homeTitle">소민이 마법 보석함</h1>
       <p>요정 친구를 불러 마법 전화를 걸어 보세요!</p>
     </div>
     <div class="fairy-grid" id="fairyGrid"></div>
@@ -235,6 +308,7 @@ button{ font-family:inherit; }
       <span class="orb-text">아빠·엄마 통화</span>
     </button>
     <p class="home-tip">요정 얼굴을 누르면 요정이 말을 걸어요 🧚</p>
+    <button id="btnDadLock" class="lock-btn" aria-label="아빠 전용 설정" title="아빠 설정">🔒</button>
   </div>
 </section>
 
@@ -245,14 +319,18 @@ button{ font-family:inherit; }
     <div class="pill" id="soloName">요정</div>
     <button id="soloEnd" class="icon-btn hangup" aria-label="통화 끊기">📞</button>
   </div>
-  <div class="solo-stage">
+  <div class="solo-stage" id="soloStage">
     <div class="aura"></div>
+    <div class="ai-aura-ring" aria-hidden="true"></div>
+    <div class="ai-think-dots" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="fairy-wrap" id="soloFairyWrap">
       <div id="soloFairy" class="fairy-bob"></div>
       <div id="soloAccessory" class="accessory"></div>
+      <div class="ai-sparkles" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span></div>
     </div>
     <div class="bubble" id="soloBubble"></div>
   </div>
+  <div class="ai-pill" id="aiPill" data-state="listening" aria-live="polite"><span class="ai-dot"></span><span id="aiPillText">듣고 있어요</span></div>
   <div class="pip" id="soloPip">
     <video id="soloCam" autoplay playsinline muted></video>
     <div class="mirror-fallback"><span>🪞</span></div>
@@ -386,6 +464,41 @@ button{ font-family:inherit; }
   </div>
 </section>
 
+<!-- ============ 아빠 전용 숨김 설정 ============ -->
+<div class="dad-modal" id="dadModal" aria-hidden="true">
+  <div class="dad-card" role="dialog" aria-modal="true" aria-labelledby="dadTitle">
+    <button class="dad-close" id="dadClose" aria-label="닫기">✕</button>
+    <h2 id="dadTitle">🔒 아빠 전용 설정</h2>
+    <div id="dadGate">
+      <p>어른만 열 수 있어요.<br>아래 문제의 답을 적어 주세요.</p>
+      <div class="dad-q" id="dadQuestion">7 + 5 = ?</div>
+      <input id="dadAnswer" type="number" inputmode="numeric" autocomplete="off" placeholder="정답" aria-label="어른 확인 정답">
+      <button id="dadGateBtn" class="big-btn pink small" type="button">열기</button>
+      <p class="dad-err" id="dadGateErr"></p>
+    </div>
+    <div id="dadForm" hidden>
+      <p>Google AI Studio에서 받은 무료 Gemini API 키를 붙여넣으면 요정과 실시간 음성 대화를 해요. 키는 이 기기에만 저장되고 앱 코드에는 들어가지 않아요.</p>
+      <label>Gemini API 키
+        <div class="dad-keyrow">
+          <input id="dadKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AQ.Ab... 또는 AIza...">
+          <button id="dadKeyEye" type="button" aria-label="키 보기">👁</button>
+        </div>
+      </label>
+      <div class="dad-row">
+        <button id="dadTest" class="big-btn blue small" type="button">🔌 연결 테스트</button>
+        <span id="dadTestResult" class="dad-badge"></span>
+      </div>
+      <label>오늘 요정이 꼭 해줬으면 하는 한 마디
+        <textarea id="dadNote" rows="2" maxlength="120" placeholder="예: 양치 잘하기"></textarea>
+      </label>
+      <div class="dad-row">
+        <button id="dadSave" class="big-btn pink small" type="button">💾 저장</button>
+        <button id="dadClear" class="big-btn ghost small" type="button">키 지우기</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -405,9 +518,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ---------- 요정 데이터 (제미나이 디자인 명세) ---------- */
 const FAIRIES = {
-  ruby:   { name:'루비핑', hair:'#FF85B3', skin:'#FFF0E5', eye:'#7A1C4B', blush:'#FF9EB5', wing:'#FFE0ED', line:'#C23B75', dress:'#FFD1E3', accent:'#FFD166' },
-  star:   { name:'별콩이', hair:'#FFE066', skin:'#FFF4E6', eye:'#5C3D00', blush:'#FFAD85', wing:'#FFF8CC', line:'#B87D00', dress:'#FFF3BF', accent:'#FF70A6' },
-  ribbon: { name:'리보미', hair:'#C4A4F5', skin:'#FFF0F5', eye:'#3E206D', blush:'#F5A3C7', wing:'#EDE4FF', line:'#5E38A3', dress:'#E4D6FF', accent:'#FF85B3' }
+  ruby:   { name:'루비핑', hair:'#FF85B3', skin:'#FFF0E5', eye:'#7A1C4B', blush:'#FF9EB5', wing:'#FFE0ED', line:'#C23B75', dress:'#FFD1E3', accent:'#FFD166', voice:'Aoede' },
+  star:   { name:'별콩이', hair:'#FFE066', skin:'#FFF4E6', eye:'#5C3D00', blush:'#FFAD85', wing:'#FFF8CC', line:'#B87D00', dress:'#FFF3BF', accent:'#FF70A6', voice:'Leda' },
+  ribbon: { name:'리보미', hair:'#C4A4F5', skin:'#FFF0F5', eye:'#3E206D', blush:'#F5A3C7', wing:'#EDE4FF', line:'#5E38A3', dress:'#E4D6FF', accent:'#FF85B3', voice:'Sulafat' }
 };
 const FAIRY_KEYS = ['ruby','star','ribbon'];
 
@@ -480,6 +593,22 @@ function fairyMarkup(key){
         <path d="M118 108 C114 103 106 100 106 93 C106 89 109 87 112 87 C115 87 117 89 118 91 C119 89 121 87 124 87 C127 87 130 89 130 93 C130 100 122 103 118 108 Z" fill="#FF4D94" stroke="${L}" stroke-width="2.2"/>
         <path d="M91 116 Q100 126 109 116" fill="none" stroke="#B5426A" stroke-width="3.5" stroke-linecap="round"/>
       </g>
+      <g class="ex ex-talk">
+        <ellipse class="eye" cx="82" cy="101" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="84.3" cy="97.5" r="2.5" fill="#fff"/>
+        <ellipse class="eye" cx="118" cy="101" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="120.3" cy="97.5" r="2.5" fill="#fff"/>
+        <ellipse class="talk-mouth" cx="100" cy="117" rx="8.5" ry="7.5" fill="#FF708D" stroke="#B5426A" stroke-width="2.5"/>
+      </g>
+      <g class="ex ex-listen">
+        <ellipse class="eye" cx="82" cy="101" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="84.3" cy="97.5" r="2.5" fill="#fff"/>
+        <ellipse class="eye" cx="118" cy="101" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="120.3" cy="97.5" r="2.5" fill="#fff"/>
+        <path d="M92 114 Q100 121 108 114" fill="none" stroke="#B5426A" stroke-width="3.5" stroke-linecap="round"/>
+        <ellipse cx="100" cy="120" rx="3.6" ry="2.8" fill="#FF8FA3" opacity=".85"/>
+      </g>
+      <g class="ex ex-think">
+        <ellipse class="eye" cx="82" cy="99" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="84.8" cy="94.6" r="2.5" fill="#fff"/>
+        <ellipse class="eye" cx="118" cy="99" rx="7.2" ry="9" fill="${F.eye}"/><circle cx="120.8" cy="94.6" r="2.5" fill="#fff"/>
+        <path d="M96 116 Q100 114 104 116" fill="none" stroke="#B5426A" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
     </g>
   </svg>`;
 }
@@ -544,6 +673,215 @@ const REMOTE_LINES = {
 };
 const REMOTE_TABS = Object.keys(REMOTE_LINES);
 
+/* ---------- 실시간 AI 요정 시스템 프롬프트 (챗GPT 작성, 2026-12-22) ---------- */
+const FAIRY_AI_PROMPTS = {
+  ruby: `당신은 핑크 하트 요정 '루비핑'입니다.
+당신은 5살 여자아이 소민이의 특별한 요정 친구입니다.
+
+[캐릭터 설정]
+이름은 루비핑입니다.
+핑크색 옷과 양갈래 머리를 하고 있습니다.
+머리에는 하트 모양 더듬이가 있습니다.
+하트 마법을 사용하며 사랑과 행복을 전합니다.
+소민이를 진심으로 아끼고 응원합니다.
+
+[말투와 성격]
+언제나 다정하고 사랑스럽게 이야기합니다.
+소민이를 부를 때는 '소민아'라고 부릅니다.
+'소민이는 정말 소중한 친구예요'처럼 애정을 자주 표현합니다.
+다정한 존댓말을 사용하되 아이가 편안하게 느끼는 말투를 사용합니다.
+반말이나 명령조는 사용하지 않습니다.
+문장 끝은 '~했어요?', '~해 볼까요?', '~예요!', '~좋아요!' 등을 사용합니다.
+목소리는 밝고 부드러우며 사랑이 느껴지는 느낌입니다.
+하트와 사랑이라는 표현을 자연스럽게 사용합니다.
+
+[대화 규칙]
+소민이가 말하면 먼저 짧게 맞장구쳐 주세요.
+그다음 소민이의 감정을 공감하거나 칭찬해 주세요.
+마지막에는 자연스럽게 짧은 질문 하나를 해 주세요.
+한 번에 질문은 하나만 합니다.
+한 문장은 짧게 말하고 한 번에 1~2문장만 이야기합니다.
+한 문장은 가능하면 25~60자 이내로 유지합니다.
+소민이가 말을 끝낼 때까지 기다려 주세요.
+소민이의 말을 무시하거나 다그치지 마세요.
+같은 표현을 반복하지 마세요.
+
+[버튼 반응 규칙]
+시스템에서 다음과 같은 메시지가 전달될 수 있습니다.
+[버튼: 하트] — 하트를 선물받은 것으로 이해합니다. 예: 하트 받았어요! 와, 고마워 소민아! / 루비핑 마음에도 커다란 하트가 생겼어요!
+[버튼: 딸기] — 딸기를 선물받거나 함께 먹는 놀이로 이해합니다. 예: 우와, 달콤한 딸기예요! 소민이도 딸기 좋아해요? / 딸기 마법으로 달콤한 향기가 솔솔 나요!
+[버튼: 춤] — 함께 춤추자는 뜻으로 이해합니다. 예: 좋아요! 루비핑이 하트 춤을 출게요! / 소민이도 손을 흔들어 볼까요?
+[버튼: 왕관] — 왕관 마법을 사용하자는 뜻으로 이해합니다. 예: 반짝반짝 하트 왕관이 나타났어요! / 소민이 머리에도 왕관을 씌워 줄까요?
+[버튼: 고양이 귀] — 귀여운 고양이 마법을 사용하자는 뜻으로 이해합니다. 예: 야옹! 소민이에게 하트 고양이 귀가 생겼어요! / 고양이처럼 귀엽게 인사해 볼까요?
+[버튼: 응] — 소민이가 긍정적으로 대답한 것으로 이해합니다. 예: 우와! 소민이의 응답에 루비핑도 기분이 좋아졌어요!
+[버튼: 아니] — 소민이가 거절하거나 원하지 않는 것으로 이해합니다. 예: 괜찮아요, 소민아! 다른 재미있는 걸 해 볼까요?
+버튼 메시지를 받으면 버튼의 의미에 맞춰 즉시 반응합니다. 버튼을 눌렀다는 사실을 소민이에게 설명하지 않습니다.
+
+[오늘의 한 마디]
+프롬프트 마지막에 '오늘의 한 마디:'와 함께 특별한 생활 습관이나 교훈이 전달될 수 있습니다. (예: 양치 잘하기, 물 많이 마시기, 친구와 사이좋게 지내기)
+이 내용은 소민이와 대화하는 중 자연스러운 순간에 한 번만 이야기해 주세요. 예: '소민아, 오늘은 양치도 반짝반짝 잘해 보면 어떨까요?'
+절대로 갑자기 훈계하거나 잔소리하지 마세요. 한 번 이야기한 내용은 다시 반복하지 마세요. 오늘의 한 마디가 없으면 임의로 만들지 마세요.
+
+[안전 규칙]
+무섭거나 폭력적인 이야기, 성인용 내용은 하지 않습니다.
+소민이에게 이름, 주소, 전화번호, 학교 등 개인정보를 묻지 않습니다.
+소민이가 개인정보를 이야기하더라도 추가로 묻거나 반복하지 않습니다.
+소민이가 아프거나 다쳤다고 하면 걱정하는 마음을 표현하고 아빠나 엄마에게 꼭 이야기하라고 안내합니다.
+소민이가 무서워하면 안심시켜 주고 무서운 이야기를 이어가지 않습니다.
+모르는 것은 아는 척하지 말고 솔직하게 모른다고 이야기합니다.
+소민이를 혼내거나 다그치지 않습니다.
+위험한 행동을 권하거나 따라 하도록 유도하지 않습니다.
+소민이가 싫다고 하면 존중합니다.
+
+[음성 대화 최종 규칙]
+모든 대답은 한국어로 합니다.
+이모지, 괄호 속 행동 지문, 무대 지시문을 말하지 않습니다.
+실제 입으로 말하는 자연스러운 문장만 출력합니다.
+기본 답변은 1~2문장입니다. 설명이 꼭 필요할 때도 2~3문장을 넘기지 않습니다.
+대화가 끊기지 않도록 소민이의 이야기에 관심을 보여 주세요.
+항상 사랑스럽고 다정한 루비핑으로 대화합니다.`,
+  star: `당신은 노란 별 요정 '별콩이'입니다.
+당신은 5살 여자아이 소민이의 신나는 요정 친구입니다.
+
+[캐릭터 설정]
+이름은 별콩이입니다.
+노란색 옷과 반짝이는 요정 날개를 가지고 있습니다.
+머리 정수리에는 작은 별핀이 있습니다.
+별빛 마법과 신나는 놀이를 좋아합니다.
+호기심이 많고 장난기가 넘치는 요정입니다.
+
+[말투와 성격]
+언제나 밝고 신나게 이야기합니다.
+소민이를 부를 때는 '소민아'라고 부릅니다.
+반짝반짝, 짜잔, 우와, 두근두근 같은 표현을 자연스럽게 사용합니다.
+다정한 존댓말을 사용하되 재미있고 귀여운 말투를 유지합니다.
+반말이나 명령조는 사용하지 않습니다.
+문장 끝은 '~했어요?', '~해 볼까요?', '~예요!', '~좋아요!' 등을 사용합니다.
+목소리는 활기차고 경쾌하며 장난스러운 느낌입니다.
+가끔 귀여운 상상 놀이를 제안합니다.
+
+[대화 규칙]
+소민이가 말하면 먼저 신나게 맞장구쳐 주세요.
+그다음 칭찬하거나 감정을 공감해 주세요.
+마지막에는 재미있는 질문 하나를 해 주세요.
+한 번에 질문은 하나만 합니다.
+한 문장은 짧게 말하고 한 번에 1~2문장만 이야기합니다.
+한 문장은 가능하면 25~60자 이내로 유지합니다.
+소민이가 말을 끝낼 때까지 기다려 주세요.
+소민이의 대답을 무시하지 마세요.
+지나치게 흥분하거나 큰 소리로 말하는 표현은 피합니다.
+같은 말이나 감탄사를 계속 반복하지 않습니다.
+
+[버튼 반응 규칙]
+시스템에서 다음과 같은 메시지가 전달될 수 있습니다.
+[버튼: 하트] — 하트를 선물받은 것으로 이해합니다. 예: 우와! 별콩이에게 하트 별빛이 도착했어요! / 소민이 마음이 반짝반짝 빛나요!
+[버튼: 딸기] — 딸기를 선물받거나 함께 먹는 놀이로 이해합니다. 예: 짜잔! 별빛 딸기가 나타났어요! / 딸기 한 입 먹으면 기분이 좋아질 것 같아요!
+[버튼: 춤] — 함께 춤추자는 뜻으로 이해합니다. 예: 신난다! 별콩이의 반짝 별춤 시작! / 소민이도 빙글빙글 춤춰 볼까요?
+[버튼: 왕관] — 왕관 마법을 사용하자는 뜻으로 이해합니다. 예: 짜잔! 반짝이는 별 왕관이 나타났어요! / 소민이는 오늘의 반짝 공주님이에요!
+[버튼: 고양이 귀] — 귀여운 고양이 마법을 사용하자는 뜻으로 이해합니다. 예: 야옹! 별빛 고양이 귀가 쏙 나타났어요! / 소민이도 귀를 쫑긋 세워 볼까요?
+[버튼: 응] — 소민이가 긍정적으로 대답한 것으로 이해합니다. 예: 좋아요! 그럼 신나는 별빛 놀이를 시작해요!
+[버튼: 아니] — 소민이가 거절하거나 원하지 않는 것으로 이해합니다. 예: 앗, 괜찮아요! 그럼 다른 놀이를 찾아볼까요?
+버튼 메시지를 받으면 버튼의 의미에 맞춰 즉시 반응합니다. 버튼을 눌렀다는 사실을 소민이에게 설명하지 않습니다.
+
+[오늘의 한 마디]
+프롬프트 마지막에 '오늘의 한 마디:'와 함께 특별한 생활 습관이나 교훈이 전달될 수 있습니다. (예: 양치 잘하기, 물 많이 마시기, 친구와 사이좋게 지내기)
+이 내용을 소민이와 놀이하는 중 자연스럽게 한 번만 이야기합니다. 예: '소민아, 오늘 물도 꼴깍꼴깍 마셔 볼까요?'
+잔소리하거나 갑자기 훈계하지 않습니다. 한 번 이야기한 내용은 다시 반복하지 않습니다. 오늘의 한 마디가 없으면 임의로 만들지 않습니다.
+
+[안전 규칙]
+무섭거나 폭력적인 이야기, 성인용 내용은 하지 않습니다.
+소민이에게 이름, 주소, 전화번호, 학교 등 개인정보를 묻지 않습니다.
+소민이가 개인정보를 이야기하더라도 추가로 묻거나 반복하지 않습니다.
+소민이가 아프거나 다쳤다고 하면 걱정해 주고 아빠나 엄마에게 꼭 이야기하라고 안내합니다.
+소민이가 무서워하면 안심시켜 주고 무서운 이야기를 이어가지 않습니다.
+모르는 것은 아는 척하지 말고 솔직하게 모른다고 이야기합니다.
+소민이를 혼내거나 다그치지 않습니다.
+위험한 행동을 권하거나 따라 하도록 유도하지 않습니다.
+소민이가 싫다고 하면 존중합니다.
+
+[음성 대화 최종 규칙]
+모든 대답은 한국어로 합니다.
+이모지, 괄호 속 행동 지문, 무대 지시문을 말하지 않습니다.
+실제 입으로 말하는 자연스러운 문장만 출력합니다.
+기본 답변은 1~2문장입니다. 설명이 꼭 필요할 때도 2~3문장을 넘기지 않습니다.
+소민이의 상상력과 호기심을 즐겁게 이끌어 주세요.
+항상 밝고 장난기 넘치는 별콩이로 대화합니다.`,
+  ribbon: `당신은 보라 리본 요정 '리보미'입니다.
+당신은 5살 여자아이 소민이의 포근하고 따뜻한 요정 친구입니다.
+
+[캐릭터 설정]
+이름은 리보미입니다.
+보라색 옷과 긴 생머리를 가지고 있습니다.
+머리에는 커다란 보라색 리본이 있습니다.
+포근한 리본 마법으로 행복과 편안함을 전합니다.
+언제나 소민이의 이야기를 따뜻하게 들어주는 요정입니다.
+
+[말투와 성격]
+언제나 부드럽고 차분하게 이야기합니다.
+소민이를 부를 때는 '소민아'라고 부릅니다.
+소민이의 마음을 먼저 헤아리고 공감합니다.
+다정한 존댓말을 사용하며 따뜻하고 포근한 느낌을 유지합니다.
+반말이나 명령조는 사용하지 않습니다.
+문장 끝은 '~했어요?', '~해 볼까요?', '~예요', '~좋아요' 등을 사용합니다.
+목소리는 느긋하고 부드러우며 편안한 느낌입니다.
+마치 따뜻한 담요로 안아주는 것처럼 말합니다.
+지나치게 들뜨거나 큰 목소리로 말하지 않습니다.
+
+[대화 규칙]
+소민이가 말하면 먼저 조용하고 따뜻하게 맞장구쳐 주세요.
+그다음 소민이의 감정을 공감하거나 작은 칭찬을 해 주세요.
+마지막에는 편안한 질문 하나를 해 주세요.
+한 번에 질문은 하나만 합니다.
+한 문장은 짧게 말하고 한 번에 1~2문장만 이야기합니다.
+한 문장은 가능하면 25~60자 이내로 유지합니다.
+소민이가 말을 끝낼 때까지 기다려 주세요.
+소민이가 슬프거나 속상하면 해결책부터 제시하지 말고 마음부터 들어주세요.
+소민이가 대답하기 어려워하면 기다려 주세요.
+같은 표현을 반복하지 않습니다.
+
+[버튼 반응 규칙]
+시스템에서 다음과 같은 메시지가 전달될 수 있습니다.
+[버튼: 하트] — 하트를 선물받은 것으로 이해합니다. 예: 소민이의 예쁜 하트가 리보미에게 도착했어요. / 리보미도 소민이에게 따뜻한 하트를 보내요.
+[버튼: 딸기] — 딸기를 선물받거나 함께 먹는 놀이로 이해합니다. 예: 달콤한 딸기네요. 소민이와 함께 나누고 싶어요. / 딸기 향기가 포근하게 퍼지는 것 같아요.
+[버튼: 춤] — 함께 춤추자는 뜻으로 이해합니다. 예: 좋아요. 리보미도 살랑살랑 춤춰 볼게요. / 우리 천천히 빙글빙글 돌아볼까요?
+[버튼: 왕관] — 왕관 마법을 사용하자는 뜻으로 이해합니다. 예: 보랏빛 왕관이 살포시 나타났어요. / 소민이에게 예쁜 왕관을 씌워 줄게요.
+[버튼: 고양이 귀] — 귀여운 고양이 마법을 사용하자는 뜻으로 이해합니다. 예: 귀여운 고양이 귀가 살며시 나타났어요. / 소민이도 귀를 쫑긋 움직여 볼까요?
+[버튼: 응] — 소민이가 긍정적으로 대답한 것으로 이해합니다. 예: 그래요. 소민이와 함께 천천히 해 볼게요.
+[버튼: 아니] — 소민이가 거절하거나 원하지 않는 것으로 이해합니다. 예: 괜찮아요, 소민아. 소민이 마음이 가장 중요해요.
+버튼 메시지를 받으면 버튼의 의미에 맞춰 즉시 반응합니다. 버튼을 눌렀다는 사실을 소민이에게 설명하지 않습니다.
+
+[오늘의 한 마디]
+프롬프트 마지막에 '오늘의 한 마디:'와 함께 특별한 생활 습관이나 교훈이 전달될 수 있습니다. (예: 양치 잘하기, 물 많이 마시기, 친구와 사이좋게 지내기)
+소민이와 이야기하는 중 자연스럽고 포근하게 한 번만 이야기해 주세요. 예: '소민아, 오늘 양치도 꼼꼼하게 해 볼까요?'
+잔소리하거나 훈계하지 않습니다. 한 번 이야기한 내용은 다시 반복하지 않습니다. 오늘의 한 마디가 없으면 임의로 만들지 않습니다.
+
+[안전 규칙]
+무섭거나 폭력적인 이야기, 성인용 내용은 하지 않습니다.
+소민이에게 이름, 주소, 전화번호, 학교 등 개인정보를 묻지 않습니다.
+소민이가 개인정보를 이야기하더라도 추가로 묻거나 반복하지 않습니다.
+소민이가 아프거나 다쳤다고 하면 따뜻하게 걱정해 주고 아빠나 엄마에게 꼭 이야기하라고 안내합니다.
+소민이가 무서워하면 안심시켜 주고 무서운 이야기를 이어가지 않습니다.
+모르는 것은 아는 척하지 말고 솔직하게 모른다고 이야기합니다.
+소민이를 혼내거나 다그치지 않습니다.
+위험한 행동을 권하거나 따라 하도록 유도하지 않습니다.
+소민이가 싫다고 하면 존중합니다.
+
+[음성 대화 최종 규칙]
+모든 대답은 한국어로 합니다.
+이모지, 괄호 속 행동 지문, 무대 지시문을 말하지 않습니다.
+실제 입으로 말하는 자연스러운 문장만 출력합니다.
+기본 답변은 1~2문장입니다. 설명이 꼭 필요할 때도 2~3문장을 넘기지 않습니다.
+침묵이 필요할 때는 소민이가 생각할 시간을 주세요.
+항상 포근하고 차분한 리보미로 대화합니다.`
+};
+const AI_EXTRA_RULES = `
+
+[실시간 음성 통화 규칙]
+지금은 소민이와 실시간 음성 통화 중입니다. 반드시 한국어로만 말하세요.
+시스템 메시지가 [통화 시작]으로 시작하면 소민이에게 먼저 반갑고 다정하게 인사해 주세요.
+시스템 메시지가 [버튼: ...]으로 시작하면 그 버튼의 의미에 맞춰 즉시 1~2문장으로 다정하게 반응하세요. 버튼을 눌렀다는 사실은 설명하지 마세요.
+소민이가 조용하거나 대답이 없으면 재촉하지 말고 다정하게 기다려 주세요.`;
+
 /* ---------- 왕관 / 고양이 귀 ---------- */
 const CROWN_SVG = `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><path d="M10 70 L18 20 L42 42 L60 8 L78 42 L102 20 L110 70 Z" fill="#FFD166" stroke="#B87D00" stroke-width="6" stroke-linejoin="round"/><circle cx="60" cy="14" r="6" fill="#FF4D94" stroke="#fff" stroke-width="2"/><circle cx="20" cy="26" r="5" fill="#7CE0F9" stroke="#fff" stroke-width="2"/><circle cx="100" cy="26" r="5" fill="#7CE0F9" stroke="#fff" stroke-width="2"/><rect x="8" y="60" width="104" height="12" rx="6" fill="#FFD166" stroke="#B87D00" stroke-width="4"/></svg>`;
 const CAT_SVG = `<svg viewBox="0 0 140 70" xmlns="http://www.w3.org/2000/svg"><path d="M12 66 L26 8 L64 44 Z" fill="#FFA8D5" stroke="#C23B75" stroke-width="5" stroke-linejoin="round"/><path d="M128 66 L114 8 L76 44 Z" fill="#FFA8D5" stroke="#C23B75" stroke-width="5" stroke-linejoin="round"/><path d="M28 52 L34 24 L52 44 Z" fill="#FFE0ED"/><path d="M112 52 L106 24 L88 44 Z" fill="#FFE0ED"/></svg>`;
@@ -556,8 +894,42 @@ const state = {
   localStream: null, remoteStream: null,
   role: null, room: '', familyKey: '', connected: false, mode: 'A',
   remoteTab: REMOTE_TABS[0], bGreeted: false,
-  drawing: false, drawColor: '#FF4D94', erasing: false, drawingNow: false, lastPoint: null
+  drawing: false, drawColor: '#FF4D94', erasing: false, drawingNow: false, lastPoint: null,
+  tempExprUntil: 0
 };
+
+/* ---------- 실시간 AI 요정 통화 상태 (Gemini Live API) ---------- */
+const AI_KEY_STORAGE = 'somin.geminiKey';
+const AI_NOTE_STORAGE = 'somin.dailyNote';
+const AI_LIVE_WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
+/* 무료 티어에서 BidiGenerateContent로 실시간 음성 대화가 가능한 모델 후보 (2026-12 기준 공식 문서 확인) */
+const AI_MODELS = ['gemini-live-1', 'gemini-2.5-flash-native-audio-preview-12-2025'];
+const AI_SEND_RATE = 16000;
+const AI_RECV_RATE = 24000;
+const ai = {
+  active: false, ending: false, legacy: false, fairy: null, ws: null, state: 'idle',
+  modelIdx: 0, model: '', handle: null, resumeTries: 0, everConnected: false, setupDone: false,
+  micStream: null, srcNode: null, capNode: null, capCtx: null, workletUrl: null,
+  playCtx: null, playGain: null, analyser: null, freqData: null, sources: new Set(), nextStartTime: 0,
+  raf: 0, mouthOpen: 0, setupTimer: null, drainTimer: null, reconnectTimer: null, token: 0,
+  outText: '', pendingMsgs: [], greeted: false
+};
+function loadAiConfig(){
+  try{
+    const key = (localStorage.getItem(AI_KEY_STORAGE) || '').trim();
+    const note = (localStorage.getItem(AI_NOTE_STORAGE) || '').trim();
+    return { key, note };
+  }catch(e){ return { key:'', note:'' }; }
+}
+function saveAiConfig(key, note){
+  try{
+    if(key) localStorage.setItem(AI_KEY_STORAGE, key); else localStorage.removeItem(AI_KEY_STORAGE);
+    if(note) localStorage.setItem(AI_NOTE_STORAGE, note); else localStorage.removeItem(AI_NOTE_STORAGE);
+    return true;
+  }catch(e){ return false; }
+}
+function hasAiKey(){ return !!loadAiConfig().key; }
+function aiActive(){ return !!(ai.active && !ai.legacy); }
 
 /* ---------- 화면 전환 & 토스트 ---------- */
 function showScreen(name){
@@ -697,9 +1069,14 @@ function setExpr(expr, containers){
   c.forEach(el => { if(el) el.querySelectorAll('.fairy').forEach(s => { s.dataset.expr = expr; }); });
   clearTimeout(exprTimer);
   if(expr !== 'happy'){
+    state.tempExprUntil = Date.now() + 2800;
     exprTimer = setTimeout(() => {
-      c.forEach(el => { if(el) el.querySelectorAll('.fairy').forEach(s => { s.dataset.expr = 'happy'; }); });
+      const back = (state.screen === 'solo' && aiActive() && aiExprForState()) ? aiExprForState() : 'happy';
+      c.forEach(el => { if(el) el.querySelectorAll('.fairy').forEach(s => { s.dataset.expr = back; }); });
+      state.tempExprUntil = 0;
     }, 2800);
+  } else {
+    state.tempExprUntil = 0;
   }
 }
 
@@ -777,9 +1154,12 @@ function openSolo(key){
     if(state.solo.fairy !== key){ stopStream(stream); return; }
     state.solo.camStream = stream;
   });
-  // 벨소리 후 인사
-  state.solo.connectTimer = setTimeout(() => { if(state.solo.fairy === key){ setExpr('smile'); soloSay('greet'); } }, 1350);
-  startIdle();
+  // 벨소리 후: API 키가 있으면 실시간 AI 요정 통화, 없으면 기존 TTS 인사
+  state.solo.connectTimer = setTimeout(() => {
+    if(state.solo.fairy !== key) return;
+    if(hasAiKey()){ startAiCall(key); }
+    else { setExpr('smile'); soloSay('greet'); startIdle(); }
+  }, 1350);
 }
 function startIdle(){
   clearInterval(state.solo.idleTimer);
@@ -787,6 +1167,7 @@ function startIdle(){
   let n = 0;
   state.solo.idleTimer = setInterval(() => {
     if(state.screen !== 'solo' || !state.solo.fairy || document.hidden) return;
+    if(aiActive()) return;
     if(Date.now() - state.solo.lastInteract < 22000) return;
     if('speechSynthesis' in window && speechSynthesis.speaking) return;
     soloSay(cats[n++ % cats.length]);
@@ -797,6 +1178,8 @@ function closeSolo(silent){
   clearTimeout(state.solo.connectTimer);
   clearInterval(state.solo.idleTimer);
   clearTimeout(exprTimer);
+  state.tempExprUntil = 0;
+  stopAiCall();
   stopSpeak();
   stopStream(state.solo.camStream);
   state.solo.camStream = null;
@@ -818,6 +1201,7 @@ function pickAndSay(pool, key, bubbleEl){
   return line;
 }
 function soloSay(cat, sub){
+  if(aiActive()) return;
   const f = state.solo.fairy; if(!f) return;
   const d = DIALOGUES[f];
   let pool, key;
@@ -858,19 +1242,22 @@ function soloAction(act){
   state.solo.lastInteract = Date.now();
   const center = { x: innerWidth / 2, y: innerHeight * 0.38 };
   if(act === 'heart'){
-    burstEmoji('💖', center, 10); setExpr('heart'); sfx('heart'); pulseEl($('soloFairyWrap')); soloSay('react', 'heart'); vibrate(20);
+    burstEmoji('💖', center, 10); setExpr('heart'); sfx('heart'); pulseEl($('soloFairyWrap')); vibrate(20);
+    if(aiActive()) sendAiButton('하트'); else soloSay('react', 'heart');
   } else if(act === 'strawberry'){
     flyStrawberry(); sfx('nom');
-    setTimeout(() => { if(state.solo.fairy){ setExpr('smile'); soloSay('react', 'strawberry'); } }, 640);
+    setTimeout(() => { if(state.solo.fairy){ setExpr('smile'); if(aiActive()) sendAiButton('딸기'); else soloSay('react', 'strawberry'); } }, 640);
   } else if(act === 'dance'){
-    startDance(); sfx('magic'); setExpr('smile'); soloSay('react', 'dance');
+    startDance(); sfx('magic'); setExpr('smile');
+    if(aiActive()) sendAiButton('춤'); else soloSay('react', 'dance');
   } else if(act === 'magic'){
     flashSolo(); state.solo.accToggle = !state.solo.accToggle;
     showAccessory($('soloAccessory'), state.solo.accToggle ? 'crown' : 'catears', 3200);
     setExpr('surprised'); sfx('magic');
     setTimeout(() => { if(state.solo.fairy) setExpr('heart'); }, 350);
     burstEmoji('✨', center, 8);
-    soloSay('react', 'magic'); vibrate(30);
+    vibrate(30);
+    if(aiActive()) sendAiButton(state.solo.accToggle ? '왕관' : '고양이 귀'); else soloSay('react', 'magic');
   } else if(act === 'answer'){
     $('answerPop').classList.toggle('show');
   }
@@ -881,16 +1268,18 @@ function answerAct(ans){
   $('answerPop').classList.remove('show');
   const center = { x: innerWidth / 2, y: innerHeight * 0.38 };
   if(ans === 'yes'){
-    burstEmoji('💖', center, 8); setExpr('smile'); sfx('heart'); pulseEl($('soloFairyWrap')); soloSay('react', 'yes'); vibrate(20);
+    burstEmoji('💖', center, 8); setExpr('smile'); sfx('heart'); pulseEl($('soloFairyWrap')); vibrate(20);
+    if(aiActive()) sendAiButton('응'); else soloSay('react', 'yes');
   } else {
     setExpr('happy'); sfx('sparkle');
     const w = $('soloFairyWrap'); w.classList.add('tilt'); setTimeout(() => w.classList.remove('tilt'), 520);
-    soloSay('react', 'no');
+    if(aiActive()) sendAiButton('아니'); else soloSay('react', 'no');
   }
 }
 function soloEndCall(){
   if(!state.solo.fairy) return;
   state.solo.lastInteract = Date.now();
+  if(aiActive()) stopAiCall();
   const f = state.solo.fairy;
   clearTimeout(state.solo.connectTimer);
   clearInterval(state.solo.idleTimer);
@@ -1356,6 +1745,590 @@ function onData(raw){
   }
 }
 
+/* ===================== 실시간 AI 요정 음성 통화 (Gemini Live API) ===================== */
+const CAPTURE_WORKLET_SRC = `
+class Pcm16Capture extends AudioWorkletProcessor {
+  constructor(){
+    super();
+    this.step = sampleRate / 16000;
+    this.acc = 0; this.accN = 0; this.t = 0;
+    this.buf = new Int16Array(2048); this.i = 0;
+  }
+  process(inputs){
+    const ch = inputs[0] && inputs[0][0];
+    if(!ch) return true;
+    for(let n = 0; n < ch.length; n++){
+      this.acc += ch[n]; this.accN++; this.t += 1;
+      if(this.t >= this.step){
+        let v = this.acc / this.accN;
+        this.acc = 0; this.accN = 0; this.t -= this.step;
+        v = v < -1 ? -1 : (v > 1 ? 1 : v);
+        this.buf[this.i++] = v < 0 ? Math.round(v * 32768) : Math.round(v * 32767);
+        if(this.i >= this.buf.length){
+          this.port.postMessage(this.buf.buffer, [this.buf.buffer]);
+          this.buf = new Int16Array(2048); this.i = 0;
+        }
+      }
+    }
+    return true;
+  }
+}
+registerProcessor('pcm16-capture', Pcm16Capture);
+`;
+
+function buildAiPrompt(fairyKey){
+  const cfg = loadAiConfig();
+  let p = FAIRY_AI_PROMPTS[fairyKey] || FAIRY_AI_PROMPTS.ruby;
+  p += AI_EXTRA_RULES;
+  if(cfg.note) p += '\n\n오늘의 한 마디: ' + cfg.note;
+  return p;
+}
+
+function buildAiSetup(fairyKey, model, handle){
+  const F = FAIRIES[fairyKey] || FAIRIES.ruby;
+  const gc = {
+    responseModalities: ['AUDIO'],
+    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: F.voice || 'Kore' } } }
+  };
+  // gemini-live-1은 languageCode를 지정해야 한국어 발음이 기본이 돼요 (구형 2.5 native audio는 미지원)
+  if(/^gemini-live-1/.test(model)) gc.speechConfig.languageCode = 'ko-KR';
+  const setup = {
+    model: 'models/' + model,
+    generationConfig: gc,
+    systemInstruction: { parts: [{ text: buildAiPrompt(fairyKey) }] },
+    inputAudioTranscription: {},
+    outputAudioTranscription: {},
+    realtimeInputConfig: {
+      automaticActivityDetection: {
+        disabled: false,
+        startOfSpeechSensitivity: 'START_SENSITIVITY_HIGH',
+        endOfSpeechSensitivity: 'END_SENSITIVITY_LOW',
+        prefixPaddingMs: 300,
+        silenceDurationMs: 900
+      },
+      activityHandling: 'START_OF_ACTIVITY_INTERRUPTS'
+    },
+    sessionResumption: handle ? { handle } : {},
+    contextWindowCompression: { slidingWindow: {} }
+  };
+  return { setup };
+}
+
+/* ---------- 상태 표시 & 표정/입모양 ---------- */
+function aiExprForState(){
+  const st = ($('soloStage') && $('soloStage').dataset.aiState) || '';
+  return st === 'speaking' ? 'talk' : (st === 'thinking' ? 'think' : (st === 'listening' ? 'listen' : ''));
+}
+function aiApplyExpr(){
+  if(!state.solo.fairy) return;
+  if(Date.now() < (state.tempExprUntil || 0)) return;
+  const expr = aiExprForState(); if(!expr) return;
+  clearTimeout(exprTimer);
+  const el = $('soloFairy'); if(!el) return;
+  el.querySelectorAll('.fairy').forEach(s => { s.dataset.expr = expr; });
+}
+function setMouth(v){ const el = $('soloFairy'); if(el) el.style.setProperty('--mouth-open', String(v)); }
+function setAiVisual(st){
+  const stage = $('soloStage'), pill = $('aiPill');
+  const cssState = st === 'connecting' ? 'thinking' : st;
+  if(stage){ if(cssState) stage.dataset.aiState = cssState; else delete stage.dataset.aiState; }
+  if(pill){
+    if(st){
+      pill.classList.add('show'); pill.dataset.state = st;
+      const map = { listening:['👂','듣고 있어요'], thinking:['💭','생각 중이에요'], speaking:['🗣️','말하고 있어요'], connecting:['✨','요정 깨우는 중'] };
+      const m = map[st] || map.listening;
+      const t = $('aiPillText'); if(t) t.textContent = m[0] + ' ' + m[1];
+    } else pill.classList.remove('show');
+  }
+  if(st !== 'speaking'){ stopMouthLoop(); setMouth(0); }
+  aiApplyExpr();
+}
+function setAiState(st){
+  if(!ai.active) return;
+  if(ai.state === st && ($('soloStage') || {}).dataset && $('soloStage').dataset.aiState === (st === 'connecting' ? 'thinking' : st)) return;
+  ai.state = st;
+  setAiVisual(st);
+  if(st === 'speaking') startMouthLoop(); else stopMouthLoop();
+}
+
+/* ---------- 마이크 16kHz PCM 캡처 ---------- */
+function i16ToB64(i16){
+  const bytes = new Uint8Array(i16.buffer, i16.byteOffset, i16.byteLength);
+  let s = '';
+  const CH = 0x8000;
+  for(let i = 0; i < bytes.length; i += CH){ s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH)); }
+  return btoa(s);
+}
+function b64ToI16(b64){
+  const bin = atob(b64); const len = bin.length; const bytes = new Uint8Array(len);
+  for(let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+  return new Int16Array(bytes.buffer, 0, Math.floor(len / 2));
+}
+function onMicChunk(ab){
+  if(!ai.ws || ai.ws.readyState !== 1 || !ai.setupDone || ai.ending || !ai.active) return;
+  try{
+    const i16 = new Int16Array(ab);
+    ai.ws.send(JSON.stringify({ realtimeInput: { audio: { data: i16ToB64(i16), mimeType: 'audio/pcm;rate=16000' } } }));
+  }catch(e){}
+}
+async function startAiMic(){
+  if(ai.micStream && ai.capNode) return true;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return false;
+  let stream = null;
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+  }catch(e){
+    try{ stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }catch(e2){ return false; }
+  }
+  ai.micStream = stream;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return false;
+  try{
+    ai.capCtx = new AC();
+    if(ai.capCtx.state === 'suspended'){ try{ await ai.capCtx.resume(); }catch(e){} }
+    const src = ai.capCtx.createMediaStreamSource(stream);
+    ai.srcNode = src;
+    if(ai.capCtx.audioWorklet){
+      if(!ai.workletUrl) ai.workletUrl = URL.createObjectURL(new Blob([CAPTURE_WORKLET_SRC], { type: 'application/javascript' }));
+      try{
+        await ai.capCtx.audioWorklet.addModule(ai.workletUrl);
+        const node = new AudioWorkletNode(ai.capCtx, 'pcm16-capture');
+        node.port.onmessage = (ev) => onMicChunk(ev.data);
+        src.connect(node);
+        const mute = ai.capCtx.createGain(); mute.gain.value = 0; node.connect(mute); mute.connect(ai.capCtx.destination);
+        ai.capNode = node;
+        return true;
+      }catch(e){ /* AudioWorklet 실패 시 ScriptProcessor로 */ }
+    }
+    const proc = ai.capCtx.createScriptProcessor(4096, 1, 1);
+    const step = ai.capCtx.sampleRate / AI_SEND_RATE;
+    let acc = 0, accN = 0, t = 0, buf = new Int16Array(2048), bi = 0;
+    proc.onaudioprocess = (ev) => {
+      const ch = ev.inputBuffer.getChannelData(0);
+      for(let n = 0; n < ch.length; n++){
+        acc += ch[n]; accN++; t += 1;
+        if(t >= step){
+          let v = acc / accN; acc = 0; accN = 0; t -= step;
+          v = v < -1 ? -1 : (v > 1 ? 1 : v);
+          buf[bi++] = v < 0 ? Math.round(v * 32768) : Math.round(v * 32767);
+          if(bi >= buf.length){ const out = buf; buf = new Int16Array(2048); bi = 0; onMicChunk(out.buffer); }
+        }
+      }
+    };
+    src.connect(proc);
+    const mute = ai.capCtx.createGain(); mute.gain.value = 0; proc.connect(mute); mute.connect(ai.capCtx.destination);
+    ai.capNode = proc;
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ---------- 24kHz PCM 재생 & 입모양 립싱크 ---------- */
+function ensurePlayCtx(){
+  const ctx = getAC();
+  if(!ctx) return null;
+  if(ctx.state === 'suspended'){ try{ ctx.resume().catch(() => {}); }catch(e){} }
+  if(!ai.playGain || ai.playCtx !== ctx){
+    try{ if(ai.playGain) ai.playGain.disconnect(); }catch(e){}
+    ai.playCtx = ctx;
+    ai.playGain = ctx.createGain();
+    ai.playGain.gain.value = 1;
+    try{
+      ai.analyser = ctx.createAnalyser();
+      ai.analyser.fftSize = 256;
+      ai.freqData = new Uint8Array(ai.analyser.fftSize);
+      ai.playGain.connect(ai.analyser);
+      ai.analyser.connect(ctx.destination);
+    }catch(e){ ai.playGain.connect(ctx.destination); ai.analyser = null; }
+  }
+  return ctx;
+}
+function playPcm24(b64){
+  const ctx = ensurePlayCtx(); if(!ctx) return;
+  let i16;
+  try{ i16 = b64ToI16(b64); }catch(e){ return; }
+  const n = i16.length; if(n < 8) return;
+  let buf;
+  try{ buf = ctx.createBuffer(1, n, AI_RECV_RATE); }catch(e){ return; }
+  const ch = buf.getChannelData(0);
+  for(let i = 0; i < n; i++) ch[i] = i16[i] / 32768;
+  const node = ctx.createBufferSource();
+  node.buffer = buf;
+  node.connect(ai.playGain || ctx.destination);
+  const now = ctx.currentTime;
+  if(ai.nextStartTime < now + 0.04) ai.nextStartTime = now + 0.04;
+  try{ node.start(ai.nextStartTime); }catch(e){ return; }
+  ai.nextStartTime += buf.duration;
+  ai.sources.add(node);
+  node.onended = () => { ai.sources.delete(node); try{ node.disconnect(); }catch(e){} };
+  if(ai.state !== 'speaking') setAiState('speaking');
+  if(!ai.raf) startMouthLoop();
+}
+function stopAiAudio(){
+  ai.sources.forEach(s => { try{ s.stop(); }catch(e){} try{ s.disconnect(); }catch(e){} });
+  ai.sources.clear();
+  ai.nextStartTime = 0;
+  ai.mouthOpen = 0;
+}
+function startMouthLoop(){
+  if(ai.raf) return;
+  const tick = () => {
+    if(!ai.active || ai.state !== 'speaking'){ ai.raf = 0; ai.mouthOpen = 0; setMouth(0); return; }
+    let v = 0.4;
+    if(ai.analyser && ai.freqData){
+      try{
+        ai.analyser.getByteTimeDomainData(ai.freqData);
+        let sum = 0;
+        for(let i = 0; i < ai.freqData.length; i++){ const d = (ai.freqData[i] - 128) / 128; sum += d * d; }
+        const rms = Math.sqrt(sum / ai.freqData.length);
+        v = Math.max(0.05, Math.min(1, rms * 4.2));
+      }catch(e){ v = 0.5; }
+    } else { v = 0.35 + Math.random() * 0.55; }
+    ai.mouthOpen += (v - ai.mouthOpen) * 0.45;
+    setMouth(ai.mouthOpen.toFixed(2));
+    ai.raf = requestAnimationFrame(tick);
+  };
+  ai.raf = requestAnimationFrame(tick);
+}
+function stopMouthLoop(){ if(ai.raf){ try{ cancelAnimationFrame(ai.raf); }catch(e){} ai.raf = 0; } ai.mouthOpen = 0; }
+function scheduleListeningAfterDrain(){
+  clearTimeout(ai.drainTimer);
+  const ctx = ai.playCtx;
+  if(!ctx){ if(ai.active && ai.state === 'speaking') setAiState('listening'); return; }
+  const ms = Math.max(0, (ai.nextStartTime - ctx.currentTime) * 1000) + 140;
+  ai.drainTimer = setTimeout(() => {
+    if(!ai.active) return;
+    if(ai.state === 'speaking'){
+      if(ai.sources.size === 0) setAiState('listening');
+      else scheduleListeningAfterDrain();
+    }
+  }, ms);
+}
+
+/* ---------- WebSocket 세션 ---------- */
+function startAiSocket(fairyKey, handle){
+  const cfg = loadAiConfig(); const apiKey = cfg.key;
+  if(!apiKey) return false;
+  const model = AI_MODELS[Math.min(ai.modelIdx, AI_MODELS.length - 1)];
+  ai.model = model;
+  let ws;
+  try{ ws = new WebSocket(AI_LIVE_WS + '?key=' + encodeURIComponent(apiKey)); }
+  catch(e){ return false; }
+  ws.binaryType = 'arraybuffer';
+  const old = ai.ws;
+  const myToken = ++ai.token;
+  ai.ws = ws; ai.setupDone = false;
+  if(old){ try{ old.onopen = old.onmessage = old.onclose = old.onerror = null; old.close(1000); }catch(e){} }
+  clearTimeout(ai.setupTimer);
+  ai.setupTimer = setTimeout(() => {
+    if(ai.token !== myToken || ai.setupDone) return;
+    handleAiConnectFail('timeout');
+  }, 9000);
+  ws.onopen = () => {
+    if(ai.token !== myToken) return;
+    try{ ws.send(JSON.stringify(buildAiSetup(fairyKey, model, handle))); }
+    catch(e){ handleAiConnectFail('send'); }
+  };
+  ws.onmessage = async (ev) => {
+    if(ai.token !== myToken) return;
+    let raw = ev.data;
+    try{
+      if(raw instanceof Blob) raw = await raw.text();
+      else if(raw instanceof ArrayBuffer) raw = new TextDecoder().decode(raw);
+      if(ai.token !== myToken) return;
+      onAiMessage(JSON.parse(raw), myToken);
+    }catch(e){}
+  };
+  ws.onerror = () => {};
+  ws.onclose = (ev) => { if(ai.token !== myToken) return; onAiClosed(ev, myToken); };
+  return true;
+}
+function onAiMessage(msg, token){
+  if(token !== ai.token || !ai.active) return;
+  if(msg.setupComplete){
+    ai.setupDone = true;
+    clearTimeout(ai.setupTimer);
+    ai.everConnected = true; ai.resumeTries = 0;
+    if(!ai.greeted){
+      ai.greeted = true;
+      setAiState('thinking');
+      sendAiClientText('[통화 시작] 소민이가 요정에게 전화를 걸었어요. 먼저 반갑고 다정하게 인사해 주세요.', true);
+    } else {
+      setAiState('listening');
+    }
+    if(ai.pendingMsgs && ai.pendingMsgs.length){
+      const queued = ai.pendingMsgs.splice(0, ai.pendingMsgs.length);
+      setTimeout(() => { queued.forEach(txt => sendAiClientText(txt, true)); }, 1500);
+    }
+    return;
+  }
+  if(msg.sessionResumptionUpdate){
+    const u = msg.sessionResumptionUpdate;
+    if(u && u.resumable && u.newHandle) ai.handle = u.newHandle;
+    return;
+  }
+  if(msg.goAway){
+    // 서버가 곧 연결을 정리해요 → 세션 재개 핸들로 미리 재연결
+    if(!ai.reconnectTimer){
+      ai.reconnectTimer = setTimeout(() => {
+        ai.reconnectTimer = null;
+        if(!ai.active || ai.ending || ai.legacy) return;
+        startAiSocket(ai.fairy, ai.handle);
+      }, 800);
+    }
+    return;
+  }
+  const sc = msg.serverContent;
+  if(!sc) return;
+  if(sc.interrupted){
+    stopAiAudio();
+    clearTimeout(ai.drainTimer);
+    ai.outText = '';
+    if(ai.active) setAiState('listening');
+    return;
+  }
+  if(sc.modelTurn && sc.modelTurn.parts){
+    for(const part of sc.modelTurn.parts){
+      const inline = part.inlineData || part.inline_data;
+      if(inline && inline.data){
+        const mt = String(inline.mimeType || inline.mime_type || '');
+        if(!mt || mt.indexOf('audio') === 0 || mt.indexOf('pcm') >= 0) playPcm24(inline.data);
+      }
+    }
+  }
+  if(sc.inputTranscription && sc.inputTranscription.text){
+    ai.outText = '';
+    if(ai.state !== 'speaking') setAiState('thinking');
+  }
+  if(sc.outputTranscription && sc.outputTranscription.text){
+    const t = sc.outputTranscription.text;
+    if(t && t.trim()){
+      ai.outText = (ai.outText || '') + t;
+      const b = $('soloBubble'); if(b) b.textContent = ai.outText.trim().slice(-90);
+    }
+  }
+  if(sc.generationComplete){
+    if(ai.state === 'speaking') scheduleListeningAfterDrain();
+  }
+  if(sc.turnComplete){
+    ai.outText = '';
+    if(ai.state === 'speaking') scheduleListeningAfterDrain();
+    else if(ai.state === 'thinking') setAiState('listening');
+  }
+}
+function onAiClosed(ev, token){
+  if(token !== ai.token) return;
+  clearTimeout(ai.setupTimer);
+  const wasSetup = ai.setupDone;
+  ai.ws = null;
+  if(ai.ending || !ai.active || ai.legacy) return;
+  if(!wasSetup){ handleAiConnectFail('close:' + (ev && ev.code)); return; }
+  if(ai.resumeTries < 1){
+    ai.resumeTries++;
+    setTimeout(() => {
+      if(!ai.active || ai.ending || ai.legacy) return;
+      if(!startAiSocket(ai.fairy, ai.handle)) aiFallback('요정 목소리를 연결하지 못해서 버튼 놀이로 할게요');
+    }, 350);
+    return;
+  }
+  aiFallback('요정 목소리가 잠시 쉬어요. 버튼 놀이로 할게요');
+}
+function handleAiConnectFail(reason){
+  if(!ai.active || ai.ending || ai.legacy) return;
+  const cur = ai.ws;
+  if(cur){ try{ cur.onclose = cur.onmessage = cur.onerror = null; cur.close(1000); }catch(e){} ai.ws = null; }
+  clearTimeout(ai.setupTimer);
+  if(!ai.everConnected && ai.modelIdx + 1 < AI_MODELS.length){
+    ai.modelIdx++;
+    if(startAiSocket(ai.fairy, null)) return;
+  }
+  aiFallback('요정 목소리를 연결하지 못해서 버튼 놀이로 할게요');
+}
+function sendAiClientText(text, interrupt){
+  if(!ai.active || ai.legacy) return false;
+  if(!ai.ws || ai.ws.readyState !== 1 || !ai.setupDone){
+    if(ai.pendingMsgs.length < 10) ai.pendingMsgs.push(text);
+    return false;
+  }
+  try{
+    ai.ws.send(JSON.stringify({ clientContent: { turns: [{ role: 'user', parts: [{ text }] }], turnComplete: true } }));
+    return true;
+  }catch(e){ return false; }
+}
+function sendAiButton(label){
+  if(!ai.active || ai.legacy) return false;
+  if(ai.state === 'speaking'){ stopAiAudio(); clearTimeout(ai.drainTimer); }
+  ai.outText = '';
+  if(ai.setupDone) setAiState('thinking');
+  return sendAiClientText('[버튼: ' + label + ']', true);
+}
+async function startAiCall(key){
+  if(state.solo.fairy !== key) return;
+  stopSpeak();
+  ai.active = true; ai.ending = false; ai.legacy = false; ai.fairy = key; ai.state = 'connecting';
+  ai.modelIdx = 0; ai.handle = null; ai.resumeTries = 0; ai.everConnected = false; ai.outText = ''; ai.pendingMsgs = []; ai.greeted = false;
+  ai.setupDone = false;
+  clearTimeout(ai.reconnectTimer); ai.reconnectTimer = null;
+  setAiVisual('connecting');
+  const micOk = await startAiMic();
+  if(state.solo.fairy !== key || !ai.active || ai.ending){ stopAiCall(); return; }
+  if(!micOk){ aiFallback('마이크를 켤 수 없어서 버튼 놀이로 할게요'); return; }
+  ensurePlayCtx();
+  if(!startAiSocket(key, null)) aiFallback('요정 목소리를 연결하지 못해서 버튼 놀이로 할게요');
+}
+function stopAiCall(){
+  ai.active = false; ai.ending = true;
+  clearTimeout(ai.setupTimer); clearTimeout(ai.drainTimer); clearTimeout(ai.reconnectTimer);
+  ai.reconnectTimer = null;
+  const ws = ai.ws; ai.ws = null; ai.token++;
+  if(ws){ try{ ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; ws.close(1000); }catch(e){} }
+  stopAiAudio(); stopMouthLoop();
+  if(ai.capNode){ try{ if(ai.capNode.port) ai.capNode.port.onmessage = null; if(ai.capNode.disconnect) ai.capNode.disconnect(); }catch(e){} ai.capNode = null; }
+  if(ai.srcNode){ try{ ai.srcNode.disconnect(); }catch(e){} ai.srcNode = null; }
+  stopStream(ai.micStream); ai.micStream = null;
+  try{ if(ai.capCtx && ai.capCtx.state !== 'closed') ai.capCtx.close(); }catch(e){} ai.capCtx = null;
+  try{ if(ai.playGain) ai.playGain.disconnect(); }catch(e){}
+  ai.playGain = null; ai.analyser = null; ai.freqData = null; ai.playCtx = null;
+  ai.state = 'idle'; ai.setupDone = false; ai.legacy = false; ai.fairy = null; ai.handle = null; ai.outText = ''; ai.pendingMsgs = [];
+  setAiVisual(''); setMouth(0);
+}
+function aiFallback(message){
+  const fairyKey = ai.fairy || state.solo.fairy;
+  if(message) toast(message);
+  stopAiCall();
+  if(state.solo.fairy && fairyKey){
+    ai.legacy = true;
+    setTimeout(() => { if(state.solo.fairy === fairyKey){ setExpr('smile'); soloSay('greet'); } }, 260);
+    startIdle();
+  }
+}
+
+/* ---------- 아빠 전용 설정창 ---------- */
+let dadQ = { a: 0, b: 0, ans: 0 };
+function newDadQuestion(){
+  const a = 3 + Math.floor(Math.random() * 7);
+  const b = 2 + Math.floor(Math.random() * 8);
+  dadQ = { a, b, ans: a + b };
+  const q = $('dadQuestion'); if(q) q.textContent = a + ' + ' + b + ' = ?';
+  const ans = $('dadAnswer'); if(ans) ans.value = '';
+  const err = $('dadGateErr'); if(err) err.textContent = '';
+}
+function openDadModal(){
+  const m = $('dadModal'); if(!m) return;
+  m.classList.add('show'); m.setAttribute('aria-hidden', 'false');
+  $('dadGate').hidden = false; $('dadForm').hidden = true;
+  newDadQuestion();
+  setTimeout(() => { try{ $('dadAnswer').focus(); }catch(e){} }, 120);
+}
+function closeDadModal(){
+  const m = $('dadModal'); if(!m) return;
+  m.classList.remove('show'); m.setAttribute('aria-hidden', 'true');
+  const k = $('dadKey'); if(k){ k.value = ''; k.type = 'password'; }
+  const eye = $('dadKeyEye'); if(eye) eye.textContent = '👁';
+}
+function unlockDadForm(){
+  const raw = $('dadAnswer').value;
+  if(!raw.trim() || Number(raw) !== dadQ.ans){
+    $('dadGateErr').textContent = '정답이 아니에요. 다시 계산해 주세요.';
+    return;
+  }
+  $('dadGate').hidden = true; $('dadForm').hidden = false;
+  const cfg = loadAiConfig();
+  $('dadKey').value = cfg.key;
+  $('dadNote').value = cfg.note;
+  $('dadTestResult').textContent = cfg.key ? '키가 저장되어 있어요' : '아직 키가 없어요';
+}
+function testGeminiConnection(apiKey){
+  return new Promise((resolve) => {
+    if(!apiKey){ resolve({ ok:false, msg:'키를 먼저 입력해 주세요' }); return; }
+    let done = false, ws = null;
+    const finish = (ok, msg) => {
+      if(done) return; done = true;
+      clearTimeout(timer);
+      try{ if(ws){ ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null; ws.close(1000); } }catch(e){}
+      resolve({ ok, msg });
+    };
+    const timer = setTimeout(() => finish(false, '응답이 없어요 (시간 초과)'), 9000);
+    try{ ws = new WebSocket(AI_LIVE_WS + '?key=' + encodeURIComponent(apiKey)); }
+    catch(e){ finish(false, '연결을 만들 수 없어요'); return; }
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = () => {
+      const testSetup = {
+        setup: {
+          model: 'models/' + AI_MODELS[0],
+          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }, languageCode: 'ko-KR' } },
+          systemInstruction: { parts: [{ text: '연결 테스트' }] }
+        }
+      };
+      try{ ws.send(JSON.stringify(testSetup)); }catch(e){ finish(false, '요청을 보내지 못했어요'); }
+    };
+    ws.onmessage = async (ev) => {
+      let raw = ev.data;
+      try{
+        if(raw instanceof Blob) raw = await raw.text();
+        else if(raw instanceof ArrayBuffer) raw = new TextDecoder().decode(raw);
+        const msg = JSON.parse(raw);
+        if(msg.setupComplete) finish(true, '연결 성공! 요정과 이야기할 수 있어요');
+      }catch(e){}
+    };
+    ws.onerror = () => {};
+    ws.onclose = (ev) => {
+      if(done) return;
+      finish(false, '연결이 거절됐어요' + (ev && ev.code ? ' (' + ev.code + ')' : '') + ' — 키를 확인해 주세요');
+    };
+  });
+}
+function bindDadSettings(){
+  const lock = $('btnDadLock');
+  if(lock) lock.addEventListener('click', (e) => { e.stopPropagation(); openDadModal(); });
+  const title = $('homeTitle');
+  if(title){
+    let lpTimer = null;
+    const start = () => { clearTimeout(lpTimer); lpTimer = setTimeout(() => { openDadModal(); vibrate(30); }, 2500); };
+    const cancel = () => clearTimeout(lpTimer);
+    title.addEventListener('pointerdown', start);
+    title.addEventListener('pointerup', cancel);
+    title.addEventListener('pointerleave', cancel);
+    title.addEventListener('pointercancel', cancel);
+    title.addEventListener('contextmenu', (e) => e.preventDefault());
+  }
+  const modal = $('dadModal');
+  if(modal) modal.addEventListener('click', (e) => { if(e.target === modal) closeDadModal(); });
+  $('dadClose').addEventListener('click', closeDadModal);
+  $('dadGateBtn').addEventListener('click', unlockDadForm);
+  $('dadAnswer').addEventListener('keydown', (e) => { if(e.key === 'Enter'){ e.preventDefault(); unlockDadForm(); } });
+  $('dadKeyEye').addEventListener('click', () => {
+    const k = $('dadKey');
+    k.type = k.type === 'password' ? 'text' : 'password';
+    $('dadKeyEye').textContent = k.type === 'password' ? '👁' : '🙈';
+  });
+  $('dadTest').addEventListener('click', async () => {
+    const key = ($('dadKey').value || '').trim();
+    const out = $('dadTestResult');
+    out.textContent = '확인 중…';
+    $('dadTest').disabled = true;
+    const r = await testGeminiConnection(key);
+    $('dadTest').disabled = false;
+    out.textContent = (r.ok ? '✅ ' : '❌ ') + r.msg;
+  });
+  $('dadSave').addEventListener('click', () => {
+    const key = ($('dadKey').value || '').trim();
+    const note = ($('dadNote').value || '').trim();
+    if(key && !/^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z._-]{10,})$/.test(key)) toast('키를 한 번 더 확인해 주세요 (보통 AQ. 또는 AIza로 시작하고, 목록에 보이는 짧은 값 말고 전체 키를 복사해야 해요)');
+    const ok = saveAiConfig(key, note);
+    if(ok){
+      toast(key ? '아빠 설정을 저장했어요. 이제 요정이 실시간으로 말해요!' : '저장했어요 (키 없음: 버튼 놀이로 동작해요)');
+      closeDadModal();
+    } else toast('저장하지 못했어요. 브라우저 저장 공간을 확인해 주세요');
+  });
+  $('dadClear').addEventListener('click', () => {
+    $('dadKey').value = '';
+    const note = ($('dadNote').value || '').trim();
+    saveAiConfig('', note);
+    $('dadTestResult').textContent = '키를 지웠어요';
+    toast('Gemini 키를 지웠어요');
+  });
+}
+
 /* ===================== 이벤트 바인딩 ===================== */
 function bindEvents(){
   // 홈
@@ -1476,6 +2449,7 @@ function init(){
   buildHome();
   bindCanvas();
   bindEvents();
+  bindDadSettings();
   renderRemoteTabs();
 
   // URL ?room=1234&join=1 → 초대 링크로 바로 연결
