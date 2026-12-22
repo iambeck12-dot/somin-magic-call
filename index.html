@@ -1008,6 +1008,7 @@ function applyStreams(){
 
 function cleanupRealtime(stopMedia){
   state.connected = false;
+  clearTimeout(state.connectWatch);
   const conn = state.conn, call = state.call, peer = state.peer;
   state.conn = null; state.call = null; state.peer = null;
   try{ if(conn) conn.close(); }catch(e){}
@@ -1123,6 +1124,12 @@ async function joinRoom(){
       }
       const conn = peer.connect(peerIdFor(state.room), { reliable: true });
       state.conn = conn; bindConn(conn);
+      clearTimeout(state.connectWatch);
+      state.connectWatch = setTimeout(() => {
+        if(!state.connected && state.role === 'caller'){
+          setWaitStatus('아직 연결 중이에요… 두 폰이 같은 와이파이에 있는지, 방 번호와 가족 열쇠가 같은지 확인해 주세요.');
+        }
+      }, 15000);
     }catch(e){ toast('연결에 실패했어요. 다시 시도해 주세요.'); cleanupRealtime(false); showWaiting(false); }
   });
   peer.on('error', (err) => handlePeerError(err));
