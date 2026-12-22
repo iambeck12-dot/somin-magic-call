@@ -67,6 +67,9 @@
     this._conns[connId] = conn;
     var self = this;
     setTimeout(function(){ BC.postMessage({ t:'connect', to: targetId, from: self.id, connId: connId }); }, 30);
+    setTimeout(function(){
+      if(!conn.open && !conn._closed && !self._destroyed){ self._emit('error', { type:'peer-unavailable', message: 'Could not connect to peer ' + targetId }); }
+    }, 650);
     return conn;
   };
   FakePeer.prototype.call = function(targetId, stream){

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <title>소민이 마법 영상통화</title>
 <meta name="description" content="5살 소민이를 위한 마법 보석함 요정 영상통화 놀이">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#FF69B4">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -145,6 +147,11 @@ button{ font-family:inherit; }
 .keypad{ display:grid; grid-template-columns:repeat(3,74px); gap:10px; }
 .key{ height:56px; border-radius:18px; border:3px solid #fff; background:rgba(255,255,255,.88); font-size:24px; font-weight:700; color:var(--purple-deep); box-shadow:0 4px 0 #C4A4F5; cursor:pointer; font-family:inherit; padding:0; }
 .key:active{ transform:translateY(3px); box-shadow:0 1px 0 #C4A4F5; }
+.key-row{ display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.72); border-radius:16px; padding:6px 8px; width:min(100%,340px); }
+.key-row span{ font-size:13px; font-weight:700; color:var(--purple-deep); white-space:nowrap; padding-left:4px; }
+.key-row input{ flex:1; min-width:0; border:2px solid #C4A4F5; border-radius:12px; padding:8px 10px; font-size:15px; color:var(--purple-deep); outline:none; background:#fff; font-family:inherit; letter-spacing:1px; }
+.key-row button{ border:none; border-radius:12px; padding:8px 10px; background:#C4A4F5; color:#fff; font-size:15px; cursor:pointer; line-height:1.2; }
+.key-tip{ font-size:12px; color:#5E38A3; margin:-4px 0 0; opacity:.85; text-align:center; }
 .big-btn{ width:min(100%,340px); border-radius:22px; border:3px solid #fff; padding:12px 16px; font-size:18px; font-weight:700; color:#fff; cursor:pointer; box-shadow:0 6px 0 rgba(0,0,0,.18); display:flex; flex-direction:column; align-items:center; gap:2px; font-family:inherit; }
 .big-btn small{ font-size:12px; font-weight:700; opacity:.9; }
 .big-btn.pink{ background:linear-gradient(180deg,#FF8FC0,#FF4D94); }
@@ -280,6 +287,8 @@ button{ font-family:inherit; }
       <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
       <button class="key" data-key="del" aria-label="지우기">⌫</button><button class="key" data-key="0">0</button><button class="key" data-key="rand" aria-label="랜덤 번호">🎲</button>
     </div>
+    <div class="key-row"><span>🔑 가족 열쇠</span><input id="familyKey" maxlength="12" autocomplete="off" autocapitalize="characters" aria-label="가족 열쇠"><button id="btnNewKey" aria-label="새 열쇠 만들기">🎲</button></div>
+    <p class="key-tip">가족 열쇠가 같은 폰끼리만 연결돼요 (초대 링크에 자동 포함)</p>
     <button id="btnHost" class="big-btn pink">🏠 방 만들기 <small>소민이 폰 — 아빠·엄마를 기다려요</small></button>
     <button id="btnJoin" class="big-btn blue">📞 이 번호로 연결하기 <small>아빠·엄마 폰</small></button>
   </div>
@@ -545,7 +554,7 @@ const state = {
   solo: { fairy: null, camStream: null, last: {}, lastInteract: 0, idleTimer: null, connectTimer: null, accToggle: false },
   peer: null, conn: null, call: null,
   localStream: null, remoteStream: null,
-  role: null, room: '', connected: false, mode: 'A',
+  role: null, room: '', familyKey: '', connected: false, mode: 'A',
   remoteTab: REMOTE_TABS[0], bGreeted: false,
   drawing: false, drawColor: '#FF4D94', erasing: false, drawingNow: false, lastPoint: null
 };
@@ -893,6 +902,11 @@ function soloEndCall(){
 
 /* ===================== 2) 실시간 통화 (PeerJS) ===================== */
 const PEER_PREFIX = 'somin-mc-';
+function hashCode(str){
+  let h = 5381;
+  for(let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
 const PEER_OPTIONS = {
   debug: 1,
   config: {
@@ -901,7 +915,18 @@ const PEER_OPTIONS = {
     ]
   }
 };
-function peerIdFor(code){ return PEER_PREFIX + code; }
+/* 방 번호(4자리)는 9000가지뿐이라, 공개 연결 서버에서 남이 번호를 맞히지 못하도록
+   '가족 열쇠'를 섞어 해시한 값을 Peer id로 씁니다 (클로드 프로 리뷰 반영). */
+function peerIdFor(code){ return PEER_PREFIX + hashCode(state.familyKey + ':' + code); }
+function genFamilyKey(){
+  const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+  let s = '';
+  for(let i = 0; i < 6; i++) s += chars[Math.floor(Math.random() * chars.length)];
+  return s;
+}
+function loadFamilyKey(){ try{ return localStorage.getItem('somin.familyKey') || ''; }catch(e){ return ''; } }
+function saveFamilyKey(k){ try{ localStorage.setItem('somin.familyKey', k); }catch(e){} }
+function normalizeKey(k){ return String(k || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12); }
 function send(obj){
   try{ if(state.conn && state.conn.open) state.conn.send(obj); }catch(e){}
 }
@@ -917,6 +942,9 @@ function randomRoomCode(){
 }
 function openLobby(){
   if(!/^\d{4}$/.test(state.room)) setRoomCode(randomRoomCode());
+  if(!state.familyKey) state.familyKey = loadFamilyKey() || genFamilyKey();
+  saveFamilyKey(state.familyKey);
+  const fk = $('familyKey'); if(fk) fk.value = state.familyKey;
   $('waiting').classList.remove('show');
   showScreen('lobby');
 }
@@ -1026,7 +1054,7 @@ function handlePeerError(err){
     toast('이미 쓰고 있는 방 번호예요. 다른 번호를 눌러 주세요.');
     cleanupRealtime(false); showWaiting(false);
   } else if(type === 'peer-unavailable'){
-    toast('그 방 번호를 찾을 수 없어요. 소민이 폰에서 방을 먼저 만들어 주세요.');
+    toast('그 방 번호를 찾을 수 없어요. 소민이 폰에서 방을 먼저 만들거나 가족 열쇠가 같은지 확인해 주세요.');
     cleanupRealtime(false); showWaiting(false);
   } else if(type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'socket-closed'){
     toast('연결 서버에 문제가 있어요. 인터넷을 확인하고 다시 시도해 주세요.');
@@ -1355,9 +1383,17 @@ function bindEvents(){
     stopSpeak();
   });
   $('btnCopyLink').addEventListener('click', async () => {
-    const link = location.origin + location.pathname + '?room=' + state.room + '&join=1';
+    const link = location.origin + location.pathname + '?room=' + state.room + '&join=1&key=' + encodeURIComponent(state.familyKey);
     try{ await navigator.clipboard.writeText(link); toast('초대 링크를 복사했어요!'); }
     catch(e){ toast('초대 링크: ' + link); }
+  });
+  $('familyKey').addEventListener('change', (e) => {
+    const k = normalizeKey(e.target.value) || genFamilyKey();
+    state.familyKey = k; e.target.value = k; saveFamilyKey(k);
+  });
+  $('btnNewKey').addEventListener('click', () => {
+    state.familyKey = genFamilyKey(); $('familyKey').value = state.familyKey; saveFamilyKey(state.familyKey);
+    toast('새 가족 열쇠를 만들었어요. 초대 링크를 다시 보내 주세요!');
   });
 
   // 통화
@@ -1438,10 +1474,16 @@ function init(){
   // URL ?room=1234&join=1 → 초대 링크로 바로 연결
   let params = null;
   try{ params = new URLSearchParams(location.search); }catch(e){}
+  state.familyKey = loadFamilyKey() || genFamilyKey();
+  if(params && params.get('key')){
+    const k = normalizeKey(params.get('key'));
+    if(k){ state.familyKey = k; saveFamilyKey(k); }
+  }
   if(params && params.get('room') && /^\d{4}$/.test(params.get('room'))){
     setRoomCode(params.get('room'));
     if(params.get('join') === '1'){
       showScreen('lobby');
+      const fk = $('familyKey'); if(fk) fk.value = state.familyKey;
       setTimeout(() => { if(!state.connected) joinRoom(); }, 450);
     }
   }

@@ -111,8 +111,10 @@ def main():
         A.screenshot(path=os.path.join(SHOTS, 'local-06-waiting.png'))
         room = A.locator('#waitCode').text_content().strip()
         report['wait_code'] = room
+        report['family_key_present'] = len(A.locator('#familyKey').input_value()) == 6
+        fkey = A.locator('#familyKey').input_value()
 
-        B.goto(BASE + f"?room={room}&join=1", wait_until='load')
+        B.goto(BASE + f"?room={room}&join=1&key={fkey}", wait_until='load')
         try:
             A.wait_for_selector('#call.active', timeout=25000)
             B.wait_for_selector('#call.active', timeout=25000)
@@ -201,6 +203,15 @@ def main():
         A.wait_for_timeout(1200)
         report['A_after_hangup_home'] = A.locator('#home.active').count() == 1
         report['B_after_hangup_home'] = B.locator('#home.active').count() == 1
+
+        # 가족 열쇠가 다른 기기(번호만 입력)는 연결되지 않고 안내 토스트가 뜨는지
+        C = ctxAB.new_page()
+        C.on('pageerror', lambda e: errors.append(f"[stranger][pageerror] {e}"))
+        C.goto(BASE + f"?room={room}&join=1&key=zzzzzz", wait_until='load')
+        C.wait_for_timeout(1900)
+        report['wrong_key_toast'] = C.locator('#toast').text_content()
+        report['wrong_key_not_connected'] = C.locator('#call.active').count() == 0
+        report['wrong_key_back_to_lobby'] = C.locator('#lobby.active').count() == 1
         ctxAB.close()
         browser.close()
     httpd.shutdown()
