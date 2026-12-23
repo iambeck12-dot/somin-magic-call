@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-"""배포된 GitHub Pages(행동·표정 영상 v7 + 동적 이름 호칭)를 모바일 뷰포트(390x844)로 열어
+"""배포된 GitHub Pages(행동·표정 영상 48개 + 동적 이름 호칭)를 모바일 뷰포트(390x844)로 열어
 - 간단 인사(이름 묻기)·'소민' 고정 호칭 제거(6종)
 - 2중 video 크로스페이드: 루비핑 8가지 행동(터치·제스처·버튼), ended 후 기본 루프 복귀
-- 별콩이 affection 재생, 매니페스트 폴백(리보미는 404 없이 data-mood만)
+- 6종 모두 affection 영상 재생 확인
 - Gemini Live(가짜 WS): 도구 선언·set_expression·set_caller_name(아/야)·키워드 보조·[터치: 코]
-- 서비스워커 v7 precache·런타임 캐시, 콘솔 에러 0건
+- 서비스워커 v8 precache·런타임 캐시, 콘솔 에러 0건
 확인하고 대표 스크린샷을 docs/screenshots/livev7-*.png로 저장한다."""
 import json, os
 os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/workspace/.cache/ms-playwright")
@@ -79,12 +79,12 @@ def main():
             report['sw_controller'] = False
         p.wait_for_timeout(1400)
         try:
-            p.wait_for_function("async () => { const c = await caches.open('somin-magic-call-v7'); const rs = await c.keys(); return rs.some(r => r.url.endsWith('/assets/rabbit.mp4')) && rs.some(r => r.url.endsWith('/assets/moods-manifest.json')); }", timeout=12000)
+            p.wait_for_function("async () => { const c = await caches.open('somin-magic-call-v8'); const rs = await c.keys(); return rs.some(r => r.url.endsWith('/assets/rabbit.mp4')) && rs.some(r => r.url.endsWith('/assets/moods-manifest.json')); }", timeout=12000)
         except Exception:
             pass
         report['sw_cache_keys'] = p.evaluate("caches.keys()")
-        report['sw_v7'] = 'somin-magic-call-v7' in (report['sw_cache_keys'] or [])
-        urls = p.evaluate("""async () => { const c = await caches.open('somin-magic-call-v7'); const rs = await c.keys(); return rs.map(r => r.url); }""")
+        report['sw_v8'] = 'somin-magic-call-v8' in (report['sw_cache_keys'] or [])
+        urls = p.evaluate("""async () => { const c = await caches.open('somin-magic-call-v8'); const rs = await c.keys(); return rs.map(r => r.url); }""")
         report['sw_precache_ok'] = all(any(u.endswith(s) for u in urls) for s in ['/assets/ruby.mp4', '/assets/rabbit.mp4', '/assets/moods-manifest.json', '/assets/thumb-ruby.jpg'])
         report['live_manifest'] = p.evaluate("fetch('assets/moods-manifest.json').then(r=>r.json())")
 
@@ -153,18 +153,23 @@ def main():
         report['buttons_ok'] = (btn['heart'].endswith('ruby-kiss.mp4') and btn['strawberry'].endswith('ruby-yummy.mp4') and btn['dance'].endswith('ruby-laugh.mp4') and
                                 btn['magic'].endswith('ruby-peekaboo.mp4') and btn['yes'].endswith('ruby-affection.mp4') and btn['no'].endswith('ruby-pout.mp4'))
         wait_mood_end(p); p.wait_for_timeout(2500)
-        urls2 = p.evaluate("""async () => { const c = await caches.open('somin-magic-call-v7'); const rs = await c.keys(); return rs.map(r => r.url); }""")
+        urls2 = p.evaluate("""async () => { const c = await caches.open('somin-magic-call-v8'); const rs = await c.keys(); return rs.map(r => r.url); }""")
         report['sw_runtime_moods_cached'] = sum(1 for u in urls2 if '/assets/ruby-' in u and u.endswith('.mp4'))
         p.locator('#soloBack').click(); p.wait_for_timeout(300)
 
-        # 6종 인사 + 별콩이 affection + 리보미 폴백
+        # 6종 인사 + 6종 모두 affection 영상 재생
         six = {}
         for tid, keys in [('fairy', ['star', 'ribbon']), ('animal', ['cat', 'dog', 'rabbit'])]:
             p.locator(f'#themeTabs .theme-tab[data-theme="{tid}"]').click(); p.wait_for_timeout(380)
             for key in keys:
                 p.locator(f'.fairy-btn[data-fairy="{key}"]').click(); wait_base(p); p.wait_for_timeout(1700)
                 gg = p.locator('#soloBubble').text_content()
-                tap(p, 50, 25); p.wait_for_timeout(350)
+                tap(p, 50, 25)
+                try:
+                    p.wait_for_function("() => { const f=document.getElementById('soloFairy'); const m=f.querySelector('video.char-mood'); return f.dataset.mood==='affection' && m && m.classList.contains('show') && !m.paused && m.currentTime>0.02; }", timeout=5000)
+                except Exception:
+                    pass
+                p.wait_for_timeout(120)
                 mm = mood_info(p)
                 six[key] = {'greet': gg, 'gree_ok': ('안녕' in gg) and ('소민' not in gg) and any(x in gg for x in ['이름이 뭐야', '어때', '어땠', '뭐 하고', '같이 놀까']),
                             'dataMood': mm['dataMood'], 'show': mm['show'], 'mvSrc': mm['mvSrc']}
@@ -174,7 +179,8 @@ def main():
         report['six_greet_ok'] = all(v['gree_ok'] for v in six.values())
         report['six_mood_set_ok'] = all(v['dataMood'] == 'affection' for v in six.values())
         report['star_affection_play_ok'] = six['star']['show'] is True and six['star']['mvSrc'].endswith('star-affection.mp4')
-        report['ribbon_fallback_ok'] = six['ribbon']['show'] is False and six['ribbon']['mvSrc'] == ''
+        # 6종 모두 8가지 행동 영상이 있으므로 머리 톡톡 → 각 캐릭터 affection 영상이 실제로 재생된다
+        report['six_affection_play_ok'] = all(v['show'] is True and v['mvSrc'].endswith(k + '-affection.mp4') for k, v in six.items())
         ctx.close()
 
         # ============ B. 배포 URL + Gemini Live(가짜 WS) ============

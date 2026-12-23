@@ -16,12 +16,12 @@ CHARS = {
 }
 
 ACTIONS_KID = {
- 'affection': 'She closes her eyes with a blissful happy smile, gently sways her head side to side and leans toward the camera as if her head is being stroked, rosy cheeks, shoulders relaxing with joy, then opens her eyes and smiles warmly at the camera.',
- 'blep':      'She playfully sticks her tongue out in a cute blep, winks one eye, gives a cheeky teasing grin, tilts her head to the side, then giggles.',
+ 'affection': 'She closes her eyes with a sweet happy smile, gently tilts her head side to side like she is enjoying a cozy hug, rosy cheeks, then opens her eyes and smiles warmly at the camera.',
+ 'blep':      'She playfully pokes her tongue out just a little in a silly cute face, gives a cheerful grin, tilts her head to the side, then giggles.',
  'sneeze':    'Her nose twitches and her face scrunches up, then she gives a cute little "achoo" sneeze with a small head bob and bounce, sniffs, and smiles shyly at the camera.',
  'kiss':      'She winks one eye, makes a cute little heart shape with her fingers in front of her chest, smiles sweetly and tilts her head toward the camera, then waves.',
  'pout':      'She puffs both cheeks full of air, pouts her lips, makes a cute grumpy huff, crosses her arms and turns her head slightly away, then peeks back at the camera.',
- 'laugh':     'She bursts into joyful laughter, holds her tummy, bounces and wiggles with happiness, eyes squinting with glee.',
+ 'laugh':     'She giggles cheerfully with a big happy smile, covers her mouth shyly with one hand, bounces gently with joy and winks at the camera.',
  'peekaboo':  'She covers her eyes with both hands, pauses, then uncovers her eyes and reveals a big bright smile, playing peek-a-boo with the camera.',
  'yummy':     'She holds a red strawberry in her hand, takes a happy bite, chews with her cheeks puffed out full of food, eyes sparkling, and licks her lips contentedly.',
 }

@@ -1,3 +1,5 @@
 tools/shots/
 tools/_icon.html
 tools/mood_raw/
+tools/__pycache__/
+tools/frames/

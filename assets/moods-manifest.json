@@ -10,6 +10,53 @@
   "yummy"
  ],
  "star": [
-  "affection"
+  "affection",
+  "blep",
+  "sneeze",
+  "kiss",
+  "pout",
+  "laugh",
+  "peekaboo",
+  "yummy"
+ ],
+ "ribbon": [
+  "affection",
+  "blep",
+  "sneeze",
+  "kiss",
+  "pout",
+  "laugh",
+  "peekaboo",
+  "yummy"
+ ],
+ "cat": [
+  "affection",
+  "blep",
+  "sneeze",
+  "kiss",
+  "pout",
+  "laugh",
+  "peekaboo",
+  "yummy"
+ ],
+ "dog": [
+  "affection",
+  "blep",
+  "sneeze",
+  "kiss",
+  "pout",
+  "laugh",
+  "peekaboo",
+  "yummy"
+ ],
+ "rabbit": [
+  "affection",
+  "blep",
+  "sneeze",
+  "kiss",
+  "pout",
+  "laugh",
+  "peekaboo",
+  "yummy"
  ]
 }

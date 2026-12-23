@@ -5,7 +5,7 @@
 - 버튼: 하트→kiss, 딸기→yummy, 춤→laugh, 마법→peekaboo, 응→affection, 아니→pout
 - 간단 인사(이름 묻기) + 6종 고정 '소민' 제거 확인
 - Gemini Live(가짜 WS): 도구 선언(set_expression/set_caller_name), 도구 호출 → 영상·이름 저장(아/야), 응답 키워드 보조, 전사 이름 백업, [터치: 코]
-- 서비스워커 v7: 기본 6종+매니페스트 precache, 행동 영상 런타임 캐시
+- 서비스워커 v8: 기본 6종+매니페스트 precache, 행동 영상 런타임 캐시
 - 콘솔 에러 0건
 """
 import json, os, re, sys, time, threading, functools, http.server, socketserver
@@ -205,7 +205,12 @@ def main():
             for key in keys:
                 p1.locator(f'.fairy-btn[data-fairy="{key}"]').click(); wait_base(p1); p1.wait_for_timeout(1650)
                 g = p1.locator('#soloBubble').text_content()
-                tap(p1, 50, 25); p1.wait_for_timeout(350)
+                tap(p1, 50, 25)
+                try:
+                    p1.wait_for_function("() => { const f=document.getElementById('soloFairy'); const m=f.querySelector('video.char-mood'); return f.dataset.mood==='affection' && m && m.classList.contains('show') && !m.paused && m.currentTime>0.02; }", timeout=5000)
+                except Exception:
+                    pass
+                p1.wait_for_timeout(120)
                 mi1 = mood_info(p1)
                 six[key] = {'greet': g, 'greet_ok': ('안녕' in g) and ('이름이 뭐야' in g or '어때' in g or '어땠' in g or '뭐 하고' in g or '같이 놀까' in g) and ('소민' not in g),
                             'dataMood': mi1['dataMood'], 'show': mi1['show'], 'mvSrc': mi1['mvSrc']}
@@ -215,8 +220,8 @@ def main():
         report['six_chars'] = six
         report['all_six_greet_ok'] = all(v['greet_ok'] for v in six.values())
         report['six_head_mood_set'] = all(v['dataMood'] == 'affection' for v in six.values())
-        # 매니페스트에 있는 것만 실제 영상 재생(지금은 ruby 8 + star affection) — 나머지는 404 없이 폴백
-        report['mood_played_where_available'] = (six['ruby']['show'] is True) and (six['star']['show'] is True) and (six['ribbon']['show'] is False)
+        # 6종 모두 8가지 행동 영상이 있으므로 머리 톡톡 → 각 캐릭터 affection 영상이 실제로 재생된다
+        report['six_affection_play_ok'] = all(six[k]['show'] is True and six[k]['mvSrc'].endswith(k + '-affection.mp4') for k in six)
         ctx1.close()
 
         # ================= C) Gemini Live(가짜 WS): 도구·이름·키워드 =================
@@ -326,7 +331,7 @@ def main():
         report['ai_name_backup_ok'] = report['ai_name_backup'] == '서윤아'
         ctx2b.close()
 
-        # ================= D) 서비스워커 v7 =================
+        # ================= D) 서비스워커 v8 =================
         ctx3 = browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2,
                                    is_mobile=True, has_touch=True, permissions=['camera', 'microphone'])
         p3 = ctx3.new_page()
@@ -336,14 +341,14 @@ def main():
         p3.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready.then(() => true)")
         p3.wait_for_timeout(1800)
         report['sw_cache_names'] = p3.evaluate("caches.keys()")
-        report['sw_has_v7'] = 'somin-magic-call-v7' in (report['sw_cache_names'] or [])
-        urls = sw_cache_urls(p3, 'somin-magic-call-v7') or []
+        report['sw_has_v8'] = 'somin-magic-call-v8' in (report['sw_cache_names'] or [])
+        urls = sw_cache_urls(p3, 'somin-magic-call-v8') or []
         report['sw_precache_ok'] = all(any(u.endswith(s) for u in urls) for s in ['/assets/ruby.mp4', '/assets/star.mp4', '/assets/rabbit.mp4', '/assets/moods-manifest.json', '/assets/thumb-ruby.jpg'])
         p3.locator('.fairy-btn[data-fairy="ruby"]').click(); wait_base(p3); p3.wait_for_timeout(1600)
         tap(p3, 50, 25); wait_mood(p3, 'affection'); p3.wait_for_timeout(900)
-        urls2 = sw_cache_urls(p3, 'somin-magic-call-v7') or []
+        urls2 = sw_cache_urls(p3, 'somin-magic-call-v8') or []
         p3.wait_for_timeout(2500)
-        urls3 = sw_cache_urls(p3, 'somin-magic-call-v7') or []
+        urls3 = sw_cache_urls(p3, 'somin-magic-call-v8') or []
         report['sw_mood_runtime_cached'] = any(u.endswith('/assets/ruby-affection.mp4') for u in urls2) or any(u.endswith('/assets/ruby-affection.mp4') for u in urls3)
         report['sw_prefetch_all_ruby'] = sum(1 for u in urls3 if '/assets/ruby-' in u)
         ctx3.close()
