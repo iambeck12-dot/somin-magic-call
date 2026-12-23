@@ -61,8 +61,36 @@
 
 대표 스크린샷 (`docs/screenshots/`): `livev7-01-ruby-home.png`, `livev7-02-ruby-affection.png`, `livev7-03-ruby-sneeze.png`, `livev7-04-ruby-blep.png`, `livev7-05-ruby-peekaboo.png`, `livev7-06-ruby-pout.png`, `livev7-07-ruby-kiss.png`, `livev7-08-ruby-yummy.png`, `livev7-09-star-affection.png`, `livev7-10-ai-ruby-kiss-tool.png`, `livev7-11-ai-ruby-pout.png`.
 
+## 후속 완료 — 나머지 39개 행동 영상 생성·배포 v8 (2026-12-23 19:35~20:33)
+
+사용량 한도 초기화 티켓으로 크레딧이 충전된 뒤 나머지 39개를 이어서 생성해 **6종 × 8가지 = 48/48개**를 완성했다.
+
+### 생성
+- 대상: `star` 7종(blep·sneeze·kiss·pout·laugh·peekaboo·yummy), `ribbon`·`cat`·`dog`·`rabbit` 각 8종 = 39개(루비핑 8 + 별콩이 affection은 기존).
+- 도구: `tools/gen_moods.py`(프롬프트·`run_one`) + `tools/gen_moods_loop.py`(셸 호출 300초 한도 안에서 남은 시간이 160초 이상일 때만 다음 `videos`를 시작하는 드라이버, `videos`가 남은 시간 150초 미만이면 `timeout_too_short`로 거부하기 때문).
+- 1개당 24~103초(31초 속도 제한 대기 포함), 19:35~20:25 총 39개.
+- 아동 안전 필터(`content_blocked`, 미과금)로 3건이 막혀 문구를 순하게 조정 후 통과: `star-laugh`("입을 가리고 웃는" 표현으로), `ribbon-affection`("포근한 안아줌" 표현으로), `ribbon-blep`("혀를 살짝 내미는" 표현으로).
+- 생성 원본: `tools/mood_raw/{char}-{mood}.mp4`(git 제외, 48개). 프레임 확인 시트: `tools/frames/sheet-{star,ribbon,cat,dog,rabbit}.png`(git 제외).
+- `python3 tools/optimize_moods.py star,ribbon,cat,dog,rabbit` → 720×1280·24fps·4.0초·무음 H.264(main, yuv420p)·faststart, 338~580KB(기존 ruby 8종 포함 48개 전부).
+- 프레임 점검: 별콩이(눈감음·메롱·손하트·입가리기 웃음·까꿍·삐짐·재채기·딸기), 리보미(같은 8종), 고양이(그루밍·메롱·앞발 들기·하품 웃음·앞발 까꿍·고개 돌림·재채기·딸기), 강아지(포근·메롱·앞발 들기(3초 부근)·웃음·앞발 까꿍·삐짐·재채기·입에 딸기), 토끼(포근·윙크 메롱·앞발 들기·웃음·앞발 까꿍·삐짐·재채기·당근 냠냠) — 모두 의도대로 확인.
+- `assets/moods-manifest.json`: 6종 × 8종 = 48개.
+- **서비스워커 v7 → v8** (`somin-magic-call-v8`): `moods-manifest.json`이 캐시 퍼스트라 v7 캐시를 그대로 둔 기존 기기에도 새 48개 매니페스트가 반영되도록 캐시 이름을 올렸다.
+- 테스트 기대값 갱신: `test_moods_local.py`·`verify_live_moods.py`의 "리보미 폴백(show=false)"을 6종 모두 머리 톡톡→`{char}-affection.mp4` 재생(`six_affection_play_ok`)으로 변경.
+
+### 로컬 검증 (통과) — `tools/test_moods_local.py` (커밋 `d192cb5`)
+- `console_errors: []`, `greet_simple_ok`·`two_videos`·`base_loop_playing`·`head_affection_ok`·`return_to_base_ok`·코→sneeze·볼→blep·2탭→peekaboo·배 3연타→laugh/peekaboo/pout·쓰담→affection·`buttons_ok` 모두 true
+- 6종 인사 `all_six_greet_ok: true`, 머리 탭 → `data-mood=affection`·`six_affection_play_ok: true`(ruby·star·ribbon·cat·dog·rabbit 각 `assets/{char}-affection.mp4` 실제 재생)
+- Gemini Live(가짜 WS) 도구·이름·키워드·터치 모두 통과, `sw_cache_names: ['somin-magic-call-v8']`·`sw_has_v8: true`·`sw_precache_ok: true`·`sw_mood_runtime_cached: true`·`sw_prefetch_all_ruby: 8`
+
+### 배포 URL 검증 (통과) — `tools/verify_live_moods.py` (커밋 `d192cb5`, GitHub Pages `built` 확인 후)
+- https://iambeck12-dot.github.io/somin-magic-call/ (390×844 모바일, `live_manifest_total: 48`, `sw.js` v8 서빙 확인)
+- `console_errors: []`, `sw_controller: true`, `sw_v8: true`, `sw_precache_ok: true`, `sw_runtime_moods_cached: 8`
+- 루비핑 8가지 행동·버튼·터치·제스처 전환 및 기본 루프 복귀 모두 true
+- 6종 인사·`six_mood_set_ok: true`·`six_affection_play_ok: true` (star·ribbon·cat·dog·rabbit 모두 각 `-affection.mp4` 재생)
+- Gemini Live: 도구 2종·enum 8종·프롬프트·첫 메시지·`set_expression(kiss)`·`set_caller_name`(지민→지민아, 유나→유나야)·키워드 까꿍·`[터치: 코]`→sneeze·3연타→`[터치: 배] [행동: 삐짐]` 모두 true
+
 ## 남은 것 / 알려진 한계
-- **행동 영상 39개 생성 대기**(별콩이 7 · 리보미 8 · 나비 8 · 콩이 8 · 토토 8): 계정 사용량 한도(`energy_exhausted`)로 중단. 오전 4시 리필 후 또는 한도 초기화 티켓 사용 후 `tools/gen_moods.py` → `tools/optimize_moods.py` → `tools/build_moods_manifest.py` → 커밋·푸시 순서로 이어서 완료.
-- 매니페스트에 없는 행동은 지금 기본 루프 + 기존 CSS 반응(하트·별·점프·발그레)만 보이고 행동 영상은 나오지 않는다.
+- ~~행동 영상 39개 생성 대기~~ → 위 "후속 완료"에서 48/48 완성·배포함.
+- 매니페스트에 없는 행동(현재 없음)은 기본 루프 + 기존 CSS 반응만 유지하는 폴백 경로가 그대로 남아 있다.
 - 실제 Gemini API 키로 실제 서버에서 `tools`/functionCalling 호출이 되는지는 실기기 확인 전(테스트는 가짜 WS). `gemini-live-1`이 도구 선언을 거절하면 다음 모델(`gemini-2.5-flash-native-audio-preview-12-2025`)로 자동 폴백된다.
 - 앱 제목/홈 제목('소민이 마법 보석함')과 `manifest.webmanifest` 이름은 브랜딩으로 그대로 두었다.
