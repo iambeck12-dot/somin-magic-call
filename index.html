@@ -130,6 +130,12 @@ button{ font-family:inherit; }
 /* ============ 캐릭터 터치 반응 (v6) — 제미나이·클로드 프로 설계 반영 ============ */
 #soloFairy{ touch-action:none; -webkit-touch-callout:none; cursor:pointer; }
 #soloFairy .char-video{ pointer-events:none; }
+/* 입체 보기: 영상 위에 겹치는 WebGL 화면 */
+.depth-canvas{ position:absolute; inset:0; width:100%; height:100%; z-index:3; pointer-events:none; opacity:0; }
+.depth-canvas.on{ opacity:1; }
+.depth-btn{ position:absolute; top:70px; left:14px; z-index:12; display:none; align-items:center; justify-content:center; width:52px; height:52px; border-radius:50%; border:3px solid #fff; background:rgba(255,255,255,.88); color:var(--purple-deep); font:inherit; font-size:14px; line-height:1.1; box-shadow:0 4px 10px rgba(224,82,151,.3); cursor:pointer; }
+.depth-btn.show{ display:flex; }
+.depth-btn[aria-pressed="true"]{ background:#FFD166; }
 .touch-fx{ position:absolute; inset:0; pointer-events:none; z-index:4; overflow:hidden; border-radius:26px; }
 .bliss{ position:absolute; inset:0; opacity:0; transition:opacity .2s ease; background:radial-gradient(circle at 50% 34%, rgba(255,244,250,.58) 0%, rgba(255,210,232,.34) 32%, rgba(255,210,232,0) 62%); }
 .char-frame.is-head .bliss{ opacity:1; }
@@ -348,6 +354,7 @@ button{ font-family:inherit; }
     <div class="bubble" id="soloBubble"></div>
   </div>
   <div class="ai-pill" id="aiPill" data-state="listening" aria-live="polite"><span class="ai-dot"></span><span id="aiPillText">듣고 있어요</span></div>
+  <button id="depthBtn" class="depth-btn" aria-label="입체로 보기" aria-pressed="false">입체</button>
   <div class="pip" id="soloPip">
     <video id="soloCam" autoplay playsinline muted></video>
     <div class="mirror-fallback"><span>🪞</span></div>
@@ -1767,8 +1774,114 @@ function mountSoloChar(key){
     mv.addEventListener('error', () => { if(stage.mood && stage.moodVideo === mv) endMood(stage.mood, true); });
   }
   prefetchMoods(key);
+  depthButton(); startDepth();
+}
+/* ===================== 입체 보기 (시험: 루비핑) =====================
+   영상 두 겹을 WebGL로 다시 그리면서, 깊이 지도(assets/{key}-depth.jpg, 밝을수록 앞)만큼 시점에 따라 어긋나게 한다.
+   네모 틀은 움직이지 않고 안쪽 그림만 움직인다. WebGL이 안 되거나 오류가 나면 원래 영상이 그대로 보인다. */
+const DEPTH_CHARS = { ruby: { focus:.62, amp:.15 } };
+const DEPTH_STORAGE = 'somin.depth';
+const depth = { r:null, on:true, x:0, y:0, tx:0, ty:0, ref:null, sensorAt:0, sensorT:0, mouseAt:0, bound:false };
+try{ depth.on = localStorage.getItem(DEPTH_STORAGE) !== 'off'; }catch(e){}
+window.__depth = depth;
+function depthOrient(e){
+  if(e.beta == null || e.gamma == null || !depth.r) return;
+  const k = Math.PI / 180, a = (e.alpha || 0) * k, b = e.beta * k, g = e.gamma * k;
+  const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(g), sg = Math.sin(g);
+  // 기기의 오른쪽·위·정면 방향(세워 들어도 값이 튀지 않도록 각도 대신 방향으로 계산)
+  const X = [ca * cg - sa * sb * sg, sa * cg + ca * sb * sg, -cb * sg], Y = [-sa * cb, ca * cb, sb], N = [ca * sg + sa * sb * cg, sa * sg - ca * sb * cg, cb * cg];
+  const now = performance.now(), dt = Math.min(.2, (now - depth.sensorT) / 1000); depth.sensorT = now;
+  let r = depth.ref;
+  if(!r || now - depth.sensorAt > 1500) r = N.slice();
+  const f = 1 - Math.exp(-dt * .35);                        // 들고 있는 자세에 천천히 맞춰 가운데를 다시 잡는다
+  r = r.map((v, i) => v + (N[i] - v) * f); const l = Math.hypot(...r) || 1; depth.ref = r = r.map(v => v / l);
+  const dot = V => V[0] * r[0] + V[1] * r[1] + V[2] * r[2];
+  depth.tx = clamp(dot(X) / .26, -1, 1); depth.ty = clamp(dot(Y) / .26, -1, 1);
+  depth.sensorAt = now;
+}
+function depthMouse(e){
+  if(e.pointerType !== 'mouse' || !depth.r) return;
+  depth.tx = clamp(e.clientX / innerWidth * 2 - 1, -1, 1); depth.ty = clamp(1 - e.clientY / innerHeight * 2, -1, 1);
+  depth.mouseAt = performance.now();
+}
+function depthNeedsAsk(){ return typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function' && !depth.sensorAt; }
+async function toggleDepth(){
+  // 아이폰은 기울기 사용을 버튼을 눌러 허락해야 한다
+  if(depth.on && depth.r && depthNeedsAsk() && !depth.asked){
+    depth.asked = true;
+    try{ if(await DeviceOrientationEvent.requestPermission() === 'granted') toast('휴대폰을 살살 기울여 보세요'); }catch(e){}
+    return;
+  }
+  depth.on = !depth.on;
+  try{ localStorage.setItem(DEPTH_STORAGE, depth.on ? 'on' : 'off'); }catch(e){}
+  if(depth.on){ startDepth(); toast('휴대폰을 살살 기울여 보세요'); } else stopDepth();
+}
+function depthButton(){ const b = $('depthBtn'); if(!b) return; b.classList.toggle('show', !!DEPTH_CHARS[stage.key]); b.setAttribute('aria-pressed', String(depth.on)); }
+function stopDepth(){
+  const r = depth.r; depth.r = null; depth.ref = null;
+  if(r){ cancelAnimationFrame(r.raf); r.canvas.remove(); try{ const x = r.gl.getExtension('WEBGL_lose_context'); if(x) x.loseContext(); }catch(e){} }
+  depthButton();
+}
+function startDepth(){
+  stopDepth();
+  const cfg = DEPTH_CHARS[stage.key], frame = $('soloFairy');
+  if(!cfg || !depth.on || !frame || !stage.video) return;
+  if(!depth.bound){
+    depth.bound = true;
+    window.addEventListener('deviceorientation', depthOrient); window.addEventListener('pointermove', depthMouse, { passive:true });
+  }
+  const canvas = document.createElement('canvas'); canvas.className = 'depth-canvas'; canvas.width = 540; canvas.height = 960; canvas.setAttribute('aria-hidden', 'true');
+  let gl = null; try{ gl = canvas.getContext('webgl', { alpha:false, antialias:false, depth:false, powerPreference:'low-power' }); }catch(e){}
+  if(!gl) return;
+  const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+  const pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 p;varying vec2 u;void main(){u=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}'));
+  gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision highp float;varying vec2 u;uniform sampler2D a,m,d;uniform vec2 v;uniform float k,f;void main(){vec2 b=(u-.5)*.89+.5,s=b;for(int i=0;i<8;i++){s=b+v*(texture2D(d,s).r-f);}gl_FragColor=mix(texture2D(a,s),texture2D(m,s),k);}'));
+  gl.linkProgram(pr); if(!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+  gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = n => gl.getUniformLocation(pr, n), uv = U('v'), uk = U('k');
+  gl.uniform1f(U('f'), cfg.focus);
+  const tex = ['a', 'm', 'd'].map((n, i) => {
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t);
+    for(const q of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, q, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([90, 90, 90]));
+    gl.uniform1i(U(n), i); return t;
+  });
+  const put = (i, src) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[i]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); };
+  const base = stage.video, mv = stage.moodVideo, still = touchReduced();
+  const r = depth.r = { canvas, gl, raf:0, frames:0 };
+  const fail = () => { if(depth.r === r) stopDepth(); };
+  canvas.addEventListener('webglcontextlost', fail);
+  let ready = false, seenA = -1, seenM = '', mix = 0, last = 0;
+  const img = new Image(); img.onload = () => { if(depth.r === r){ put(2, img); ready = true; } }; img.onerror = fail; img.src = 'assets/' + stage.key + '-depth.jpg';
+  frame.insertBefore(canvas, frame.querySelector('.touch-fx'));
+  const tick = (now) => {
+    if(depth.r !== r) return;
+    r.raf = requestAnimationFrame(tick);
+    if(now - last < 30 || !ready || base.readyState < 2) return;      // 초당 약 30장
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    try{
+      const up = mv && mv.classList.contains('show') && mv.readyState >= 2;
+      if(mv && (up || mix > 0) && mv.readyState >= 2){ const k = mv.dataset.mood + mv.currentTime; if(k !== seenM){ put(1, mv); seenM = k; } }
+      mix = clamp(mix + (up ? dt : -dt) / .16, 0, 1);
+      if(mix < 1 && base.currentTime !== seenA){ put(0, base); seenA = base.currentTime; }
+      if(now - depth.sensorAt > 1500 && now - depth.mouseAt > 2500){     // 기울기 센서가 없으면 아주 천천히 둘러본다
+        depth.tx = still ? 0 : Math.sin(now / 2600) * .5; depth.ty = still ? 0 : Math.sin(now / 3700) * .2;
+      }
+      const e = 1 - Math.exp(-dt * 7); depth.x += (depth.tx - depth.x) * e; depth.y += (depth.ty - depth.y) * e;
+      gl.uniform2f(uv, depth.x * cfg.amp, -depth.y * cfg.amp * .5625 * .7); gl.uniform1f(uk, mix);
+      gl.viewport(0, 0, canvas.width, canvas.height); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      if(!r.frames++) canvas.classList.add('on');
+    }catch(e){ fail(); }
+  };
+  r.raf = requestAnimationFrame(tick);
+  depthButton();
 }
 function stopSoloChar(){
+  stopDepth(); const db = $('depthBtn'); if(db) db.classList.remove('show');
   moodState.prefetch++;
   clearTimeout(stage.moodTimer); stage.moodTimer = 0;
   const mv = stage.moodVideo;
@@ -3589,6 +3702,7 @@ function bindEvents(){
   // 혼자 통화
   $('soloBack').addEventListener('click', () => closeSolo(false));
   $('soloEnd').addEventListener('click', soloEndCall);
+  $('depthBtn').addEventListener('click', toggleDepth);
   $('soloDock').addEventListener('click', (e) => {
     const b = e.target.closest('.action'); if(!b) return;
     soloAction(b.dataset.act);

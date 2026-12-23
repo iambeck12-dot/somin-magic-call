@@ -9,7 +9,7 @@
 - **GitHub 저장소**: `https://github.com/iambeck12-dot/somin-magic-call`
 - **기본 브랜치**: `main` (푸시 시 GitHub Pages 자동 배포)
 - **배포 주소**: `https://iambeck12-dot.github.io/somin-magic-call/`
-- **최신 상태**: 서비스워커 `v11` (`somin-magic-call-v11`)
+- **최신 상태**: 서비스워커 `v12` (`somin-magic-call-v12`)
 - **아키텍처**: 백엔드 없는 순수 정적 PWA (`index.html` 단일 파일 앱 + `sw.js` + `assets/`)
 
 ```bash
@@ -22,7 +22,7 @@ cd somin-magic-call
 ## 2. 디렉토리 및 주요 파일 구조
 
 - `index.html` — 전체 UI, CSS 애니메이션, 캐릭터 정의, 시스템 프롬프트, 터치/행동 영상 전환, Gemini Live WebSocket, PeerJS WebRTC 로직 포함
-- `sw.js` — 오프라인·런타임 캐시 관리용 서비스워커 (`const CACHE = 'somin-magic-call-v11'`)
+- `sw.js` — 오프라인·런타임 캐시 관리용 서비스워커 (`const CACHE = 'somin-magic-call-v12'`)
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — PWA 홈 화면 설치용 매니페스트 및 아이콘
 - `assets/` — 실사 미디어 에셋
   - 썸네일(홈 원형 버튼): `thumb-{char}.jpg` (360×360)
@@ -37,7 +37,7 @@ cd somin-magic-call
 
 ---
 
-## 3. 현재 구현된 기능 (v11 기준)
+## 3. 현재 구현된 기능 (v12 기준)
 
 ### 3-1. 캐릭터 & 테마 (3테마 · 7종)
 - **🧚 요정**: `ruby` (루비핑), `star` (별콩이), `ribbon` (리보미)
@@ -66,6 +66,11 @@ cd somin-magic-call
 - **쓰다듬기(문지르기·길게 누르기)**: 모든 부위 지원. `PET` 표에서 부위별 행동·이모지·소리·대사를 정함
 - Gemini Live 연결 중에는 `[터치: 부위]` 또는 `[쓰다듬기: 부위]` 메시지를 AI에게 전달해 말·표정으로 반응
 
+### 3-3b. 입체 보기 (v12, 시험: 루비핑만)
+- `startDepth()`가 영상 두 겹을 WebGL 캔버스에 다시 그리며 `assets/ruby-depth.jpg`(밝을수록 앞)만큼 시점에 따라 어긋나게 함. 틀은 고정, 안쪽 그림만 움직임
+- 시점: 휴대폰 기울기(아이폰은 '입체' 버튼을 눌러 허락) → 마우스 → 없으면 아주 천천히 둘러보기. 끄기/켜기는 `localStorage 'somin.depth'`
+- 다른 캐릭터에 넣으려면 깊이 지도를 만들고 `DEPTH_CHARS`와 `sw.js`에 추가. WebGL이 안 되면 원래 영상이 보임
+
 ### 3-4. 실시간 AI 음성 대화 (Gemini Live API)
 - **연결 방식**: 브라우저 → `BidiGenerateContent` WebSocket 직접 연결 (API 키는 기기 `localStorage`에만 저장)
 - **모델 fallback**: `gemini-live-1` 우선 → 실패 시 `gemini-2.5-flash-native-audio-preview-12-2025`
@@ -90,7 +95,7 @@ cd somin-magic-call
 ## 4. 수정 및 배포 시 주의사항
 
 1. **서비스워커 캐시 버전 올리기 필수**
-   - `index.html`이나 `assets/`를 수정한 뒤 배포할 때는 반드시 `sw.js` 상단의 `const CACHE = 'somin-magic-call-v11';`을 `v12`, `v13` 등으로 올려야 모바일 홈 화면 PWA에 변경 사항이 반영됩니다.
+   - `index.html`이나 `assets/`를 수정한 뒤 배포할 때는 반드시 `sw.js` 상단의 `const CACHE = 'somin-magic-call-v12';`을 `v13`, `v14` 등으로 올려야 모바일 홈 화면 PWA에 변경 사항이 반영됩니다.
 2. **유지해야 할 규칙 및 제외 기능**
    - **저작권**: 공식 캐치티니핑 이미지·성우 음성은 사용하지 않고 현재 오리지널 실사 캐릭터를 유지합니다.
    - **고정 호칭 금지**: 프롬프트·대사에 특정 이름('소민이')을 고정하지 않고 `set_caller_name`으로 이름을 물어보고 인식하는 방식을 유지합니다.
