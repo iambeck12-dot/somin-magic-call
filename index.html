@@ -126,6 +126,27 @@ button{ font-family:inherit; }
 @keyframes charDance{ from{ transform:rotate(-3.5deg) translateY(-3px) scale(1.02); } to{ transform:rotate(3.5deg) translateY(-8px) scale(1.03); } }
 @keyframes charEat{ 0%,100%{ transform:scale(1) rotate(0); } 30%{ transform:scale(1.035) rotate(-1.5deg); } 65%{ transform:scale(1.02) rotate(1.5deg); } }
 @keyframes charMagic{ 0%{ transform:scale(1); filter:brightness(1); } 45%{ transform:scale(1.065); filter:brightness(1.22) saturate(1.18); } 100%{ transform:scale(1); filter:brightness(1); } }
+/* ============ 캐릭터 터치 반응 (v6) — 제미나이·클로드 프로 설계 반영 ============ */
+#soloFairy{ touch-action:none; -webkit-touch-callout:none; cursor:pointer; }
+#soloFairy .char-video{ pointer-events:none; }
+.touch-fx{ position:absolute; inset:0; pointer-events:none; z-index:4; overflow:hidden; border-radius:26px; }
+.bliss{ position:absolute; inset:0; opacity:0; transition:opacity .2s ease; background:radial-gradient(circle at 50% 34%, rgba(255,244,250,.58) 0%, rgba(255,210,232,.34) 32%, rgba(255,210,232,0) 62%); }
+.char-frame.is-head .bliss{ opacity:1; }
+.char-frame.is-head .blush{ opacity:.72; transform:translate(-50%,-50%) scale(1.02); }
+.char-frame.is-head{ animation:headNod .6s ease-in-out 1; }
+@keyframes headNod{ 0%,100%{ transform:translateY(0) rotate(0) scale(1); } 35%{ transform:translateY(-3px) rotate(-1.4deg) scale(1.018); } 70%{ transform:translateY(1px) rotate(1deg) scale(1.008); } }
+.blush{ position:absolute; width:17%; height:9.5%; transform:translate(-50%,-50%) scale(.8); border-radius:50%; filter:blur(6px); mix-blend-mode:multiply; opacity:0; background:radial-gradient(circle, rgba(255,94,132,.75) 0%, rgba(255,94,132,0) 72%); transition:opacity .16s ease, transform .22s ease; }
+.char-frame.is-cheek .blush{ opacity:.9; transform:translate(-50%,-50%) scale(1.08); }
+.heart-pop{ position:absolute; font-size:clamp(18px,6.2vw,26px); line-height:1; transform:translate(-50%,-50%); animation:touchHeart .9s cubic-bezier(.2,.9,.3,1) forwards; pointer-events:none; text-shadow:0 2px 6px rgba(255,255,255,.85); }
+@keyframes touchHeart{ 0%{ opacity:0; transform:translate(-50%,-50%) scale(.35) rotate(-10deg); } 25%{ opacity:1; transform:translate(-50%,-72%) scale(1.16) rotate(6deg); } 100%{ opacity:0; transform:translate(-50%,-195%) scale(.85) rotate(-6deg); } }
+.touch-star{ position:absolute; font-size:clamp(15px,5.2vw,22px); line-height:1; transform:translate(-50%,-50%); animation:touchStar .68s ease-out forwards; pointer-events:none; text-shadow:0 0 8px #fff; }
+@keyframes touchStar{ 0%{ opacity:0; transform:translate(-50%,-50%) scale(.2) rotate(0); } 35%{ opacity:1; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(30deg); } 100%{ opacity:0; transform:translate(calc(-50% + var(--dx) * 1.35), calc(-50% + var(--dy) * 1.35)) scale(.4) rotate(70deg); } }
+.char-frame.petting{ animation:petSway .72s ease-in-out infinite; }
+@keyframes petSway{ 0%,100%{ transform:rotate(0); } 25%{ transform:rotate(-2deg) translateY(-2px); } 75%{ transform:rotate(2deg) translateY(-2px); } }
+.char-frame.is-cheek{ animation:cheekWiggle .5s ease-in-out 1; }
+@keyframes cheekWiggle{ 0%,100%{ transform:rotate(0); } 30%{ transform:rotate(-1.6deg) scale(1.012); } 70%{ transform:rotate(1.6deg) scale(1.012); } }
+.fairy-wrap.belly-bounce{ animation:bellyBounce .68s cubic-bezier(.25,1.25,.4,1) 1; }
+@keyframes bellyBounce{ 0%{ transform:scale(1,1) translateY(0); } 22%{ transform:scale(1.04,.955) translateY(8px); } 55%{ transform:scale(.975,1.035) translateY(-18px); } 80%{ transform:scale(1.012,.988) translateY(3px); } 100%{ transform:scale(1,1) translateY(0); } }
 .bubble{ position:relative; z-index:3; min-height:44px; max-width:88%; background:#fff; border:3px solid #F9A8D4; border-radius:20px; padding:9px 18px; font-size:17px; font-weight:700; color:var(--text); text-align:center; box-shadow:0 6px 16px rgba(244,114,182,.25); line-height:1.35; }
 .bubble:empty{ opacity:0; border-color:transparent; box-shadow:none; }
 .pip{ position:absolute; top:66px; right:14px; width:96px; height:128px; border-radius:24px; border:4px solid #fff; overflow:hidden; box-shadow:0 8px 18px rgba(224,82,151,.35); background:#FFD6E8; z-index:15; }
@@ -290,7 +311,8 @@ button{ font-family:inherit; }
 #dadGate[hidden], #dadForm[hidden]{ display:none; }
 
 @media (prefers-reduced-motion: reduce){
-  .aura, .orb-emoji, .mirror .shine, .ai-sparkles span, .ai-aura-ring, .ai-think-dots i, .ai-pill .ai-dot, .char-frame{ animation:none !important; }
+  .aura, .orb-emoji, .mirror .shine, .ai-sparkles span, .ai-aura-ring, .ai-think-dots i, .ai-pill .ai-dot, .char-frame, .heart-pop, .touch-star, .char-frame.petting, .char-frame.is-head, .char-frame.is-cheek, .fairy-wrap.belly-bounce{ animation:none !important; }
+  .bliss, .blush{ transition:none !important; }
 }
 </style>
 </head>
@@ -646,6 +668,57 @@ const DIALOGUES = {
     },
     bye: ["소민아, 다음에 또 만나요!", "토토가 깡충깡충 기다릴게요!"]
   },
+};
+
+/* ---------- 캐릭터별 터치 존 (실사 영상 프레임 % 좌표, 720×1280 영상에서 측정) ----------
+   cheeks:[cx,cy,rx,ry] 볼 발그레·찌르기 존(타원) / headBottom: 머리↔배 경계 y% */
+const TOUCH_ZONES = {
+  ruby:   { cheeks:[[32.0,44.0,8.5,4.2],[58.5,38.5,8.5,4.2]], headBottom:47 },
+  star:   { cheeks:[[40.0,37.5,8.5,4.2],[65.0,40.5,8.5,4.2]], headBottom:45 },
+  ribbon: { cheeks:[[32.0,41.0,8.5,4.2],[57.5,36.0,8.5,4.2]], headBottom:46 },
+  cat:    { cheeks:[[24.5,49.5,9.5,4.6],[61.0,46.0,9.0,4.6]], headBottom:53 },
+  dog:    { cheeks:[[31.0,39.5,9.5,4.6],[72.0,33.5,9.0,4.6]], headBottom:50 },
+  rabbit: { cheeks:[[22.5,55.0,9.5,4.6],[65.5,49.5,9.5,4.6]], headBottom:60 }
+};
+
+/* ---------- 터치 반응 대사·추임새 (챗GPT 작성, 2026-12-23) ---------- */
+const TOUCH_LINES = {
+  ruby: {
+    headSound:'히힛!',
+    head:['히힛! 소민이가 쓰담쓰담해 줬네, 행복해!','아이 좋아라~ 소민이 손길은 마법 같아!'],
+    cheek:['꺄악! 볼이 간질간질해~','에헤헤! 내 볼이 분홍색이 됐어!'],
+    belly:['꺄르르! 간질간질, 웃음 마법 발동!','꺄하하! 소민이 덕분에 배꼽이 춤춰!']
+  },
+  star: {
+    headSound:'반짝!',
+    head:['반짝반짝! 소민이가 쓰담해 줬어!','우와~ 머리가 별처럼 반짝이는 기분이야!'],
+    cheek:['앗! 볼이 간질간질 별나라 간다!','헤헤! 내 볼을 콕 찔렀네!'],
+    belly:['으하하! 배가 통통 별처럼 튀어!','까르르! 웃음 폭죽이 팡팡 터져!']
+  },
+  ribbon: {
+    headSound:'에헤헤!',
+    head:['어머나~ 쓰담쓰담해 주니 마음이 포근해!','에헤헤, 소민이 손길이 참 따뜻해!'],
+    cheek:['꺄~ 간지러워서 리본이 흔들려!','아이 참~ 볼은 살살 찔러 줘!'],
+    belly:['꺄르르~ 웃음이 리본처럼 팔랑팔랑!','어머나! 배가 간질간질해서 못 참겠어!']
+  },
+  cat: {
+    headSound:'냥~',
+    head:['야옹~ 기분 좋아냥!','냥냥~ 더 쓰담쓰담해 줘냥!'],
+    cheek:['앗! 내 볼이 간질간질하냥!','냥! 볼을 콕 찌르면 부끄럽다냥!'],
+    belly:['냐하하! 배가 간질간질하냥!','까르르~ 배가 통통 튄다냥!']
+  },
+  dog: {
+    headSound:'멍!',
+    head:['멍멍! 소민이가 쓰담쓰담해 줬다멍!','헤헤! 기분 최고다멍!'],
+    cheek:['앗멍! 볼이 간질간질하다멍!','낑낑~ 볼을 콕 찌르니 웃음이 난다멍!'],
+    belly:['으하하! 배가 간질간질하다멍!','멍멍멍! 웃음이 멈추질 않는다멍!']
+  },
+  rabbit: {
+    headSound:'깡충!',
+    head:['깡충~ 소민이가 쓰담해 줘서 행복해!','우헤헤~ 귀까지 기분 좋아졌어!'],
+    cheek:['앗! 볼이 간질간질해, 깡충!','히히~ 볼이 빵빵해진 것 같아!'],
+    belly:['꺄르르! 배가 간질간질, 깡충깡충!','깡충깡충! 웃음이 통통 튀어나와!']
+  }
 };
 
 /* ---------- 아빠 비밀 요정 리모컨 대사 (챗GPT 작성) ---------- */
@@ -1043,7 +1116,14 @@ const AI_EXTRA_RULES = `
 지금은 소민이와 실시간 음성 통화 중입니다. 반드시 한국어로만 말하세요.
 시스템 메시지가 [통화 시작]으로 시작하면 소민이에게 먼저 반갑고 다정하게 인사해 주세요.
 시스템 메시지가 [버튼: ...]으로 시작하면 그 버튼의 의미에 맞춰 즉시 1~2문장으로 다정하게 반응하세요. 버튼을 눌렀다는 사실은 설명하지 마세요.
-소민이가 조용하거나 대답이 없으면 재촉하지 말고 다정하게 기다려 주세요.`;
+소민이가 조용하거나 대답이 없으면 재촉하지 말고 다정하게 기다려 주세요.
+
+[터치 반응 규칙]
+시스템 메시지가 [터치: 머리], [터치: 볼], [터치: 배]로 시작하면 소민이가 화면 속 너를 그 부위로 만졌다는 신호입니다. 괄호 문구는 읽지 말고 캐릭터 성격과 말투로 1문장(한국어 25~60자) 짧고 다르게 반응한 뒤 하던 이야기로 돌아가세요.
+머리 터치는 기분 좋고 행복한 느낌, 볼 터치는 간지럽거나 장난스러운 느낌, 배 터치는 까르르 웃으며 통통 튀는 느낌으로 반응합니다.
+같은 부위를 연속으로 터치해도 똑같은 대사를 반복하지 말고 다양한 표현과 추임새를 사용합니다.
+캐릭터 고유의 말투를 유지합니다. 나비는 '~냥', 콩이는 '~멍', 토토는 깡충거리는 말투, 요정들은 다정하고 사랑스러운 말투를 사용합니다.
+터치 메시지만 왔을 때는 불필요한 질문이나 긴 설명을 하지 않습니다.`;
 
 /* ---------- 왕관 / 고양이 귀 ---------- */
 const CROWN_SVG = `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><path d="M10 70 L18 20 L42 42 L60 8 L78 42 L102 20 L110 70 Z" fill="#FFD166" stroke="#B87D00" stroke-width="6" stroke-linejoin="round"/><circle cx="60" cy="14" r="6" fill="#FF4D94" stroke="#fff" stroke-width="2"/><circle cx="20" cy="26" r="5" fill="#7CE0F9" stroke="#fff" stroke-width="2"/><circle cx="100" cy="26" r="5" fill="#7CE0F9" stroke="#fff" stroke-width="2"/><rect x="8" y="60" width="104" height="12" rx="6" fill="#FFD166" stroke="#B87D00" stroke-width="4"/></svg>`;
@@ -1152,6 +1232,8 @@ function sfx(kind){
   else if(kind === 'nom'){ tone(392, 0, 0.12, 'square', 0.06); tone(523, 0.12, 0.14, 'square', 0.06); }
   else if(kind === 'magic'){ [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.07, 0.3, 'sine', 0.11)); }
   else if(kind === 'bye'){ [783.99, 659.25, 523.25].forEach((f, i) => tone(f, i * 0.1, 0.25, 'sine', 0.1)); }
+  else if(kind === 'giggle'){ [784, 988, 1175, 988, 1319, 1568].forEach((f, i) => tone(f, i * 0.06, 0.13, 'triangle', 0.09)); }
+  else if(kind === 'tickle'){ [1175, 1319, 1175].forEach((f, i) => tone(f, i * 0.07, 0.1, 'sine', 0.08)); }
 }
 function vibrate(p){ try{ if(navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); }catch(e){} }
 
@@ -1361,6 +1443,8 @@ function mountSoloChar(key){
   frame.dataset.expr = 'happy';
   frame.style.backgroundImage = 'url("' + posterUrl(key) + '")';
   frame.innerHTML = charVideoMarkup(key);
+  const tz = TOUCH_ZONES[key] || TOUCH_ZONES.ruby;
+  frame.insertAdjacentHTML('beforeend', touchOverlayMarkup(tz));
   const v = frame.querySelector('video'); if(!v) return;
   v.addEventListener('error', () => { if(stage.video === v) stage.ok = false; });
   v.addEventListener('loadeddata', () => { if(state.screen === 'solo' && stage.video === v) stage.ok = true; });
@@ -1452,6 +1536,7 @@ function closeSolo(silent){
   clearInterval(state.solo.idleTimer);
   clearTimeout(exprTimer);
   state.tempExprUntil = 0;
+  resetTouch();
   stopSoloChar();
   $('soloFairyWrap').classList.remove('dancing');
   stopAiCall();
@@ -1563,6 +1648,212 @@ function soloEndCall(){
   sfx('bye');
   pickAndSay(DIALOGUES[f].bye, 'bye', $('soloBubble'));
   state.solo.endTimer = setTimeout(() => { closeSolo(false); }, 1900);
+}
+
+/* ===================== 3) 캐릭터 터치 반응 (v6) =====================
+   실사 영상 프레임(#soloFairy)의 손가락 위치를 캐릭터별 % 존(머리·볼·배)으로 판별한다.
+   - 머리 톡톡/쓰담(드래그): 눈 감고 하트가 뿅뿅 / 볼 찌르기: 발그레+간지럽다 / 배 누르기: 통통 점프+별·반짝이
+   - Gemini Live 대화 중이면 [터치: 부위]를 보내 말로도 반응(디바운스 350ms·최대 1초·쿨다운 4초),
+     키가 없거나 AI 미연결이면 캐릭터별 TTS 대사(쿨다운 2.5초).
+   - 클로드 프로 Opus 5.6 검토 반영: pointer 이벤트만, touch-action:none, 마지막 손가락 우선,
+     pointercancel/lostpointercapture/visibilitychange 정리, 점프는 wrap에 적용. */
+const TOUCH_T = { DRAG: 16, HOLD: 450, HEART_PX: 36, HEART_MS: 120, FX_MS: 350, AI_WAIT: 350, AI_MAX: 1000, AI_COOL: 4000, TTS_COOL: 2500 };
+const TOUCH_LABEL = { head: '머리', cheek: '볼', belly: '배' };
+const touch = { g: null, holdTimer: 0, petTimer: 0, fxAt: {}, pending: null, pendingTimer: 0, pendingFirst: 0, aiAt: -Infinity, ttsAt: -Infinity, lineLast: {} };
+
+function touchReduced(){ try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
+function touchOverlayMarkup(tz){
+  let html = '<div class="touch-fx" aria-hidden="true"><span class="bliss"></span>';
+  tz.cheeks.forEach((c, i) => { html += '<span class="blush ' + (i ? 'right' : 'left') + '" style="left:' + c[0] + '%;top:' + c[1] + '%"></span>'; });
+  return html + '</div>';
+}
+function touchZoneAt(clientX, clientY){
+  const el = $('soloFairy'); if(!el) return null;
+  const r = el.getBoundingClientRect(); if(!r.width || !r.height) return null;
+  const x = (clientX - r.left) / r.width * 100, y = (clientY - r.top) / r.height * 100;
+  const z = TOUCH_ZONES[stage.key] || TOUCH_ZONES.ruby;
+  for(const c of z.cheeks){ const dx = (x - c[0]) / c[2], dy = (y - c[1]) / c[3]; if(dx * dx + dy * dy <= 1) return 'cheek'; }
+  if(y <= z.headBottom) return 'head';
+  return 'belly';
+}
+function touchFxLayer(){ const el = $('soloFairy'); return el ? el.querySelector('.touch-fx') : null; }
+function spawnHeartPop(xPct, yPct){
+  if(touchReduced()) return;
+  const fx = touchFxLayer(); if(!fx) return;
+  const s = document.createElement('span');
+  s.className = 'heart-pop'; s.textContent = Math.random() < 0.5 ? '💖' : '💕';
+  s.style.left = clamp(xPct, 8, 92) + '%'; s.style.top = clamp(yPct, 16, 86) + '%';
+  fx.appendChild(s);
+  setTimeout(() => { if(s.parentNode) s.parentNode.removeChild(s); }, 950);
+}
+function spawnTouchStars(xPct, yPct){
+  if(touchReduced()) return;
+  const fx = touchFxLayer(); if(!fx) return;
+  const em = ['⭐', '✨', '🌟', '✨', '⭐'];
+  for(let i = 0; i < 5; i++){
+    const ang = (Math.PI * 2 * i) / 5 + (Math.random() - 0.5) * 0.4;
+    const dist = 26 + Math.random() * 20;
+    const s = document.createElement('span');
+    s.className = 'touch-star'; s.textContent = em[i];
+    s.style.left = clamp(xPct, 10, 90) + '%'; s.style.top = clamp(yPct, 20, 88) + '%';
+    s.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+    s.style.setProperty('--dy', (Math.sin(ang) * dist - 14).toFixed(1) + 'px');
+    fx.appendChild(s);
+    setTimeout(() => { if(s.parentNode) s.parentNode.removeChild(s); }, 720);
+  }
+}
+function touchClass(cls, ms){
+  const el = $('soloFairy'); if(!el) return;
+  el.classList.add(cls);
+  clearTimeout(el['_touch_' + cls]);
+  el['_touch_' + cls] = setTimeout(() => el.classList.remove(cls), ms);
+}
+function bellyBounce(){
+  const w = $('soloFairyWrap'); if(!w) return;
+  w.classList.remove('belly-bounce'); void w.offsetWidth; w.classList.add('belly-bounce');
+  clearTimeout(w._bounceTimer);
+  w._bounceTimer = setTimeout(() => w.classList.remove('belly-bounce'), 720);
+}
+function petStart(xPct, yPct){
+  const el = $('soloFairy'); if(!el) return;
+  el.classList.add('is-head', 'petting');
+  clearTimeout(el['_touch_is-head']); clearTimeout(touch.petTimer);
+  touch.petTimer = setTimeout(petRelease, 1500);
+  spawnHeartPop(xPct, yPct - 4);
+  sfx('heart');
+}
+function petKeep(xPct, yPct){
+  const el = $('soloFairy'); if(!el) return;
+  el.classList.add('is-head', 'petting');
+  clearTimeout(el['_touch_is-head']); clearTimeout(touch.petTimer);
+  touch.petTimer = setTimeout(petRelease, 1500);
+  spawnHeartPop(xPct, yPct - 4);
+}
+function petRelease(){
+  const el = $('soloFairy'); if(!el) return;
+  el.classList.remove('petting');
+  clearTimeout(touch.petTimer);
+  touch.petTimer = setTimeout(() => {
+    const e = $('soloFairy');
+    if(e && !(touch.g && touch.g.pet)) e.classList.remove('is-head');
+  }, 1400);
+}
+function touchSay(zone){
+  const k = state.solo.fairy; const d = TOUCH_LINES[k]; if(!d) return;
+  const pool = d[zone]; if(!pool || !pool.length) return;
+  const lk = k + '|' + zone;
+  let i = Math.floor(Math.random() * pool.length);
+  if(pool.length > 1 && pool[i] === touch.lineLast[lk]) i = (i + 1) % pool.length;
+  touch.lineLast[lk] = pool[i];
+  const b = $('soloBubble'); if(b) b.textContent = pool[i];
+  speak(pool[i]);
+}
+function touchQueueSay(zone){
+  if(!state.solo.fairy) return;
+  const now = performance.now();
+  const cooling = aiActive() ? (now - touch.aiAt < TOUCH_T.AI_COOL) : (now - touch.ttsAt < TOUCH_T.TTS_COOL);
+  if(cooling) return;
+  if(!touch.pending) touch.pendingFirst = now;
+  touch.pending = zone;
+  clearTimeout(touch.pendingTimer);
+  const wait = Math.max(0, Math.min(TOUCH_T.AI_WAIT, touch.pendingFirst + TOUCH_T.AI_MAX - now));
+  touch.pendingTimer = setTimeout(touchFlushSay, wait);
+}
+function touchFlushSay(){
+  const z = touch.pending; touch.pending = null;
+  if(!z || state.screen !== 'solo' || !state.solo.fairy) return;
+  const now = performance.now();
+  if(aiActive()){
+    if(sendAiTouch(TOUCH_LABEL[z])) touch.aiAt = now;
+  } else {
+    touch.ttsAt = now;
+    touchSay(z);
+  }
+  state.solo.lastInteract = Date.now();
+}
+function touchTap(zone, clientX, clientY, xPct, yPct){
+  if(!state.solo.fairy || !zone) return;
+  const now = performance.now();
+  state.solo.lastInteract = Date.now();
+  const z = TOUCH_ZONES[stage.key] || TOUCH_ZONES.ruby;
+  if(now - (touch.fxAt[zone] || -Infinity) >= TOUCH_T.FX_MS){
+    touch.fxAt[zone] = now;
+    if(zone === 'head'){
+      touchClass('is-head', 1400);
+      spawnHeartPop(xPct, yPct - 4);
+      spawnHeartPop(clamp(xPct + (Math.random() * 16 - 8), 12, 88), yPct - 12);
+      spawnHeartPop(clamp(xPct + (Math.random() * 24 - 12), 12, 88), yPct - 2);
+      burstEmoji('💖', { x: clientX, y: clientY }, 3, $('soloFx'));
+      sfx('heart'); vibrate(15);
+    } else if(zone === 'cheek'){
+      touchClass('is-cheek', 1100);
+      z.cheeks.forEach((c, i) => spawnHeartPop(c[0] + (i ? 5 : -5), c[1] - 2));
+      burstEmoji('✨', { x: clientX, y: clientY }, 2, $('soloFx'));
+      sfx('tickle'); vibrate(15);
+    } else {
+      bellyBounce();
+      touchClass('is-belly', 700);
+      spawnTouchStars(xPct, yPct);
+      burstEmoji('⭐', { x: clientX, y: clientY }, 3, $('soloFx'));
+      burstEmoji('✨', { x: clientX, y: clientY }, 3, $('soloFx'));
+      sfx('giggle'); vibrate(25);
+    }
+  }
+  touchQueueSay(zone);
+}
+function touchFinish(ok){
+  const g = touch.g; if(!g) return;
+  touch.g = null;
+  clearTimeout(touch.holdTimer);
+  const el = $('soloFairy');
+  try{ if(el && el.releasePointerCapture) el.releasePointerCapture(g.id); }catch(e){}
+  if(g.pet){ petRelease(); return; }
+  if(ok && !g.moved) touchTap(g.zone, g.x0, g.y0, g.xp, g.yp);
+}
+function resetTouch(){
+  touch.g = null;
+  clearTimeout(touch.holdTimer); clearTimeout(touch.petTimer); clearTimeout(touch.pendingTimer);
+  touch.pending = null;
+  const el = $('soloFairy'); if(el) el.classList.remove('is-head', 'is-cheek', 'is-belly', 'petting');
+  const w = $('soloFairyWrap'); if(w) w.classList.remove('belly-bounce');
+}
+function touchBind(){
+  const el = $('soloFairy'); if(!el || el._touchBound) return;
+  el._touchBound = true;
+  el.addEventListener('pointerdown', (e) => {
+    if(state.screen !== 'solo' || !state.solo.fairy) return;
+    if(e.target && e.target.closest && e.target.closest('button, #soloPip, .topbar, .dock, .answer-pop')) return;
+    if(e.pointerType === 'mouse' && e.button !== 0) return;
+    if(touch.g) touchFinish(false);                 // 여러 손가락: 마지막 손가락 우선
+    const r = el.getBoundingClientRect(); if(!r.width || !r.height) return;
+    const xp = (e.clientX - r.left) / r.width * 100, yp = (e.clientY - r.top) / r.height * 100;
+    touch.g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, xp, yp, t0: performance.now(), zone: touchZoneAt(e.clientX, e.clientY), moved: false, pet: false, acc: 0, heartAt: 0 };
+    try{ el.setPointerCapture(e.pointerId); }catch(err){}
+    clearTimeout(touch.holdTimer);
+    touch.holdTimer = setTimeout(() => {          // 머리를 가만히 눌러도 450ms 뒤 쓰담 시작
+      const g = touch.g; if(!g || g.pet || g.moved) return;
+      if(g.zone === 'head' && state.screen === 'solo' && state.solo.fairy){ g.moved = true; g.pet = true; petStart(g.xp, g.yp); touchQueueSay('head'); }
+    }, TOUCH_T.HOLD);
+  });
+  el.addEventListener('pointermove', (e) => {
+    const g = touch.g; if(!g || e.pointerId !== g.id) return;
+    g.acc += Math.hypot(e.clientX - g.x, e.clientY - g.y);
+    g.x = e.clientX; g.y = e.clientY;
+    if(!g.moved && Math.hypot(g.x - g.x0, g.y - g.y0) >= TOUCH_T.DRAG) g.moved = true;
+    if(!g.moved) return;
+    const r = el.getBoundingClientRect();
+    const xp = (e.clientX - r.left) / r.width * 100, yp = (e.clientY - r.top) / r.height * 100;
+    const z = TOUCH_ZONES[stage.key] || TOUCH_ZONES.ruby;
+    if(g.zone !== 'head' || yp > z.headBottom + 4) return;
+    if(!g.pet){ g.pet = true; g.heartAt = performance.now(); petStart(xp, yp); touchQueueSay('head'); }
+    else if(g.acc >= TOUCH_T.HEART_PX && performance.now() - g.heartAt >= TOUCH_T.HEART_MS){
+      g.acc = 0; g.heartAt = performance.now(); petKeep(xp, yp);
+    }
+  });
+  el.addEventListener('pointerup', (e) => { if(touch.g && e.pointerId === touch.g.id) touchFinish(true); });
+  el.addEventListener('pointercancel', (e) => { if(touch.g && e.pointerId === touch.g.id) touchFinish(false); });
+  el.addEventListener('lostpointercapture', (e) => { if(touch.g && e.pointerId === touch.g.id) touchFinish(false); });
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
 /* ===================== 2) 실시간 통화 (PeerJS) ===================== */
@@ -2445,6 +2736,13 @@ function sendAiButton(label){
   if(ai.setupDone) setAiState('thinking');
   return sendAiClientText('[버튼: ' + label + ']', true);
 }
+function sendAiTouch(label){
+  if(!ai.active || ai.legacy) return false;
+  if(ai.state === 'speaking'){ stopAiAudio(); clearTimeout(ai.drainTimer); }
+  ai.outText = '';
+  if(ai.setupDone) setAiState('thinking');
+  return sendAiClientText('[터치: ' + label + ']', true);
+}
 async function startAiCall(key){
   if(state.solo.fairy !== key) return;
   stopSpeak();
@@ -2750,6 +3048,7 @@ function init(){
   bindCanvas();
   bindEvents();
   bindDadSettings();
+  touchBind();
   renderRemoteTabs();
 
   // URL ?room=1234&join=1 → 초대 링크로 바로 연결
@@ -2774,7 +3073,7 @@ function init(){
     window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
   }
   // 앱이 다시 보일 때 캐릭터 영상이 멈춰 있으면 다시 재생
-  document.addEventListener('visibilitychange', () => { if(!document.hidden) ensureCharPlaying(); });
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) ensureCharPlaying(); else resetTouch(); });
 }
 
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

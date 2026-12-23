@@ -21,6 +21,15 @@
   - Gemini Live 24kHz 오디오 재생 시 Web Audio `playbackRate`로 피치·속도를 올리고, 버튼 놀이 TTS에도 톤별 pitch(1.3 / 1.5 / 1.7)를 적용해요. 톤은 `localStorage 'somin.voiceTone'`에 저장되고, 1.14배 이상이면 AI에게 "조금 천천히 또박또박 말해 주세요"를 함께 알려줘요.
 - '내 폰에서 이미지 직접 불러오기' 기능은 넣지 않았습니다.
 
+### 0-1. 캐릭터 터치 반응 (2026-12-23 v6 업그레이드)
+- 통화 화면의 실사 캐릭터를 손가락으로 **부위별로 톡톡·쓰담**하면 반응해요(6종 공통, 캐릭터별 얼굴 위치 보정).
+  - **머리 톡톡 / 쓰담쓰담(꾹 누르거나 드래그)** — 얼굴에 따뜻한 빛 + 볼 발그레 + 하트가 뿅뿅 떠오르며 머리를 살짝 갸웃해요. "야옹~ 기분 좋아냥!", "히힛! 소민이가 쓰담쓰담해 줬네, 행복해!" 같은 캐릭터별 대사.
+  - **볼 찌르기** — 양 볼이 발그레해지며 간지러워/삐죽 웃는 대사("앗! 내 볼이 간질간질하냥!", "꺄악! 볼이 간질간질해~").
+  - **배 누르기** — 캐릭터 프레임이 통통 튀어 오르며 별·반짝이 이펙트와 까르르 웃는 대사("까르르~ 배가 통통 튄다냥!").
+  - 배·머리는 톡톡 연타해도 효과만 이어지고 말은 2.5초에 한 번만 새로 해요. 전면 카메라 PIP·하단 버튼은 그대로 동작.
+- **실시간 AI 대화(Gemini Live) 중 터치**: 터치 부위를 `[터치: 머리]`·`[터치: 볼]`·`[터치: 배]`로 알려 주면 AI가 "소민이가 내 머리 쓰다듬어 줬네! 기분 좋아~"처럼 말로도 반응해요(350ms 묶음 전송·최대 1초 대기·4초 쿨다운, 말하는 중이면 끊고 반응). API 키가 없으면 캐릭터별 TTS 대사로 반응.
+- 터치 존 좌표·대사는 `index.html`의 `TOUCH_ZONES`·`TOUCH_LINES`, AI 규칙은 `AI_EXTRA_RULES`의 `[터치 반응 규칙]`에 있어요.
+
 ### 1. 혼자 노는 요정 영상통화 (API 키 없을 때)
 - 핑크 보석함(마법 콤팩트) 홈 화면에서 6명(요정 3·동물 3) 중 하나를 실사 얼굴 버튼으로 선택
 - Web Audio 마법 벨소리 → 통화 연결 → 실사 영상 친구가 4초 루프로 움직이며 한국어 TTS(Web Speech API)로 말을 걸어요
@@ -59,15 +68,16 @@
 - `index.html` — 앱 본체 (인라인 CSS/JS, PeerJS CDN. Three.js 없음)
 - `assets/` — 실사 캐릭터 6종: `thumb-{key}.jpg`(홈 얼굴 썸네일 360×360) · `{key}.jpg`(9:16 포스터 720×1280) · `{key}.mp4`(9:16 4초 무음 루프 영상 720×1280)
 - `manifest.webmanifest` — PWA 메타
-- `sw.js` — 오프라인 캐시(v5: 썸네일·포스터 사전 캐시, 영상은 처음 재생할 때 캐시)
+- `sw.js` — 오프라인 캐시(v6: 썸네일·포스터 사전 캐시, 영상은 처음 재생할 때 캐시)
 - `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`
 - `tools/make_icons.py` — 앱 아이콘 생성 스크립트
 - `tools/test_local.py`, `tools/fake_peer.js` — 로컬 E2E 테스트(가짜 Peer로 데이터·모드전환·낙서·리모컨 검증)
 - `tools/test_ai_local.py`, `tools/fake_gemini_ws.js` — 실시간 AI 요정 로컬 E2E(가짜 Gemini WebSocket으로 설정창·setup·마이크 PCM·24kHz 재생·상태·버튼 반응·재연결·폴백 검증)
 - `tools/test_video_local.py` — 실사 영상 v5 로컬 E2E(테마 탭 2종·썸네일 6종·영상 6종 실제 재생·버튼 CSS 반응·AI 상태 3종·목소리 톤/PCM 피치·TTS·가짜 Peer 모드 B·서비스워커 v5 오프라인 재생·콘솔 에러 0)
-- `tools/verify_live.py`, `tools/verify_live_ai.py`, `tools/verify_live_video.py` — 배포된 GitHub Pages를 모바일 뷰포트(390×844)로 열어 확인·스크린샷
-- `docs/screenshots/` — 배포 URL에서 찍은 대표 스크린샷(`livev5-*.png`는 실사 영상 버전)
+- `tools/test_touch_local.py` — 캐릭터 터치 반응 v6 로컬 E2E(6종 오버레이·머리/볼/배 탭·쓰담 드래그·PIP 충돌 없음·AI `[터치: …]` 전송/쿨다운/barge-in·서비스워커 v6·콘솔 에러 0)
+- `tools/verify_live.py`, `tools/verify_live_ai.py`, `tools/verify_live_video.py`, `tools/verify_live_touch.py` — 배포된 GitHub Pages를 모바일 뷰포트(390×844)로 열어 확인·스크린샷
+- `docs/screenshots/` — 배포 URL에서 찍은 대표 스크린샷(`livev5-*.png`는 실사 영상 버전, `livev6-*.png`는 터치 반응 버전)
 - `docs/qr-live-url.png` — 배포 주소 QR 코드
 
 ## 협업 기록
-`docs/ai-contributions-2026-12-22-3d.md`(3D 멀티테마·목소리 톤, v4까지), `docs/ai-contributions-2026-12-22-live.md`(실시간 AI 요정), `docs/ai-contributions-2026-12-22.md`(1차 제작) 참고. v5(2026-12-23 실사 영상 버전)는 피클이 실사 이미지 4종 생성(제미나이·챗GPT 가이드의 기존 승인 이미지 2종과 같은 화풍)·4초 루프 영상 6종 생성·앱 개편(동화 테마 제거, Three.js 삭제, CSS 반응)·배포·검증을 맡았어요.
+`docs/ai-contributions-2026-12-22-3d.md`(3D 멀티테마·목소리 톤, v4까지), `docs/ai-contributions-2026-12-22-live.md`(실시간 AI 요정), `docs/ai-contributions-2026-12-22.md`(1차 제작) 참고. v5(2026-12-23 실사 영상 버전)는 피클이 실사 이미지 4종 생성(제미나이·챗GPT 가이드의 기존 승인 이미지 2종과 같은 화풍)·4초 루프 영상 6종 생성·앱 개편(동화 테마 제거, Three.js 삭제, CSS 반응)·배포·검증을 맡았어요. v6(2026-12-23 저녁 터치 반응)는 제미나이(오버레이 CSS·모션 수치), 챗GPT(6종×3부위 대사 36개·[터치 반응 규칙]), 클로드 프로 Opus 5.6(pointer 히트존·디바운스·AI 4초 쿨다운 검토), 피클(구현·배포·검증)이 맡았어요 — `docs/ai-contributions-2026-12-23-touch.md`.

@@ -92,6 +92,9 @@
         else if (text.indexOf('[버튼: 고양이 귀]') >= 0) this._replyText('야옹! 고양이 귀가 생겼어요!');
         else if (text.indexOf('[버튼: 응]') >= 0) this._replyText('응! 소민이 마음이 참 좋아요!');
         else if (text.indexOf('[버튼: 아니]') >= 0) this._replyText('괜찮아요, 소민아! 다른 놀이를 해 볼까요?');
+        else if (text.indexOf('[터치: 머리]') >= 0) this._replyText('소민이가 내 머리 쓰다듬어 줬네! 기분 좋아~');
+        else if (text.indexOf('[터치: 볼]') >= 0) this._replyText('꺄아! 볼이 간질간질하냥!');
+        else if (text.indexOf('[터치: 배]') >= 0) this._replyText('까르르! 배가 통통 튀어!');
         else this._replyText('그렇구나, 소민아!');
         return;
       }
