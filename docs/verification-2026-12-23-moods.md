@@ -51,6 +51,16 @@
 
 대표 스크린샷 (`tools/shots/`, git 제외): `localv7-01-ruby-affection.png`, `localv7-02-ruby-sneeze.png`, `localv7-03-ruby-blep.png`, `localv7-04-ruby-peekaboo.png`, `localv7-05-ruby-laugh.png`, `localv7-06-ruby-pout.png`, `localv7-08-ruby-kiss.png`, `localv7-09-ruby-yummy.png`, `localv7-10-star-affection.png`, `localv7-11-ai-ruby-kiss-tool.png`.
 
+## 배포 URL 검증 (통과) — `tools/verify_live_moods.py` → `tools/shots/moods_live_report.json`
+- https://iambeck12-dot.github.io/somin-magic-call/ (커밋 `d357d59`, 390×844 모바일 뷰포트)
+- 서비스워커 v7 활성(`somin-magic-call-v7`), 기본 mp4 6·매니페스트·썸네일 precache, 루비핑 행동 8개 런타임 캐시
+- 루비핑: 간단 인사 확인, 머리→affection→기본 복귀, 코→sneeze, 볼→blep, 2탭→peekaboo, 배 3연타→laugh→peekaboo→pout, 머리 쓰담→affection, 버튼 6종(kiss·yummy·laugh·peekaboo·affection·pout) 모두 재생
+- 6종 인사 모두 간단·이름 묻기·'소민' 없음 / 별콩이 affection 재생 / 리보미는 매니페스트 폴백(show=false, 404 없음)
+- Gemini Live(가짜 WS): 도구 2종·enum 8종·프롬프트 규칙, 첫 메시지, set_expression(kiss)→영상+toolResponse, set_caller_name 지민→지민아·유나→유나야, 키워드 까꿍, [터치: 코]→sneeze, 3연타→[터치: 배] [행동: 삐짐]
+- **콘솔 에러 0건**
+
+대표 스크린샷 (`docs/screenshots/`): `livev7-01-ruby-home.png`, `livev7-02-ruby-affection.png`, `livev7-03-ruby-sneeze.png`, `livev7-04-ruby-blep.png`, `livev7-05-ruby-peekaboo.png`, `livev7-06-ruby-pout.png`, `livev7-07-ruby-kiss.png`, `livev7-08-ruby-yummy.png`, `livev7-09-star-affection.png`, `livev7-10-ai-ruby-kiss-tool.png`, `livev7-11-ai-ruby-pout.png`.
+
 ## 남은 것 / 알려진 한계
 - **행동 영상 39개 생성 대기**(별콩이 7 · 리보미 8 · 나비 8 · 콩이 8 · 토토 8): 계정 사용량 한도(`energy_exhausted`)로 중단. 오전 4시 리필 후 또는 한도 초기화 티켓 사용 후 `tools/gen_moods.py` → `tools/optimize_moods.py` → `tools/build_moods_manifest.py` → 커밋·푸시 순서로 이어서 완료.
 - 매니페스트에 없는 행동은 지금 기본 루프 + 기존 CSS 반응(하트·별·점프·발그레)만 보이고 행동 영상은 나오지 않는다.
