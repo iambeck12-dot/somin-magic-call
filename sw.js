@@ -1,5 +1,5 @@
 /* 소민이 마법 영상통화 — 서비스워커 (오프라인에서도 열리게) */
-const CACHE = 'somin-magic-call-v8';
+const CACHE = 'somin-magic-call-v9';
 const ASSETS = [
   './',
   './index.html',
@@ -33,7 +33,7 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => Promise.allSettled(ASSETS.map((u) => cache.add(u)))).then(() => self.skipWaiting())
+    /* 브라우저 임시 저장본 말고 항상 새 파일로 채운다 */ caches.open(CACHE).then((cache) => Promise.allSettled(ASSETS.map((u) => cache.add(new Request(u, { cache: 'reload' }))))).then(() => self.skipWaiting())
   );
 });
 
@@ -62,19 +62,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // 실사 캐릭터 영상(mp4): 브라우저가 Range(206)로 요청해도 전체 파일(200)을 받아 캐시한다
+  // 실사 캐릭터 영상(mp4): 전체 파일을 캐시하고, Range 요청에는 206 조각으로 답한다 (아이폰 사파리는 206이어야 재생)
   if (url.pathname.endsWith('.mp4')) {
+    const range = req.headers.get('range');
     event.respondWith(
-      caches.match(req.url).then((hit) => {
-        if (hit) return hit;
-        return fetch(req.url).then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req.url, copy)).catch(() => {});
-          }
-          return res;
-        }).catch(() => caches.match(req.url));
-      })
+      caches.match(req.url).then((hit) => hit || fetch(req.url).then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req.url, copy)).catch(() => {});
+        }
+        return res;
+      })).then((res) => (range && res.status === 200 ? sliceRange(res, range) : res))
     );
     return;
   }
@@ -93,3 +91,22 @@ self.addEventListener('fetch', (event) => {
     })
   );
 });
+
+async function sliceRange(res, range) {
+  const blob = await res.blob();
+  const size = blob.size;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  if (!m || (!m[1] && !m[2])) return new Response(blob, { status: 200, headers: { 'Content-Type': 'video/mp4' } });
+  const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
+  return new Response(blob.slice(start, end + 1, 'video/mp4'), {
+    status: 206,
+    headers: {
+      'Content-Type': 'video/mp4',
+      'Content-Length': String(end - start + 1),
+      'Content-Range': 'bytes ' + start + '-' + end + '/' + size,
+      'Accept-Ranges': 'bytes'
+    }
+  });
+}

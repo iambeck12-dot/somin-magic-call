@@ -263,11 +263,11 @@ def main():
         report['cat_prompt_has_note'] = '오늘의 한 마디: 양치 잘하기' in prompt_text
         p2.locator('#soloEnd').click(); p2.wait_for_timeout(2300)
 
-        # 아기톤 → 토토(토끼) + PCM ×1.14
+        # 귀엽게 → 토토(토끼) + PCM ×1.04
         p2.locator('#btnDadLock').click(); p2.wait_for_timeout(200); solve_gate(p2)
         p2.locator('#dadTone .tone-btn[data-tone="baby"]').click(); p2.wait_for_timeout(100)
         p2.locator('#dadSave').click(); p2.wait_for_timeout(300)
-        report['tone_baby_saved'] = p2.evaluate("localStorage.getItem('somin.voiceTone')")
+        report['tone_baby_saved'] = p2.evaluate("localStorage.getItem('somin.voiceTone2')")
         report['key_kept_after_save'] = p2.evaluate("localStorage.getItem('somin.geminiKey')") == KEY
         p2.evaluate("window.__pcm.length = 0")
         p2.locator('.fairy-btn[data-fairy="rabbit"]').click()

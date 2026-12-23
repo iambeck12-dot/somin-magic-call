@@ -112,7 +112,7 @@ button{ font-family:inherit; }
 .solo-stage{ position:relative; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:0 16px; min-height:0; gap:6px; }
 .aura{ position:absolute; left:50%; top:44%; width:78vmin; height:78vmin; max-width:360px; max-height:360px; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.85) 0%,rgba(255,214,235,.45) 45%,rgba(255,214,235,0) 70%); animation:auraPulse 3s ease-in-out infinite alternate; pointer-events:none; }
 @keyframes auraPulse{ from{ opacity:.7; transform:translate(-50%,-50%) scale(.94); } to{ opacity:1; transform:translate(-50%,-50%) scale(1.04); } }
-.solo-stage .fairy-wrap{ z-index:2; width:min(72vw,300px); aspect-ratio:9/16; max-height:100%; }
+.solo-stage .fairy-wrap{ z-index:2; width:min(72vw,300px,calc((100vh - 235px) * .5625)); aspect-ratio:9/16; max-height:100%; }
 /* 실사 캐릭터 영상통화 화면 (4초 루프 영상 + 포스터 배경) */
 .char-frame{ position:relative; width:100%; height:100%; border-radius:30px; overflow:hidden; border:4px solid rgba(255,255,255,.96); background:#FFD6E8 center/cover no-repeat; box-shadow:0 16px 36px rgba(224,82,151,.38), 0 0 0 6px rgba(255,255,255,.32); transition:box-shadow .25s; }
 .char-video{ width:100%; height:100%; object-fit:cover; display:block; position:relative; z-index:1; }
@@ -136,8 +136,6 @@ button{ font-family:inherit; }
 .bliss{ position:absolute; inset:0; opacity:0; transition:opacity .2s ease; background:radial-gradient(circle at 50% 34%, rgba(255,244,250,.58) 0%, rgba(255,210,232,.34) 32%, rgba(255,210,232,0) 62%); }
 .char-frame.is-head .bliss{ opacity:1; }
 .char-frame.is-head .blush{ opacity:.72; transform:translate(-50%,-50%) scale(1.02); }
-.char-frame.is-head{ animation:headNod .6s ease-in-out 1; }
-@keyframes headNod{ 0%,100%{ transform:translateY(0) rotate(0) scale(1); } 35%{ transform:translateY(-3px) rotate(-1.4deg) scale(1.018); } 70%{ transform:translateY(1px) rotate(1deg) scale(1.008); } }
 .blush{ position:absolute; width:17%; height:9.5%; transform:translate(-50%,-50%) scale(.8); border-radius:50%; filter:blur(6px); mix-blend-mode:multiply; opacity:0; background:radial-gradient(circle, rgba(255,94,132,.75) 0%, rgba(255,94,132,0) 72%); transition:opacity .16s ease, transform .22s ease; }
 .char-frame.is-cheek .blush{ opacity:.9; transform:translate(-50%,-50%) scale(1.08); }
 .heart-pop{ position:absolute; font-size:clamp(18px,6.2vw,26px); line-height:1; transform:translate(-50%,-50%); animation:touchHeart .9s cubic-bezier(.2,.9,.3,1) forwards; pointer-events:none; text-shadow:0 2px 6px rgba(255,255,255,.85); }
@@ -146,12 +144,24 @@ button{ font-family:inherit; }
 @keyframes touchStar{ 0%{ opacity:0; transform:translate(-50%,-50%) scale(.2) rotate(0); } 35%{ opacity:1; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(30deg); } 100%{ opacity:0; transform:translate(calc(-50% + var(--dx) * 1.35), calc(-50% + var(--dy) * 1.35)) scale(.4) rotate(70deg); } }
 .char-frame.petting{ animation:petSway .72s ease-in-out infinite; }
 @keyframes petSway{ 0%,100%{ transform:rotate(0); } 25%{ transform:rotate(-2deg) translateY(-2px); } 75%{ transform:rotate(2deg) translateY(-2px); } }
-.char-frame.is-cheek{ animation:cheekWiggle .5s ease-in-out 1; }
-.char-frame.is-nose{ animation:noseWiggle .45s ease-in-out 1; }
-@keyframes noseWiggle{ 0%,100%{ transform:translateX(0); } 25%{ transform:translateX(-2px) rotate(-1deg); } 75%{ transform:translateX(2px) rotate(1deg); } }
-@keyframes cheekWiggle{ 0%,100%{ transform:rotate(0); } 30%{ transform:rotate(-1.6deg) scale(1.012); } 70%{ transform:rotate(1.6deg) scale(1.012); } }
-.fairy-wrap.belly-bounce{ animation:bellyBounce .68s cubic-bezier(.25,1.25,.4,1) 1; }
-@keyframes bellyBounce{ 0%{ transform:scale(1,1) translateY(0); } 22%{ transform:scale(1.04,.955) translateY(8px); } 55%{ transform:scale(.975,1.035) translateY(-18px); } 80%{ transform:scale(1.012,.988) translateY(3px); } 100%{ transform:scale(1,1) translateY(0); } }
+/* 톡 누르기: 부위별 큰 움직임 (--side: 누른 쪽 반대 방향) */
+.fairy-wrap.tap-head{ animation:tapHead .8s cubic-bezier(.3,1.3,.5,1) 1; transform-origin:50% 100%; }
+@keyframes tapHead{ 0%,100%{ transform:none; } 18%{ transform:translateY(16px) scale(1.05,.92); } 42%{ transform:translateY(-22px) rotate(calc(var(--side) * 7deg)) scale(.98,1.05); } 66%{ transform:rotate(calc(var(--side) * -5deg)) scale(1.02); } 84%{ transform:rotate(calc(var(--side) * 2deg)); } }
+.fairy-wrap.tap-nose{ animation:tapNose .8s ease-out 1; }
+@keyframes tapNose{ 0%,100%{ transform:none; } 25%{ transform:scale(.88) translateY(10px); } 45%{ transform:scale(1.13) translateY(-8px) rotate(-3deg); } 58%{ transform:scale(1.08) translateX(-12px) rotate(3deg); } 70%{ transform:scale(1.05) translateX(12px) rotate(-3deg); } 84%{ transform:translateX(-6px) rotate(1deg); } }
+.fairy-wrap.tap-cheek{ animation:tapCheek .8s ease-out 1; }
+@keyframes tapCheek{ 0%,100%{ transform:none; } 20%{ transform:translateX(calc(var(--side) * 26px)) rotate(calc(var(--side) * 9deg)); } 42%{ transform:translateX(calc(var(--side) * -18px)) rotate(calc(var(--side) * -7deg)) scale(1.04); } 62%{ transform:translateX(calc(var(--side) * 10px)) rotate(calc(var(--side) * 4deg)); } 82%{ transform:translateX(calc(var(--side) * -4px)) rotate(calc(var(--side) * -2deg)); } }
+.fairy-wrap.tap-belly{ animation:tapBelly .9s cubic-bezier(.3,1.1,.5,1) 1; transform-origin:50% 100%; }
+@keyframes tapBelly{ 0%,100%{ transform:none; } 14%{ transform:scale(1.12,.86); } 36%{ transform:translateY(-46px) scale(.94,1.08) rotate(-3deg); } 54%{ transform:scale(1.1,.9); } 72%{ transform:translateY(-20px) scale(.97,1.04) rotate(3deg); } 88%{ transform:scale(1.04,.97); } }
+.fairy-wrap.tap-arm{ animation:tapArm .9s ease-in-out 1; transform-origin:50% 90%; }
+@keyframes tapArm{ 0%,100%{ transform:none; } 18%{ transform:rotate(calc(var(--side) * 11deg)) translateY(-8px); } 38%{ transform:rotate(calc(var(--side) * -9deg)) translateY(-12px) scale(1.04); } 58%{ transform:rotate(calc(var(--side) * 7deg)) translateY(-8px); } 78%{ transform:rotate(calc(var(--side) * -4deg)); } }
+.fairy-wrap.tap-body{ animation:tapBody .7s cubic-bezier(.3,1.3,.5,1) 1; transform-origin:50% 100%; }
+@keyframes tapBody{ 0%,100%{ transform:none; } 22%{ transform:scale(1.06,.94); } 50%{ transform:translateY(-26px) scale(.98,1.04) rotate(calc(var(--side) * 4deg)); } 78%{ transform:scale(1.03,.98); } }
+.fairy-wrap.tap-pout{ animation:tapPout .75s ease-in-out 1; }
+@keyframes tapPout{ 0%,100%{ transform:none; } 15%,45%,75%{ transform:translateX(-15px) rotate(-3deg) scale(1.05); } 30%,60%,88%{ transform:translateX(15px) rotate(3deg) scale(1.05); } }
+.char-frame.punch .char-video{ transform-origin:var(--ox,50%) var(--oy,50%); animation:punchIn .55s cubic-bezier(.2,1.4,.4,1) 1; }
+@keyframes punchIn{ 0%,100%{ transform:scale(1); } 35%{ transform:scale(1.16); } }
+.fairy-wrap.pet-lean{ transition:transform .22s ease-out; transform-origin:50% 85%; }
 .bubble{ position:relative; z-index:3; min-height:44px; max-width:88%; background:#fff; border:3px solid #F9A8D4; border-radius:20px; padding:9px 18px; font-size:17px; font-weight:700; color:var(--text); text-align:center; box-shadow:0 6px 16px rgba(244,114,182,.25); line-height:1.35; }
 .bubble:empty{ opacity:0; border-color:transparent; box-shadow:none; }
 .pip{ position:absolute; top:66px; right:14px; width:96px; height:128px; border-radius:24px; border:4px solid #fff; overflow:hidden; box-shadow:0 8px 18px rgba(224,82,151,.35); background:#FFD6E8; z-index:15; }
@@ -217,6 +227,7 @@ button{ font-family:inherit; }
 .remote-accessory svg{ width:100%; height:auto; display:block; }
 .local-accessory{ position:absolute; left:50%; top:-4%; transform:translateX(-50%); width:76%; display:none; z-index:6; pointer-events:none; }
 .local-accessory.show{ display:block; }
+.remote-accessory.tracked,.local-accessory.tracked{ left:0; top:0; max-width:none; animation:none; transform-origin:50% 100%; transition:opacity .25s; will-change:transform; }
 .local-accessory svg{ width:100%; height:auto; display:block; }
 .pip.pipA{ top:auto; bottom:112px; right:12px; }
 .dockA{ position:absolute; left:0; right:0; bottom:0; z-index:25; }
@@ -316,7 +327,7 @@ button{ font-family:inherit; }
 #dadGate[hidden], #dadForm[hidden]{ display:none; }
 
 @media (prefers-reduced-motion: reduce){
-  .aura, .orb-emoji, .mirror .shine, .ai-sparkles span, .ai-aura-ring, .ai-think-dots i, .ai-pill .ai-dot, .char-frame, .heart-pop, .touch-star, .char-frame.petting, .char-frame.is-head, .char-frame.is-cheek, .fairy-wrap.belly-bounce{ animation:none !important; }
+  .aura, .orb-emoji, .mirror .shine, .ai-sparkles span, .ai-aura-ring, .ai-think-dots i, .ai-pill .ai-dot, .char-frame, .heart-pop, .touch-star, .char-frame.petting, .char-frame.punch .char-video, .fairy-wrap[class*="tap-"]{ animation:none !important; }
   .bliss, .blush{ transition:none !important; }
 }
 </style>
@@ -520,11 +531,11 @@ button{ font-family:inherit; }
       <label>오늘 요정이 꼭 해줬으면 하는 한 마디
         <textarea id="dadNote" rows="2" maxlength="120" placeholder="예: 양치 잘하기"></textarea>
       </label>
-      <label>목소리 톤 <span class="tone-hint">— 귀여운 하이톤으로 말해요</span>
+      <label>목소리 톤 <span class="tone-hint">— 아이가 편안해하는 톤을 골라 주세요</span>
         <div class="tone-seg" id="dadTone" role="radiogroup" aria-label="목소리 톤">
-          <button type="button" class="tone-btn" data-tone="normal" role="radio" aria-checked="false">기본<small>×1.00</small></button>
-          <button type="button" class="tone-btn" data-tone="baby" role="radio" aria-checked="false">아기톤<small>×1.14</small></button>
-          <button type="button" class="tone-btn" data-tone="fairy" role="radio" aria-checked="false">요정 하이톤<small>×1.22</small></button>
+          <button type="button" class="tone-btn" data-tone="normal" role="radio" aria-checked="false">다정하게<small>×1.00</small></button>
+          <button type="button" class="tone-btn" data-tone="baby" role="radio" aria-checked="false">귀엽게<small>×1.04</small></button>
+          <button type="button" class="tone-btn" data-tone="fairy" role="radio" aria-checked="false">밝은 요정<small>×1.08</small></button>
         </div>
       </label>
       <div class="dad-row">
@@ -555,12 +566,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* ---------- 요정 데이터 (제미나이 디자인 명세) ---------- */
 /* 캐릭터 6종 (요정 3 + 동물 3). 실사 이미지·4초 루프 영상(assets/), 목소리·톤은 v4 유지 */
 const FAIRIES = {
-  ruby:   { name:'루비핑', theme:'fairy',  hair:'#FF85B3', skin:'#FFF0E5', eye:'#7A1C4B', blush:'#FF9EB5', wing:'#FFE0ED', line:'#C23B75', dress:'#FFD1E3', accent:'#FFD166', voice:'Aoede',  tone:'fairy' },
+  ruby:   { name:'루비핑', theme:'fairy',  hair:'#FF85B3', skin:'#FFF0E5', eye:'#7A1C4B', blush:'#FF9EB5', wing:'#FFE0ED', line:'#C23B75', dress:'#FFD1E3', accent:'#FFD166', voice:'Sulafat', tone:'fairy' },
   star:   { name:'별콩이', theme:'fairy',  hair:'#FFE066', skin:'#FFF4E6', eye:'#5C3D00', blush:'#FFAD85', wing:'#FFF8CC', line:'#B87D00', dress:'#FFF3BF', accent:'#FF70A6', voice:'Leda',   tone:'fairy' },
-  ribbon: { name:'리보미', theme:'fairy',  hair:'#C4A4F5', skin:'#FFF0F5', eye:'#3E206D', blush:'#F5A3C7', wing:'#EDE4FF', line:'#5E38A3', dress:'#E4D6FF', accent:'#FF85B3', voice:'Sulafat', tone:'fairy' },
+  ribbon: { name:'리보미', theme:'fairy',  hair:'#C4A4F5', skin:'#FFF0F5', eye:'#3E206D', blush:'#F5A3C7', wing:'#EDE4FF', line:'#5E38A3', dress:'#E4D6FF', accent:'#FF85B3', voice:'Achernar', tone:'fairy' },
   cat:    { name:'나비',   theme:'animal', hair:'#FFB36B', skin:'#FFF6EA', eye:'#6D597A', blush:'#FFB6D9', wing:'#FFE0ED', line:'#B58B6A', dress:'#FFF6EA', accent:'#7CE0F9', voice:'Leda',   tone:'baby' },
-  dog:    { name:'콩이',   theme:'animal', hair:'#D4A373', skin:'#FAEDCD', eye:'#4A3525', blush:'#FFB6B6', wing:'#FFF3D6', line:'#8C6239', dress:'#FAEDCD', accent:'#FF69B4', voice:'Aoede',  tone:'baby' },
-  rabbit: { name:'토토',   theme:'animal', hair:'#FF9EBB', skin:'#FFE5EC', eye:'#8A3B5C', blush:'#FF9EBB', wing:'#FFF0F5', line:'#C2567E', dress:'#FFB7D0', accent:'#FFD166', voice:'Sulafat', tone:'baby' },
+  dog:    { name:'콩이',   theme:'animal', hair:'#D4A373', skin:'#FAEDCD', eye:'#4A3525', blush:'#FFB6B6', wing:'#FFF3D6', line:'#8C6239', dress:'#FAEDCD', accent:'#FF69B4', voice:'Sulafat', tone:'baby' },
+  rabbit: { name:'토토',   theme:'animal', hair:'#FF9EBB', skin:'#FFE5EC', eye:'#8A3B5C', blush:'#FF9EBB', wing:'#FFF0F5', line:'#C2567E', dress:'#FFB7D0', accent:'#FFD166', voice:'Achernar', tone:'baby' },
 };
 const THEMES = [
   { id:'fairy',  icon:'🧚', label:'요정', keys:['ruby','star','ribbon'],     tip:'요정 얼굴을 누르면 요정이 말을 걸어요 🧚' },
@@ -676,14 +687,15 @@ const DIALOGUES = {
 };
 
 /* ---------- 캐릭터별 터치 존 (실사 영상 프레임 % 좌표, 720×1280 영상에서 측정) ----------
-   cheeks:[cx,cy,rx,ry] 볼 발그레·찌르기 존(타원) / headBottom: 머리↔배 경계 y% */
+   cheeks:[cx,cy,rx,ry] 볼 발그레·찌르기 존(타원) / headBottom: 머리↔몸 경계 y%
+   arms: 팔(동물은 앞발)을 따라가는 선 / armR: 팔 두께(가로 %) / belly: 배 타원. 어디에도 안 들면 'body'(다리·옷자락) */
 const TOUCH_ZONES = {
-  ruby:   { cheeks:[[32.0,44.0,8.5,4.2],[58.5,38.5,8.5,4.2]], nose:[49.0,41.0,4.8,2.6], headBottom:47 },
-  star:   { cheeks:[[40.0,37.5,8.5,4.2],[65.0,40.5,8.5,4.2]], nose:[48.5,36.5,4.8,2.6], headBottom:45 },
-  ribbon: { cheeks:[[32.0,41.0,8.5,4.2],[57.5,36.0,8.5,4.2]], nose:[49.0,38.3,4.2,2.4], headBottom:46 },
-  cat:    { cheeks:[[24.5,49.5,9.5,4.6],[61.0,46.0,9.0,4.6]], nose:[50.0,43.0,5.4,3.0], headBottom:53 },
-  dog:    { cheeks:[[31.0,39.5,9.5,4.6],[72.0,33.5,9.0,4.6]], nose:[45.8,37.1,6.2,3.4], headBottom:50 },
-  rabbit: { cheeks:[[22.5,55.0,9.5,4.6],[65.5,49.5,9.5,4.6]], nose:[49.3,55.2,4.4,2.5], headBottom:60 }
+  ruby:   { cheeks:[[32.0,44.0,8.5,4.2],[58.5,38.5,8.5,4.2]], nose:[49.0,41.0,4.8,2.6], headBottom:47, arms:[[[22,57],[25,75],[42,95]],[[77,57],[77,72],[62,93]]], armR:7, belly:[49,69,17,11] },
+  star:   { cheeks:[[40.0,37.5,8.5,4.2],[65.0,40.5,8.5,4.2]], nose:[48.5,36.5,4.8,2.6], headBottom:45, arms:[[[20,58],[14,70],[4,83]],[[76,58],[86,75],[97,92]]], armR:7, belly:[46,70,19,11] },
+  ribbon: { cheeks:[[32.0,41.0,8.5,4.2],[57.5,36.0,8.5,4.2]], nose:[49.0,38.3,4.2,2.4], headBottom:46, arms:[[[24,58],[20,72],[40,90]],[[77,58],[80,72],[58,90]]], armR:7, belly:[50,68,18,11] },
+  cat:    { cheeks:[[24.5,49.5,9.5,4.6],[61.0,46.0,9.0,4.6]], nose:[50.0,43.0,5.4,3.0], headBottom:53, arms:[[[37,74],[38,93]],[[60,74],[61,93]]], armR:8, belly:[49,66,18,12] },
+  dog:    { cheeks:[[31.0,39.5,9.5,4.6],[72.0,33.5,9.0,4.6]], nose:[45.8,37.1,6.2,3.4], headBottom:50, arms:[[[27,70],[25,94]],[[69,70],[68,94]]], armR:9, belly:[48,71,15,15] },
+  rabbit: { cheeks:[[22.5,55.0,9.5,4.6],[65.5,49.5,9.5,4.6]], nose:[49.3,55.2,4.4,2.5], headBottom:60, arms:[[[27,72],[33,84],[38,93]],[[77,72],[70,84],[61,93]]], armR:8, belly:[52,74,17,10] }
 };
 
 /* ---------- 행동·표정 영상 8종 (v7) ----------
@@ -716,6 +728,12 @@ const MOOD_KEYWORDS = [
 /* ---------- 터치 반응 대사·추임새 (챗GPT 작성, 2026-12-23) ---------- */
 const TOUCH_LINES = {
   ruby: {
+    arm:['콕콕! 우리 손잡을까?','내 손에 하트를 올려 줘!'],
+    body:['톡톡! 나 여기 있어~','히힛, 같이 놀자!'],
+    petHead:['쓰담쓰담~ 마음이 말랑말랑해져!','포근해~ 계속 쓰다듬어 줘!'],
+    petCheek:['볼이 따끈따끈, 사랑이 느껴져!','아이 부드러워~ 볼이 말랑말랑!'],
+    petBelly:['배를 살살~ 간지럽고 따뜻해!','엄마 손은 약손~ 같아!'],
+    petArm:['팔을 토닥토닥, 힘이 솟아나!','손길이 참 다정해~'],
     headSound:'히힛!',
     head:['히힛! 쓰담쓰담해 줬네, 행복해!','아이 좋아라~ 쓰담쓰담 손길은 마법 같아!'],
     nose:['아앙, 코가 간질간질! 에취 할 것 같아~','코를 콕콕! 참깨 뿌린 것 같아, 에취!'],
@@ -723,6 +741,12 @@ const TOUCH_LINES = {
     belly:['꺄르르! 간질간질, 웃음 마법 발동!','꺄하하! 덕분에 배꼽이 춤춰!']
   },
   star: {
+    arm:['짠! 우리 하이파이브 하자!','내 손에 별을 줄게!'],
+    body:['톡톡! 별똥별인 줄 알았어!','반짝! 나 불렀어?'],
+    petHead:['쓰담쓰담~ 머리에 별이 떴어!','우와, 구름처럼 포근해!'],
+    petCheek:['볼이 반짝반짝 빛나는 것 같아!','헤헤, 볼이 몽글몽글해!'],
+    petBelly:['배 속에서 별이 데굴데굴~','살살 쓸어 주니까 잠이 솔솔 와~'],
+    petArm:['팔이 반짝반짝 힘이 나!','토닥토닥, 고마워!'],
     headSound:'반짝!',
     head:['반짝반짝! 쓰담쓰담해 줬어!','우와~ 머리가 별처럼 반짝이는 기분이야!'],
     nose:['앗! 코가 간질간질, 별이 튀어나갈 것 같아!','에취! 별가루가 후우~ 나왔어!'],
@@ -730,6 +754,12 @@ const TOUCH_LINES = {
     belly:['으하하! 배가 통통 별처럼 튀어!','까르르! 웃음 폭죽이 팡팡 터져!']
   },
   ribbon: {
+    arm:['어머, 손잡아 줄 거예요?','우리 손을 살랑살랑 흔들어요!'],
+    body:['톡톡~ 치마가 팔랑거려요!','네~ 저 여기 있어요!'],
+    petHead:['머릿결이 사르르~ 기분 좋아요!','쓰담쓰담, 마음이 포근해요!'],
+    petCheek:['볼이 발그레해졌어요~','참 부드러운 손이에요!'],
+    petBelly:['배가 따뜻해져요~','살살~ 간질간질해요!'],
+    petArm:['토닥토닥, 힘이 나요!','팔을 쓸어 주니 편안해요~'],
     headSound:'에헤헤!',
     head:['어머나~ 쓰담쓰담해 주니 마음이 포근해!','에헤헤, 쓰담쓰담 손길이 참 따뜻해!'],
     nose:['어머, 코가 간질간질! 에취~ 리본이 팔랑!','코를 콕콕, 재채기 나올 것 같아~'],
@@ -737,6 +767,12 @@ const TOUCH_LINES = {
     belly:['꺄르르~ 웃음이 리본처럼 팔랑팔랑!','어머나! 배가 간질간질해서 못 참겠어!']
   },
   cat: {
+    arm:['내 앞발은 말랑말랑 젤리다냥!','냥! 앞발로 하이파이브하자냥!'],
+    body:['톡톡! 나 여기 있다냥!','냥? 나랑 놀고 싶냥?'],
+    petHead:['골골골~ 머리 쓰담 최고다냥!','냐앙~ 계속 쓰다듬어 달라냥!'],
+    petCheek:['볼을 비비고 싶다냥~','수염이 간질간질, 기분 좋다냥!'],
+    petBelly:['배 털이 폭신폭신하지냥?','골골골~ 배가 따뜻하다냥!'],
+    petArm:['앞발 마사지, 시원하다냥~','꾹꾹이 해 주고 싶다냥!'],
     headSound:'냥~',
     head:['야옹~ 기분 좋아냥!','냥냥~ 더 쓰담쓰담해 줘냥!'],
     nose:['에취! 코에 먼지 들었나봐냥!','냥! 코를 콕 찌르면 에취 나온다냥!'],
@@ -744,6 +780,12 @@ const TOUCH_LINES = {
     belly:['냐하하! 배가 간질간질하냥!','까르르~ 배가 통통 튄다냥!']
   },
   dog: {
+    arm:['손! 나 손 잘 주지멍?','앞발로 하이파이브다멍!'],
+    body:['톡톡! 나 불렀어멍?','꼬리가 살랑살랑 흔들린다멍!'],
+    petHead:['쓰담쓰담 최고다멍!','눈이 스르르~ 행복하다멍!'],
+    petCheek:['볼이 말랑말랑하다멍~','헤헤, 핥아 주고 싶다멍!'],
+    petBelly:['배 쓰담쓰담, 제일 좋아한다멍!','발라당~ 더 해 줘멍!'],
+    petArm:['앞발이 간질간질하다멍!','토닥토닥, 힘이 난다멍!'],
     headSound:'멍!',
     head:['멍멍! 쓰담쓰담해 줬다멍!','헤헤! 기분 최고다멍!'],
     nose:['에취! 에취! 코가 간질간질하다멍!','멍! 코를 콕 찌르니 재채기 나온다멍!'],
@@ -751,6 +793,12 @@ const TOUCH_LINES = {
     belly:['으하하! 배가 간질간질하다멍!','멍멍멍! 웃음이 멈추질 않는다멍!']
   },
   rabbit: {
+    arm:['내 앞발이랑 손잡을래? 깡충!','짝짝! 같이 손뼉 치자!'],
+    body:['톡톡! 깡충 뛸 뻔했어!','응? 나 여기 있어!'],
+    petHead:['귀가 사르르~ 녹을 것 같아!','쓰담쓰담, 정말 포근해!'],
+    petCheek:['볼이 솜사탕처럼 몽글몽글해!','코가 벌름벌름, 기분 좋아!'],
+    petBelly:['스웨터가 포근포근하지?','배가 따뜻해서 잠이 솔솔 와~'],
+    petArm:['앞발을 토닥토닥, 고마워!','깡충! 힘이 솟아나!'],
     headSound:'깡충!',
     head:['깡충~ 쓰담쓰담해 줘서 행복해!','우헤헤~ 귀까지 기분 좋아졌어!'],
     nose:['앗! 코가 간질간질, 에취! 깡충!','에취! 코를 콕 찌르면 재채기가 나와!'],
@@ -1185,8 +1233,10 @@ const AI_EXTRA_RULES = `
 아이가 조용하거나 대답이 없으면 재촉하지 말고 다정하게 기다려 주세요.
 
 [터치 반응 규칙]
-시스템 메시지가 [터치: 머리], [터치: 코], [터치: 볼], [터치: 배]로 시작하면 아이가 화면 속 너를 그 부위로 만졌다는 신호입니다. 괄호 문구는 읽지 말고 캐릭터 성격과 말투로 1문장(한국어 25~60자) 짧고 다르게 반응한 뒤 하던 이야기로 돌아가세요.
-머리 터치는 기분 좋고 행복한 느낌, 코 터치는 간지럽다가 에취 하고 재채기하는 느낌, 볼 터치는 간지럽거나 장난스러운 느낌, 배 터치는 까르르 웃으며 통통 튀는 느낌으로 반응합니다.
+시스템 메시지가 [터치: 머리], [터치: 코], [터치: 볼], [터치: 배], [터치: 팔], [터치: 몸]으로 시작하면 아이가 화면 속 너를 그 부위로 만졌다는 신호입니다. 괄호 문구는 읽지 말고 캐릭터 성격과 말투로 1문장(한국어 25~60자) 짧고 다르게 반응한 뒤 하던 이야기로 돌아가세요.
+머리 터치는 기분 좋고 행복한 느낌, 코 터치는 간지럽다가 에취 하고 재채기하는 느낌, 볼 터치는 간지럽거나 장난스러운 느낌, 배 터치는 까르르 웃으며 통통 튀는 느낌, 팔 터치는 손잡기·하이파이브·손 흔들기처럼 반가운 느낌, 몸 터치는 "나 불렀어?"처럼 가벼운 느낌으로 반응합니다.
+만진 부위에 맞는 말만 합니다. 팔이나 다리를 만졌는데 배나 배꼽이 간지럽다고 말하지 않습니다. 동물 캐릭터의 팔은 '앞발'이라고 말합니다.
+[쓰다듬기: 부위]는 톡 누른 것이 아니라 아이가 그 부위를 살살 쓰다듬어 준다는 신호입니다. 간지럽다는 말보다 포근하고 편안하고 고마운 느낌으로 부드럽게 반응합니다.
 같은 부위를 연속으로 터치해도 똑같은 대사를 반복하지 말고 다양한 표현과 추임새를 사용합니다.
 캐릭터 고유의 말투를 유지합니다. 나비는 '~냥', 콩이는 '~멍', 토토는 깡충거리는 말투, 요정들은 다정하고 사랑스러운 말투를 사용합니다.
 터치 메시지만 왔을 때는 불필요한 질문이나 긴 설명을 하지 않습니다.
@@ -1199,6 +1249,16 @@ affection(칭찬·쓰담 받을 때, 기분 좋고 애교 부리기), blep(장�
 [이름 도구 set_caller_name]
 아이가 자기 이름을 말하면(예: "내 이름은 민준이야") 바로 set_caller_name 도구를 호출하세요. 도구 이름은 말하지 마세요.
 이름을 들은 뒤에는 그 이름에 자연스럽게 맞장구치며 다정하게 불러 주세요. 아이가 이름을 말하지 않으면 도구를 부르지 마세요.`;
+
+/* 목소리 연기 지시: 5살 아이가 무서워하지 않도록 (v9) */
+const AI_VOICE_RULES = `
+
+[목소리 연기 규칙 — 가장 중요]
+듣는 사람은 다섯 살 아이입니다. 그림책을 읽어 주는 다정한 유치원 선생님처럼, 미소 띤 부드럽고 따뜻하고 포근한 목소리로 말하세요.
+편안한 크기로 조금 천천히, 또박또박 말하고 문장 끝은 부드럽게 마무리하세요. 신날 때도 소리를 지르지 말고 밝고 상냥하게만 말하세요.
+낮게 깔린 목소리, 으스스한 속삭임, 거칠거나 쉰 목소리, 무뚝뚝한 말투, 갑자기 커지는 소리, 비명, 과장되거나 긴 웃음소리, 괴물·악당 흉내는 절대 내지 않습니다.
+재채기, 메롱, 삐짐도 작고 귀엽게만 표현합니다. 삐진 척은 금방 풀고 다정하게 돌아옵니다.
+아이가 무섭다고 하거나 싫어하면 "미안해, 이제 더 살살 말할게."라고 다독이고 더 조용하고 부드럽게 말하세요.`;
 
 /* ---------- 왕관 / 고양이 귀 ---------- */
 const CROWN_SVG = `<svg viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg"><path d="M10 70 L18 20 L42 42 L60 8 L78 42 L102 20 L110 70 Z" fill="#FFD166" stroke="#B87D00" stroke-width="6" stroke-linejoin="round"/><circle cx="60" cy="14" r="6" fill="#FF4D94" stroke="#fff" stroke-width="2"/><circle cx="20" cy="26" r="5" fill="#7CE0F9" stroke="#fff" stroke-width="2"/><circle cx="100" cy="26" r="5" fill="#7CE0F9" stroke="#fff" stroke-width="2"/><rect x="8" y="60" width="104" height="12" rx="6" fill="#FFD166" stroke="#B87D00" stroke-width="4"/></svg>`;
@@ -1220,13 +1280,14 @@ const state = {
 const AI_KEY_STORAGE = 'somin.geminiKey';
 const AI_NOTE_STORAGE = 'somin.dailyNote';
 /* ---------- 목소리 톤 (아빠 설정창—Web Audio 피치업·TTS 피치) ---------- */
-const VOICE_TONE_STORAGE = 'somin.voiceTone';
+// v9: 예전 ×1.22 배속 하이톤은 아이에게 기괴하게 들려서 폐지. 저장 키를 새로 써서 모든 기기가 '다정하게'부터 시작한다.
+const VOICE_TONE_STORAGE = 'somin.voiceTone2';
 const VOICE_TONES = {
-  normal: { label:'기본',       rate:1.0,  ttsPitch:1.3,  ttsRate:1.0, hint:'×1.00' },
-  baby:   { label:'아기톤',     rate:1.14, ttsPitch:1.5,  ttsRate:1.0, hint:'×1.14' },
-  fairy:  { label:'요정 하이톤', rate:1.22, ttsPitch:1.7,  ttsRate:1.0, hint:'×1.22' }
+  normal: { label:'다정하게',   rate:1.0,  ttsPitch:1.05, ttsRate:0.9,  hint:'×1.00' },
+  baby:   { label:'귀엽게',     rate:1.04, ttsPitch:1.15, ttsRate:0.92, hint:'×1.04' },
+  fairy:  { label:'밝은 요정',   rate:1.08, ttsPitch:1.25, ttsRate:0.94, hint:'×1.08' }
 };
-const DEFAULT_VOICE_TONE = 'fairy';
+const DEFAULT_VOICE_TONE = 'normal';
 function loadVoiceTone(){ try{ const t = localStorage.getItem(VOICE_TONE_STORAGE); return VOICE_TONES[t] ? t : DEFAULT_VOICE_TONE; }catch(e){ return DEFAULT_VOICE_TONE; } }
 function saveVoiceTone(t){ try{ if(VOICE_TONES[t]) localStorage.setItem(VOICE_TONE_STORAGE, t); }catch(e){} }
 function currentTone(){ return VOICE_TONES[loadVoiceTone()] || VOICE_TONES[DEFAULT_VOICE_TONE]; }
@@ -1281,7 +1342,7 @@ function getAC(){
   const AC = window.AudioContext || window.webkitAudioContext;
   if(!AC) return null;
   if(!audioCtx) audioCtx = new AC();
-  if(audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  if(audioCtx.state !== 'running' && audioCtx.state !== 'closed') audioCtx.resume().catch(() => {});
   return audioCtx;
 }
 function tone(freq, start, dur, type, vol){
@@ -1319,9 +1380,12 @@ function pickKoVoice(){
     if(!('speechSynthesis' in window)) return null;
     const vs = speechSynthesis.getVoices() || [];
     if(!vs.length) return null;
-    const ko = vs.filter(v => /^ko/i.test(v.lang));
+    let ko = vs.filter(v => /^ko/i.test(v.lang));
     if(!ko.length) return null;
-    const prefs = ['yuna', 'sunhi', 'heami', 'google', 'female', 'samantha'];
+    // 남성·로봇 음성은 아이가 무서워할 수 있어 제외 (다른 한국어 음성이 있을 때만)
+    const soft = ko.filter(v => !/injoon|hyunsu|bongjin|gookmin|minsu|eddy|reed|rocko|grandpa|grandma|(^|[^e])male|x-ko[cd]\b|x-ko[cd]-/i.test((v.name || '') + ' ' + (v.voiceURI || '')));
+    if(soft.length) ko = soft;
+    const prefs = ['yuna', 'sora', 'sunhi', 'heami', 'google', 'female'];
     for(const p of prefs){ const m = ko.find(v => (v.name || '').toLowerCase().includes(p)); if(m) return m; }
     return ko[0];
   }catch(e){ return null; }
@@ -1386,6 +1450,7 @@ function showAccessory(el, kind, duration){
   void el.offsetWidth;
   el.classList.add('show');
   clearTimeout(el._hideTimer);
+  if(duration === 0) return;                  // 0 = 끌 때까지 계속
   el._hideTimer = setTimeout(() => el.classList.remove('show'), duration || 3200);
 }
 function pulseEl(el){
@@ -1666,8 +1731,9 @@ function openSolo(key){
   mountSoloChar(key);
   // PIP 전면 카메라
   $('soloPip').classList.remove('no-cam');
+  const camSeq = state.solo.camSeq = (state.solo.camSeq || 0) + 1;
   openCamera([$('soloCam')], $('soloPip'), false).then(stream => {
-    if(state.solo.fairy !== key){ stopStream(stream); return; }
+    if(state.solo.fairy !== key || state.solo.camSeq !== camSeq){ stopStream(stream); return; }
     state.solo.camStream = stream;
   });
   // 벨소리 후: API 키가 있으면 실시간 AI 요정 통화, 없으면 기존 TTS 인사
@@ -1823,8 +1889,17 @@ function soloEndCall(){
      키가 없거나 AI 미연결이면 캐릭터별 TTS 대사(쿨다운 2.5초).
    - 클로드 프로 Opus 5.6 검토 반영: pointer 이벤트만, touch-action:none, 마지막 손가락 우선,
      pointercancel/lostpointercapture/visibilitychange 정리, 점프는 wrap에 적용. */
-const TOUCH_T = { DRAG: 16, HOLD: 450, HEART_PX: 36, HEART_MS: 120, FX_MS: 350, AI_WAIT: 350, AI_MAX: 1000, AI_COOL: 4000, TTS_COOL: 2500, MULTI_MS: 2200, MOOD_COOL: 180 };
-const TOUCH_LABEL = { head: '머리', nose: '코', cheek: '볼', belly: '배' };
+const TOUCH_T = { DRAG: 16, HOLD: 450, HEART_PX: 36, HEART_MS: 120, FX_MS: 350, AI_WAIT: 350, AI_MAX: 1000, AI_COOL: 4000, TTS_COOL: 2500, PET_SAY: 6500, MULTI_MS: 2200, MOOD_COOL: 180 };
+const TOUCH_LABEL = { head: '머리', nose: '코', cheek: '볼', belly: '배', arm: '팔', body: '몸' };
+/* 부위별 쓰다듬기: 행동 영상 · 떠오르는 그림 · 소리 */
+const PET = {
+  head:  { mood:'affection', emoji:['💖','💕'], sfx:'heart',   line:'petHead' },
+  nose:  { mood:'affection', emoji:['💖','💕'], sfx:'heart',   line:'petHead' },
+  cheek: { mood:'affection', emoji:['🌸','💗'], sfx:'tickle',  line:'petCheek' },
+  belly: { mood:'laugh',     emoji:['⭐','✨'], sfx:'giggle',  line:'petBelly' },
+  arm:   { mood:'kiss',      emoji:['💫','💛'], sfx:'sparkle', line:'petArm' },
+  body:  { mood:'affection', emoji:['✨','💕'], sfx:'sparkle', line:'body' }
+};
 const touch = { g: null, holdTimer: 0, petTimer: 0, fxAt: {}, pending: null, pendingTimer: 0, pendingFirst: 0, aiAt: -Infinity, ttsAt: -Infinity, lineLast: {}, streak: { zone: null, n: 0, t: 0 } };
 
 function touchReduced(){ try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
@@ -1833,22 +1908,30 @@ function touchOverlayMarkup(tz){
   tz.cheeks.forEach((c, i) => { html += '<span class="blush ' + (i ? 'right' : 'left') + '" style="left:' + c[0] + '%;top:' + c[1] + '%"></span>'; });
   return html + '</div>';
 }
-function touchZoneAt(clientX, clientY){
+function touchZoneAt(clientX, clientY, rect){
   const el = $('soloFairy'); if(!el) return null;
-  const r = el.getBoundingClientRect(); if(!r.width || !r.height) return null;
+  const r = rect || el.getBoundingClientRect(); if(!r.width || !r.height) return null;
   const x = (clientX - r.left) / r.width * 100, y = (clientY - r.top) / r.height * 100;
   const z = TOUCH_ZONES[stage.key] || TOUCH_ZONES.ruby;
   if(z.nose){ const nx = (x - z.nose[0]) / z.nose[2], ny = (y - z.nose[1]) / z.nose[3]; if(nx * nx + ny * ny <= 1) return 'nose'; }
   for(const c of z.cheeks){ const dx = (x - c[0]) / c[2], dy = (y - c[1]) / c[3]; if(dx * dx + dy * dy <= 1) return 'cheek'; }
   if(y <= z.headBottom) return 'head';
-  return 'belly';
+  // 팔: 어깨→손까지 이은 선에서 armR 안쪽이면 팔 (세로 %는 9:16 비율로 환산)
+  const A = 16 / 9;
+  for(const arm of z.arms) for(let i = 1; i < arm.length; i++){
+    const ax = arm[i-1][0], ay = arm[i-1][1] * A, bx = arm[i][0] - ax, by = arm[i][1] * A - ay;
+    const t = clamp(((x - ax) * bx + (y * A - ay) * by) / (bx * bx + by * by), 0, 1);
+    if(Math.hypot(x - ax - bx * t, y * A - ay - by * t) <= z.armR) return 'arm';
+  }
+  const b = z.belly, ex = (x - b[0]) / b[2], ey = (y - b[1]) / b[3];
+  return ex * ex + ey * ey <= 1 ? 'belly' : 'body';
 }
 function touchFxLayer(){ const el = $('soloFairy'); return el ? el.querySelector('.touch-fx') : null; }
-function spawnHeartPop(xPct, yPct){
+function spawnHeartPop(xPct, yPct, emoji){
   if(touchReduced()) return;
   const fx = touchFxLayer(); if(!fx) return;
   const s = document.createElement('span');
-  s.className = 'heart-pop'; s.textContent = Math.random() < 0.5 ? '💖' : '💕';
+  s.className = 'heart-pop'; s.textContent = rand(emoji || ['💖', '💕']);
   s.style.left = clamp(xPct, 8, 92) + '%'; s.style.top = clamp(yPct, 16, 86) + '%';
   fx.appendChild(s);
   setTimeout(() => { if(s.parentNode) s.parentNode.removeChild(s); }, 950);
@@ -1875,57 +1958,86 @@ function touchClass(cls, ms){
   clearTimeout(el['_touch_' + cls]);
   el['_touch_' + cls] = setTimeout(() => el.classList.remove(cls), ms);
 }
-function bellyBounce(){
-  const w = $('soloFairyWrap'); if(!w) return;
-  w.classList.remove('belly-bounce'); void w.offsetWidth; w.classList.add('belly-bounce');
-  clearTimeout(w._bounceTimer);
-  w._bounceTimer = setTimeout(() => w.classList.remove('belly-bounce'), 720);
+/* 톡 누르기: 부위마다 다르게 크게 움직이고, 누른 곳을 중심으로 화면이 쿵 다가온다 */
+const TAP_CLASSES = ['tap-head', 'tap-nose', 'tap-cheek', 'tap-belly', 'tap-arm', 'tap-body', 'tap-pout'];
+function tapMove(kind, xPct, yPct){
+  const w = $('soloFairyWrap'), f = $('soloFairy'); if(!w || !f) return;
+  w.classList.remove(...TAP_CLASSES); f.classList.remove('punch');
+  w.style.setProperty('--side', xPct < 50 ? '1' : '-1');       // 누른 쪽 반대로 튕김
+  f.style.setProperty('--ox', xPct.toFixed(1) + '%'); f.style.setProperty('--oy', yPct.toFixed(1) + '%');
+  void w.offsetWidth;
+  w.classList.add('tap-' + kind); f.classList.add('punch');
+  clearTimeout(w._tapTimer);
+  w._tapTimer = setTimeout(() => { w.classList.remove(...TAP_CLASSES); f.classList.remove('punch'); }, 950);
 }
-function petStart(xPct, yPct){
-  const el = $('soloFairy'); if(!el) return;
-  el.classList.add('is-head', 'petting');
-  clearTimeout(el['_touch_is-head']); clearTimeout(touch.petTimer);
-  touch.petTimer = setTimeout(petRelease, 1500);
-  spawnHeartPop(xPct, yPct - 4);
-  sfx('heart');
-  if(stage.mood !== 'affection') playMood('affection');
+/* 쓰다듬기: 손가락을 따라 몸이 기울고, 부위별 행동·소리·대사가 이어진다 */
+function petLean(xPct, yPct){
+  const w = $('soloFairyWrap'); if(!w || touchReduced()) return;
+  const dx = clamp((xPct - 50) / 50, -1, 1), dy = clamp((yPct - 50) / 50, -1, 1);
+  w.classList.add('pet-lean');
+  w.style.transform = 'translate(' + (dx * 16).toFixed(1) + 'px,' + (dy * 9).toFixed(1) + 'px) rotate(' + (dx * 6).toFixed(2) + 'deg) scale(1.045)';
 }
-function petKeep(xPct, yPct){
+function petClasses(zone){
   const el = $('soloFairy'); if(!el) return;
-  el.classList.add('is-head', 'petting');
-  clearTimeout(el['_touch_is-head']); clearTimeout(touch.petTimer);
+  el.classList.toggle('is-head', zone === 'head' || zone === 'nose');
+  el.classList.toggle('is-cheek', zone === 'cheek');
+  el.classList.add('petting');
+  clearTimeout(el['_touch_is-head']); clearTimeout(el['_touch_is-cheek']); clearTimeout(touch.petTimer);
   touch.petTimer = setTimeout(petRelease, 1500);
-  spawnHeartPop(xPct, yPct - 4);
+}
+function petStart(zone, xPct, yPct){
+  const p = PET[zone] || PET.body;
+  touch.petZone = zone; touch.petSaidAt = performance.now(); touch.petSfxAt = performance.now();
+  petClasses(zone); petLean(xPct, yPct);
+  spawnHeartPop(xPct, yPct - 4, p.emoji);
+  sfx(p.sfx); vibrate(12);
+  if(stage.mood !== p.mood) playMood(p.mood);
+  touchQueueSay(zone, '', true);
+}
+function petKeep(zone, xPct, yPct){
+  // 몸이 기울며 경계를 살짝 넘은 것은 무시하고, 두 번 이어질 때만 부위를 바꾼다
+  if(zone === touch.petZone) touch.petNext = '';
+  else if(zone !== touch.petNext){ touch.petNext = zone; zone = touch.petZone; }
+  const p = PET[zone] || PET.body, now = performance.now();
+  petClasses(zone);
+  spawnHeartPop(xPct, yPct - 4, p.emoji);
+  if(now - touch.petSfxAt > 700){ touch.petSfxAt = now; sfx(p.sfx); vibrate(8); }
+  if(zone !== touch.petZone){ touch.petZone = zone; if(stage.mood !== p.mood) playMood(p.mood); }
+  else if(!stage.mood) playMood(p.mood);                         // 오래 쓰다듬으면 행동도 계속
+  if(now - touch.petSaidAt > TOUCH_T.PET_SAY){ touch.petSaidAt = now; touchQueueSay(zone, '', true); }
 }
 function petRelease(){
-  const el = $('soloFairy'); if(!el) return;
+  const el = $('soloFairy'), w = $('soloFairyWrap'); if(!el) return;
   el.classList.remove('petting');
+  if(w) w.style.transform = '';
   clearTimeout(touch.petTimer);
   touch.petTimer = setTimeout(() => {
-    const e = $('soloFairy');
-    if(e && !(touch.g && touch.g.pet)) e.classList.remove('is-head');
-  }, 1400);
+    if(touch.g && touch.g.pet) return;
+    const e = $('soloFairy'); if(e) e.classList.remove('is-head', 'is-cheek');
+    if(w) w.classList.remove('pet-lean');
+  }, 900);
 }
-function touchSay(zone, mood){
+function touchSay(zone, mood, pet){
   const k = state.solo.fairy;
   const ml = MOOD_LINES[k] && MOOD_LINES[k][mood];
   const d = TOUCH_LINES[k];
-  const pool = ml || (d && d[zone]);
+  const part = pet ? (PET[zone] || PET.body).line : zone;
+  const pool = ml || (d && d[part]);
   if(!pool || !pool.length) return;
-  const lk = k + '|' + (ml ? mood : zone);
+  const lk = k + '|' + (ml ? mood : part);
   let i = Math.floor(Math.random() * pool.length);
   if(pool.length > 1 && pool[i] === touch.lineLast[lk]) i = (i + 1) % pool.length;
   touch.lineLast[lk] = pool[i];
   const b = $('soloBubble'); if(b) b.textContent = pool[i];
   speak(pool[i]);
 }
-function touchQueueSay(zone, mood){
+function touchQueueSay(zone, mood, pet){
   if(!state.solo.fairy) return;
   const now = performance.now();
   const cooling = aiActive() ? (now - touch.aiAt < TOUCH_T.AI_COOL) : (now - touch.ttsAt < TOUCH_T.TTS_COOL);
   if(cooling) return;
   if(!touch.pending) touch.pendingFirst = now;
-  touch.pending = { zone: zone, mood: mood || '' };
+  touch.pending = { zone: zone, mood: mood || '', pet: !!pet };
   clearTimeout(touch.pendingTimer);
   const wait = Math.max(0, Math.min(TOUCH_T.AI_WAIT, touch.pendingFirst + TOUCH_T.AI_MAX - now));
   touch.pendingTimer = setTimeout(touchFlushSay, wait);
@@ -1935,10 +2047,10 @@ function touchFlushSay(){
   if(!p || state.screen !== 'solo' || !state.solo.fairy) return;
   const now = performance.now();
   if(aiActive()){
-    if(sendAiTouch(TOUCH_LABEL[p.zone], p.mood)) touch.aiAt = now;
+    if(sendAiTouch(TOUCH_LABEL[p.zone], p.mood, p.pet)) touch.aiAt = now;
   } else {
     touch.ttsAt = now;
-    touchSay(p.zone, p.mood);
+    touchSay(p.zone, p.mood, p.pet);
   }
   state.solo.lastInteract = Date.now();
 }
@@ -1949,7 +2061,7 @@ function touchMoodFor(zone, now){
   s.t = now;
   if(s.n >= 3){ s.n = 0; s.zone = null; return 'pout'; }
   if(s.n === 2) return 'peekaboo';
-  return zone === 'head' ? 'affection' : zone === 'nose' ? 'sneeze' : zone === 'cheek' ? 'blep' : 'laugh';
+  return zone === 'head' ? 'affection' : zone === 'nose' ? 'sneeze' : zone === 'cheek' ? 'blep' : zone === 'arm' ? 'kiss' : zone === 'body' ? 'peekaboo' : 'laugh';
 }
 function touchTap(zone, clientX, clientY, xPct, yPct){
   if(!state.solo.fairy || !zone) return;
@@ -1957,6 +2069,7 @@ function touchTap(zone, clientX, clientY, xPct, yPct){
   state.solo.lastInteract = Date.now();
   const z = TOUCH_ZONES[stage.key] || TOUCH_ZONES.ruby;
   const mood = touchMoodFor(zone, now);
+  tapMove(mood === 'pout' ? 'pout' : zone, xPct, yPct);
   if(now - (touch.fxAt[zone] || -Infinity) >= TOUCH_T.FX_MS){
     touch.fxAt[zone] = now;
     if(zone === 'head'){
@@ -1975,8 +2088,14 @@ function touchTap(zone, clientX, clientY, xPct, yPct){
       z.cheeks.forEach((c, i) => spawnHeartPop(c[0] + (i ? 5 : -5), c[1] - 2));
       burstEmoji('✨', { x: clientX, y: clientY }, 2, $('soloFx'));
       sfx('tickle'); vibrate(15);
+    } else if(zone === 'arm'){
+      spawnHeartPop(xPct, yPct - 3, ['👋', '💛']);
+      burstEmoji('💛', { x: clientX, y: clientY }, 4, $('soloFx'));
+      sfx('sparkle'); vibrate(20);
+    } else if(zone === 'body'){
+      burstEmoji('✨', { x: clientX, y: clientY }, 4, $('soloFx'));
+      sfx('sparkle'); vibrate(15);
     } else {
-      bellyBounce();
       touchClass('is-belly', 700);
       spawnTouchStars(xPct, yPct);
       burstEmoji('⭐', { x: clientX, y: clientY }, 3, $('soloFx'));
@@ -2002,7 +2121,7 @@ function resetTouch(){
   touch.pending = null;
   touch.streak = { zone: null, n: 0, t: 0 };
   const el = $('soloFairy'); if(el) el.classList.remove('is-head', 'is-nose', 'is-cheek', 'is-belly', 'petting');
-  const w = $('soloFairyWrap'); if(w) w.classList.remove('belly-bounce');
+  const w = $('soloFairyWrap'); if(w){ w.classList.remove('pet-lean', ...TAP_CLASSES); w.style.transform = ''; }
 }
 function touchBind(){
   const el = $('soloFairy'); if(!el || el._touchBound) return;
@@ -2014,12 +2133,12 @@ function touchBind(){
     if(touch.g) touchFinish(false);                 // 여러 손가락: 마지막 손가락 우선
     const r = el.getBoundingClientRect(); if(!r.width || !r.height) return;
     const xp = (e.clientX - r.left) / r.width * 100, yp = (e.clientY - r.top) / r.height * 100;
-    touch.g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, xp, yp, t0: performance.now(), zone: touchZoneAt(e.clientX, e.clientY), moved: false, pet: false, acc: 0, heartAt: 0 };
+    touch.g = { id: e.pointerId, rect: r, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, xp, yp, t0: performance.now(), zone: touchZoneAt(e.clientX, e.clientY), moved: false, pet: false, acc: 0, heartAt: 0 };
     try{ el.setPointerCapture(e.pointerId); }catch(err){}
     clearTimeout(touch.holdTimer);
-    touch.holdTimer = setTimeout(() => {          // 머리를 가만히 눌러도 450ms 뒤 쓰담 시작
+    touch.holdTimer = setTimeout(() => {          // 어디든 가만히 눌러도 450ms 뒤 쓰담 시작
       const g = touch.g; if(!g || g.pet || g.moved) return;
-      if(g.zone === 'head' && state.screen === 'solo' && state.solo.fairy){ g.moved = true; g.pet = true; petStart(g.xp, g.yp); touchQueueSay('head'); }
+      if(state.screen === 'solo' && state.solo.fairy){ g.moved = true; g.pet = true; petStart(g.zone, g.xp, g.yp); }
     }, TOUCH_T.HOLD);
   });
   el.addEventListener('pointermove', (e) => {
@@ -2028,13 +2147,14 @@ function touchBind(){
     g.x = e.clientX; g.y = e.clientY;
     if(!g.moved && Math.hypot(g.x - g.x0, g.y - g.y0) >= TOUCH_T.DRAG) g.moved = true;
     if(!g.moved) return;
-    const r = el.getBoundingClientRect();
+    const r = g.rect;                                             // 몸이 기울어도 처음 댄 자리 기준
     const xp = (e.clientX - r.left) / r.width * 100, yp = (e.clientY - r.top) / r.height * 100;
-    const z = TOUCH_ZONES[stage.key] || TOUCH_ZONES.ruby;
-    if(g.zone !== 'head' || yp > z.headBottom + 4) return;
-    if(!g.pet){ g.pet = true; g.heartAt = performance.now(); petStart(xp, yp); touchQueueSay('head'); }
-    else if(g.acc >= TOUCH_T.HEART_PX && performance.now() - g.heartAt >= TOUCH_T.HEART_MS){
-      g.acc = 0; g.heartAt = performance.now(); petKeep(xp, yp);
+    if(xp < -4 || xp > 104 || yp < -4 || yp > 104) return;       // 화면 밖으로 나간 손가락
+    const zone = touchZoneAt(e.clientX, e.clientY, r) || g.zone;     // 문지르는 동안 지나가는 부위
+    if(!g.pet){ g.pet = true; g.heartAt = performance.now(); petStart(zone, xp, yp); return; }
+    petLean(xp, yp);
+    if(g.acc >= TOUCH_T.HEART_PX && performance.now() - g.heartAt >= TOUCH_T.HEART_MS){
+      g.acc = 0; g.heartAt = performance.now(); petKeep(zone, xp, yp);
     }
   });
   el.addEventListener('pointerup', (e) => { if(touch.g && e.pointerId === touch.g.id) touchFinish(true); });
@@ -2150,6 +2270,8 @@ function applyStreams(){
 }
 
 function cleanupRealtime(stopMedia){
+  state.rtSeq = (state.rtSeq || 0) + 1;   // 진행 중이던 카메라 준비를 무효로
+  clearTimeout(state.sigTimer);
   state.connected = false;
   clearTimeout(state.connectWatch);
   const conn = state.conn, call = state.call, peer = state.peer;
@@ -2163,6 +2285,7 @@ function cleanupRealtime(stopMedia){
     ['remoteA','remoteBchild','remoteBparent','localA','localBchild'].forEach(id => { const v = $(id); if(v) v.srcObject = null; });
     clearCanvas(true);
   }
+  setWear('local', null); setWear('remote', null);
   state.bGreeted = false;
   state.drawing = false; state.drawingNow = false; state.lastPoint = null;
   $('drawCanvas') && $('drawCanvas').classList.remove('drawing');
@@ -2185,6 +2308,7 @@ function onConnected(){
   setCallMode('A', false);
   toast(state.role === 'host' ? '아빠·엄마와 연결됐어요!' : '상대 화면과 연결됐어요!');
   sfx('magic'); vibrate(40);
+  loadFaceDetector();                          // 귀·왕관을 누르면 바로 따라가도록 미리 준비
 }
 function onPeerClosed(){
   if(!state.connected) return;
@@ -2194,15 +2318,25 @@ function onPeerClosed(){
 }
 function handlePeerError(err){
   const type = err && err.type;
+  if(state.connected){
+    // 통화는 두 폰이 직접 이어져 있으므로 안내 서버가 끊겨도 유지하고, 조용히 다시 붙는다
+    console.warn('[peer error during call]', type);
+    clearTimeout(state.sigTimer);
+    state.sigTimer = setTimeout(() => {
+      const p = state.peer;
+      try{ if(state.connected && p && p.disconnected && !p.destroyed) p.reconnect(); }catch(e){}
+    }, 5000);
+    return;
+  }
   if(type === 'unavailable-id'){
     toast('이미 쓰고 있는 방 번호예요. 다른 번호를 눌러 주세요.');
-    cleanupRealtime(false); showWaiting(false);
+    cleanupRealtime(true); showWaiting(false);
   } else if(type === 'peer-unavailable'){
     toast('그 방 번호를 찾을 수 없어요. 아이 폰에서 방을 먼저 만들거나 가족 열쇠가 같은지 확인해 주세요.');
-    cleanupRealtime(false); showWaiting(false);
+    cleanupRealtime(true); showWaiting(false);
   } else if(type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'socket-closed'){
     toast('연결 서버에 문제가 있어요. 인터넷을 확인하고 다시 시도해 주세요.');
-    cleanupRealtime(false); showWaiting(false);
+    cleanupRealtime(true); showWaiting(false);
   } else {
     console.warn('[peer error]', type, err && err.message);
   }
@@ -2217,7 +2351,9 @@ async function hostRoom(){
   showWaiting(true, '아빠·엄마를 기다리는 중…', '방 번호를 아빠·엄마 폰에 입력하거나<br>초대 링크를 보내 주세요.');
   setWaitStatus('카메라와 마이크를 준비하는 중…');
   getAC();
+  const seq = state.rtSeq;
   const stream = await prepareLocalStream();
+  if(seq !== state.rtSeq){ stopStream(stream); return; }   // 준비 중에 취소함
   state.localStream = stream; applyStreams();
   const peer = new window.Peer(peerIdFor(state.room), PEER_OPTIONS);
   state.peer = peer;
@@ -2227,6 +2363,7 @@ async function hostRoom(){
   });
   peer.on('call', (call) => {
     if(state.role !== 'host'){ try{ call.close(); }catch(e){} return; }
+    if(state.connected && state.conn && call.peer !== state.conn.peer){ try{ call.close(); }catch(e){} return; }   // 통화 중 다른 사람 난입 방지
     state.call = call;
     try{ call.answer(state.localStream || new MediaStream()); }catch(e){}
     call.on('stream', (remote) => { state.remoteStream = remote; applyStreams(); });
@@ -2250,7 +2387,9 @@ async function joinRoom(){
   showWaiting(true, '연결하는 중…', '아이 폰의 방 번호 <b>' + state.room + '</b> 으로 연결하고 있어요.');
   setWaitStatus('카메라와 마이크를 준비하는 중…');
   getAC();
+  const seq = state.rtSeq;
   const stream = await prepareLocalStream();
+  if(seq !== state.rtSeq){ stopStream(stream); return; }   // 준비 중에 취소함
   state.localStream = stream; applyStreams();
   const peer = new window.Peer(PEER_OPTIONS);
   state.peer = peer;
@@ -2273,7 +2412,7 @@ async function joinRoom(){
           setWaitStatus('아직 연결 중이에요… 두 폰이 같은 와이파이에 있는지, 방 번호와 가족 열쇠가 같은지 확인해 주세요.');
         }
       }, 15000);
-    }catch(e){ toast('연결에 실패했어요. 다시 시도해 주세요.'); cleanupRealtime(false); showWaiting(false); }
+    }catch(e){ toast('연결에 실패했어요. 다시 시도해 주세요.'); cleanupRealtime(true); showWaiting(false); }
   });
   peer.on('error', (err) => handlePeerError(err));
 }
@@ -2326,9 +2465,83 @@ function sendReaction(kind){
   send({ type:'sticker', kind: kind, x: p.x, y: p.y });
 }
 function sendOverlay(kind){
-  showAccessory($('localAccessory'), kind, 3500);
+  const on = wear.local.kind !== kind;           // 같은 버튼을 한 번 더 누르면 벗기
+  setWear('local', on ? kind : null);
   sfx('magic'); vibrate(25);
-  send({ type:'overlay', kind: kind });
+  send({ type:'overlay', kind: kind, on: on });
+}
+
+/* ---------- 얼굴 따라다니는 왕관·고양이 귀 (v9) ----------
+   MediaPipe 얼굴 찾기를 이 기기 안에서만 돌린다(영상은 어디로도 보내지 않음).
+   각 폰이 자기 화면에 보이는 영상에서 얼굴을 찾아 눈 위치·기울기·크기에 맞춰 스티커를 옮긴다.
+   부품을 못 받으면 예전처럼 화면 위쪽 고정 위치에 보인다. */
+const FACE_LIB = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0';
+const FACE_MODEL = 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
+const wear = {
+  local:  { el:'localAccessory',  video:'localA',  mirror:true,  kind:null, cur:null, goal:null, seen:0 },
+  remote: { el:'remoteAccessory', video:'remoteA', mirror:false, kind:null, cur:null, goal:null, seen:0 }
+};
+/* 얼굴 상자 너비 기준: w=스티커 너비, up=눈에서 스티커 밑변까지 거리, r=높이/너비 */
+const WEAR_FIT = { crown:{ w:1.0, up:0.62, r:80/120 }, catears:{ w:1.3, up:0.5, r:70/140 } };
+let faceDet = null, faceLoading = null, wearRaf = 0, wearLastDetect = 0, wearTurn = 0;
+window.__wear = wear; // 검증 스크립트용
+function loadFaceDetector(){
+  if(faceDet || faceLoading) return;
+  faceLoading = (async () => {
+    const m = await import(FACE_LIB + '/vision_bundle.mjs');
+    const files = await m.FilesetResolver.forVisionTasks(FACE_LIB + '/wasm');
+    faceDet = await m.FaceDetector.createFromOptions(files, { baseOptions:{ modelAssetPath: FACE_MODEL, delegate:'CPU' }, runningMode:'IMAGE', minDetectionConfidence:0.5 });
+  })().catch(e => { console.warn('[face]', e && e.message); }).then(() => { faceLoading = null; });
+}
+function setWear(who, kind, duration){
+  const w = wear[who], el = $(w.el); if(!el) return;
+  clearTimeout(w.timer);
+  w.kind = kind; w.cur = w.goal = null; w.seen = 0;
+  el.classList.remove('tracked'); el.style.cssText = '';
+  if(kind){
+    showAccessory(el, kind, 0);
+    if(duration) w.timer = setTimeout(() => setWear(who, null), duration);
+    loadFaceDetector();
+    if(!wearRaf) wearRaf = requestAnimationFrame(wearTick);
+  } else { clearTimeout(el._hideTimer); el.classList.remove('show'); }
+  if(who === 'local') document.querySelectorAll('#panelA [data-overlay]').forEach(b => b.classList.toggle('on', b.dataset.overlay === kind));
+}
+function detectWear(w, now){
+  const v = $(w.video); if(!v || v.readyState < 2 || !v.videoWidth) return;
+  let list = [];
+  try{ list = faceDet.detect(v).detections || []; }catch(e){ return; }
+  let best = null;
+  list.forEach(d => { if(d.boundingBox && (!best || d.boundingBox.width > best.boundingBox.width)) best = d; });
+  if(!best || !best.keypoints || best.keypoints.length < 2) return;
+  const vw = v.videoWidth, vh = v.videoHeight, W = v.clientWidth, H = v.clientHeight;
+  if(!W || !H) return;
+  const s = Math.max(W / vw, H / vh), ox = (W - vw * s) / 2, oy = (H - vh * s) / 2;   // object-fit: cover
+  const pt = k => { const x = k.x * vw * s + ox; return { x: w.mirror ? W - x : x, y: k.y * vh * s + oy }; };
+  let a = pt(best.keypoints[0]), b = pt(best.keypoints[1]);
+  if(a.x > b.x){ const t = a; a = b; b = t; }
+  const ang = Math.atan2(b.y - a.y, b.x - a.x), fw = best.boundingBox.width * s, fit = WEAR_FIT[w.kind];
+  const wid = fw * fit.w;
+  const y = (a.y + b.y) / 2 - Math.cos(ang) * fw * fit.up;
+  w.goal = { x: (a.x + b.x) / 2 + Math.sin(ang) * fw * fit.up, y: Math.max(y, wid * fit.r * 0.6), a: ang, w: wid };  // 얼굴이 화면 위로 붙어도 절반 이상 보이게
+  w.seen = now;
+}
+function wearTick(now){
+  wearRaf = 0;
+  const on = [wear.local, wear.remote].filter(w => w.kind);
+  if(!on.length) return;
+  wearRaf = requestAnimationFrame(wearTick);
+  if(state.screen !== 'call' || state.mode !== 'A' || document.hidden) return;
+  if(faceDet && now - wearLastDetect >= 60 / on.length){ wearLastDetect = now; detectWear(on[wearTurn++ % on.length], now); }
+  on.forEach(w => {
+    if(!w.goal) return;                          // 아직 얼굴을 못 찾음 → 기본 위치
+    const el = $(w.el);
+    if(!w.cur){ w.cur = Object.assign({}, w.goal); el.classList.add('tracked'); }
+    else ['x', 'y', 'a', 'w'].forEach(k => { w.cur[k] += (w.goal[k] - w.cur[k]) * 0.4; });
+    const c = w.cur, h = c.w * WEAR_FIT[w.kind].r;
+    el.style.width = c.w.toFixed(1) + 'px';
+    el.style.transform = 'translate(' + (c.x - c.w / 2).toFixed(1) + 'px,' + (c.y - h).toFixed(1) + 'px) rotate(' + c.a.toFixed(3) + 'rad)';
+    el.style.opacity = now - w.seen > 900 ? '0' : '1';     // 얼굴이 화면 밖으로 나가면 숨김
+  });
 }
 
 /* ---------- 함께 그리기 ---------- */
@@ -2339,12 +2552,18 @@ function resizeCanvas(){
   const r = wrap.getBoundingClientRect();
   if(r.width < 2 || r.height < 2) return;
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(r.width * dpr);
-  canvas.height = Math.round(r.height * dpr);
+  const nw = Math.round(r.width * dpr), nh = Math.round(r.height * dpr);
+  if(ctx && canvas.width === nw && canvas.height === nh) return;   // 크기가 같으면 그림 유지
+  let keep = null;
+  if(ctx && canvas.width && canvas.height){
+    keep = document.createElement('canvas'); keep.width = canvas.width; keep.height = canvas.height;
+    keep.getContext('2d').drawImage(canvas, 0, 0);
+  }
+  canvas.width = nw; canvas.height = nh;
   ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.clearRect(0, 0, r.width, r.height);
+  if(keep) ctx.drawImage(keep, 0, 0, r.width, r.height);
 }
 function clearCanvas(silent){
   canvas = $('drawCanvas'); if(!canvas) return;
@@ -2480,7 +2699,9 @@ function onData(raw){
       break;
     }
     case 'overlay': {
-      if(state.mode === 'A') showAccessory($('remoteAccessory'), d.kind, 3500);
+      if(d.kind !== 'crown' && d.kind !== 'catears') break;
+      if(d.on === false) setWear('remote', null);
+      else setWear('remote', d.kind, d.on ? 0 : 3500);   // on 이 없으면 옛 버전 상대
       break;
     }
     case 'draw': handleRemoteDraw(d); break;
@@ -2534,9 +2755,7 @@ function buildAiPrompt(fairyKey){
   const cfg = loadAiConfig();
   let p = FAIRY_AI_PROMPTS[fairyKey] || FAIRY_AI_PROMPTS.ruby;
   p += AI_EXTRA_RULES;
-  // 배속 피치업(1.14배 이상)이면 말이 빨라지므로 또박또박 말하게 (클레드 프로 검토)
-  const tone = VOICE_TONES[cfg.tone] || VOICE_TONES[DEFAULT_VOICE_TONE];
-  if(tone.rate >= 1.14) p += '\n\n[말하기 속도]\n목소리 톤이 높아 말이 조금 빨라집니다. 조금 천천히 또박또박 말해 주세요.';
+  p += AI_VOICE_RULES;
   if(cfg.note) p += '\n\n오늘의 한 마디: ' + cfg.note;
   return p;
 }
@@ -2653,7 +2872,7 @@ function b64ToI16(b64){
   return new Int16Array(bytes.buffer, 0, Math.floor(len / 2));
 }
 function onMicChunk(ab){
-  if(!ai.ws || ai.ws.readyState !== 1 || !ai.setupDone || ai.ending || !ai.active) return;
+  if(!ai.ws || ai.ws.readyState !== 1 || !ai.setupDone || ai.ending || !ai.active || document.hidden) return;
   try{
     const i16 = new Int16Array(ab);
     ai.ws.send(JSON.stringify({ realtimeInput: { audio: { data: i16ToB64(i16), mimeType: 'audio/pcm;rate=16000' } } }));
@@ -2741,7 +2960,7 @@ function playPcm24(b64){
   for(let i = 0; i < n; i++) ch[i] = i16[i] / 32768;
   const node = ctx.createBufferSource();
   node.buffer = buf;
-  // 목소리 톤: 피치·재생속도를 같이 올려 귀여운 하이톤으로 (1.0 / 1.14 / 1.22, 클레드 프로 검토 반영)
+  // 목소리 톤: 재생속도를 바꾸면 음색이 변조되므로 아주 조금만 (1.0 / 1.04 / 1.08)
   const toneRate = (currentTone().rate || 1);
   try{ node.playbackRate.value = toneRate; }catch(e){}
   node.connect(ai.playGain || ctx.destination);
@@ -2838,7 +3057,7 @@ function onAiMessage(msg, token){
   if(msg.setupComplete){
     ai.setupDone = true;
     clearTimeout(ai.setupTimer);
-    ai.everConnected = true; ai.resumeTries = 0;
+    ai.everConnected = true; ai.setupAt = Date.now();
     if(!ai.greeted){
       ai.greeted = true;
       setAiState('thinking');
@@ -2976,7 +3195,9 @@ function onAiClosed(ev, token){
   ai.ws = null;
   if(ai.ending || !ai.active || ai.legacy) return;
   if(!wasSetup){ handleAiConnectFail('close:' + (ev && ev.code)); return; }
-  if(ai.resumeTries < 1){
+  // 15초 이상 잘 이어졌던 연결만 재시도 횟수를 초기화 (연결 직후 끊김이 무한 반복되지 않게)
+  if(Date.now() - (ai.setupAt || 0) > 15000) ai.resumeTries = 0;
+  if(ai.resumeTries < 2){
     ai.resumeTries++;
     setTimeout(() => {
       if(!ai.active || ai.ending || ai.legacy) return;
@@ -3015,13 +3236,13 @@ function sendAiButton(label){
   if(ai.setupDone) setAiState('thinking');
   return sendAiClientText('[버튼: ' + label + ']', true);
 }
-function sendAiTouch(label, mood){
+function sendAiTouch(label, mood, pet){
   if(!ai.active || ai.legacy) return false;
   if(ai.state === 'speaking'){ stopAiAudio(); clearTimeout(ai.drainTimer); }
   ai.outText = '';
   if(ai.setupDone) setAiState('thinking');
   const extra = (mood === 'pout' || mood === 'peekaboo') ? (' [행동: ' + MOOD_LABEL[mood] + ']') : '';
-  return sendAiClientText('[터치: ' + label + ']' + extra, true);
+  return sendAiClientText((pet ? '[쓰다듬기: ' : '[터치: ') + label + ']' + extra, true);
 }
 async function startAiCall(key){
   if(state.solo.fairy !== key) return;
@@ -3037,6 +3258,30 @@ async function startAiCall(key){
   if(!micOk){ aiFallback('마이크를 켤 수 없어서 버튼 놀이로 할게요'); return; }
   ensurePlayCtx();
   if(!startAiSocket(key, null)) aiFallback('요정 목소리를 연결하지 못해서 버튼 놀이로 할게요');
+}
+/* 앱이 가려지면 마이크를 끄고, 돌아오면 다시 켠다 */
+async function setAiHidden(hidden){
+  if(!aiActive()) return;
+  if(hidden){
+    if(ai.micStream) ai.micStream.getTracks().forEach(t => { t.enabled = false; });
+    try{ if(ai.ws && ai.ws.readyState === 1 && ai.setupDone) ai.ws.send(JSON.stringify({ realtimeInput: { audioStreamEnd: true } })); }catch(e){}
+    stopAiAudio(); clearTimeout(ai.drainTimer);
+    if(ai.setupDone) setAiState('listening');
+    return;
+  }
+  getAC();
+  const tracks = ai.micStream ? ai.micStream.getTracks() : [];
+  if(tracks.length && tracks.every(t => t.readyState === 'live')){
+    tracks.forEach(t => { t.enabled = true; });
+    try{ if(ai.capCtx && ai.capCtx.state !== 'running') await ai.capCtx.resume(); }catch(e){}
+  } else if(ai.micStream && ai.capNode){            // 폰이 마이크를 회수한 경우 새로 연다
+    try{ if(ai.capNode.port) ai.capNode.port.onmessage = null; ai.capNode.disconnect(); }catch(e){}
+    try{ if(ai.capCtx) ai.capCtx.close(); }catch(e){}
+    ai.capNode = null; ai.srcNode = null; ai.capCtx = null; stopStream(ai.micStream); ai.micStream = null;
+    const ok = await startAiMic();
+    if(!ai.active) { stopStream(ai.micStream); ai.micStream = null; return; }
+    if(!ok) aiFallback('마이크를 켤 수 없어서 버튼 놀이로 할게요');
+  }
 }
 function stopAiCall(){
   ai.active = false; ai.ending = true;
@@ -3088,7 +3333,7 @@ function closeDadModal(){
   const k = $('dadKey'); if(k){ k.value = ''; k.type = 'password'; }
   const eye = $('dadKeyEye'); if(eye) eye.textContent = '👁';
 }
-let dadToneSel = loadVoiceTone();
+let dadToneSel = loadVoiceTone(), dadWarnedKey = '';
 function setDadTone(t){
   if(!VOICE_TONES[t]) t = DEFAULT_VOICE_TONE;
   dadToneSel = t;
@@ -3110,7 +3355,12 @@ function unlockDadForm(){
   setDadTone(cfg.tone);
   $('dadTestResult').textContent = cfg.key ? '키가 저장되어 있어요' : '아직 키가 없어요';
 }
-function testGeminiConnection(apiKey){
+async function testGeminiConnection(apiKey){
+  let r = null;
+  for(const model of AI_MODELS){ r = await testGeminiModel(apiKey, model); if(r.ok || !apiKey) break; }
+  return r;
+}
+function testGeminiModel(apiKey, model){
   return new Promise((resolve) => {
     if(!apiKey){ resolve({ ok:false, msg:'키를 먼저 입력해 주세요' }); return; }
     let done = false, ws = null;
@@ -3127,8 +3377,8 @@ function testGeminiConnection(apiKey){
     ws.onopen = () => {
       const testSetup = {
         setup: {
-          model: 'models/' + AI_MODELS[0],
-          generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } }, languageCode: 'ko-KR' } },
+          model: 'models/' + model,
+          generationConfig: { responseModalities: ['AUDIO'], speechConfig: Object.assign({ voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Sulafat' } } }, /^gemini-live-1/.test(model) ? { languageCode: 'ko-KR' } : {}) },
           systemInstruction: { parts: [{ text: '연결 테스트' }] }
         }
       };
@@ -3186,7 +3436,12 @@ function bindDadSettings(){
   $('dadSave').addEventListener('click', () => {
     const key = ($('dadKey').value || '').trim();
     const note = ($('dadNote').value || '').trim();
-    if(key && !/^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z._-]{10,})$/.test(key)) toast('키를 한 번 더 확인해 주세요 (보통 AQ. 또는 AIza로 시작하고, 목록에 보이는 짧은 값 말고 전체 키를 복사해야 해요)');
+    if(key && !/^(AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z._-]{10,})$/.test(key) && key !== dadWarnedKey){
+      dadWarnedKey = key;
+      $('dadTestResult').textContent = '⚠️ 아직 저장하지 않았어요';
+      toast('키 모양이 이상해요. 보통 AQ. 또는 AIza로 시작해요. 그래도 이 키가 맞다면 저장을 한 번 더 눌러 주세요');
+      return;
+    }
     const ok = saveAiConfig(key, note, dadToneSel);
     if(ok){
       const tn = VOICE_TONES[dadToneSel] || VOICE_TONES[DEFAULT_VOICE_TONE];
@@ -3355,7 +3610,7 @@ function init(){
     window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
   }
   // 앱이 다시 보일 때 캐릭터 영상이 멈춰 있으면 다시 재생
-  document.addEventListener('visibilitychange', () => { if(!document.hidden) ensureCharPlaying(); else resetTouch(); });
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) ensureCharPlaying(); else resetTouch(); setAiHidden(document.hidden); });
 }
 
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

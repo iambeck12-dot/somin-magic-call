@@ -9,7 +9,7 @@
 - **GitHub 저장소**: `https://github.com/iambeck12-dot/somin-magic-call`
 - **기본 브랜치**: `main` (푸시 시 GitHub Pages 자동 배포)
 - **배포 주소**: `https://iambeck12-dot.github.io/somin-magic-call/`
-- **최신 상태**: 서비스워커 `v8` (`somin-magic-call-v8`, 커밋 `be3e290` 기준)
+- **최신 상태**: 서비스워커 `v9` (`somin-magic-call-v9`)
 - **아키텍처**: 백엔드 없는 순수 정적 PWA (`index.html` 단일 파일 앱 + `sw.js` + `assets/`)
 
 ```bash
@@ -22,7 +22,7 @@ cd somin-magic-call
 ## 2. 디렉토리 및 주요 파일 구조
 
 - `index.html` — 전체 UI, CSS 애니메이션, 캐릭터 정의, 시스템 프롬프트, 터치/행동 영상 전환, Gemini Live WebSocket, PeerJS WebRTC 로직 포함
-- `sw.js` — 오프라인·런타임 캐시 관리용 서비스워커 (`const CACHE = 'somin-magic-call-v8'`)
+- `sw.js` — 오프라인·런타임 캐시 관리용 서비스워커 (`const CACHE = 'somin-magic-call-v9'`)
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — PWA 홈 화면 설치용 매니페스트 및 아이콘
 - `assets/` — 실사 미디어 에셋
   - 썸네일(홈 원형 버튼): `thumb-{char}.jpg` (360×360)
@@ -37,7 +37,7 @@ cd somin-magic-call
 
 ---
 
-## 3. 현재 구현된 기능 (v8 기준)
+## 3. 현재 구현된 기능 (v9 기준)
 
 ### 3-1. 캐릭터 & 테마 (2테마 · 6종)
 - **🧚 요정**: `ruby` (루비핑), `star` (별콩이), `ribbon` (리보미)
@@ -59,14 +59,16 @@ cd somin-magic-call
 
 ### 3-3. 화면 터치 반응 (v6)
 - `TOUCH_ZONES`·`TOUCH_LINES` 기반으로 캐릭터별 얼굴 위치 보정 적용
-- **머리 톡톡 / 쓰담쓰담(드래그)**, **볼 찌르기**, **배 누르기** 지원
-- Gemini Live 연결 중에는 `[터치: 머리]`, `[터치: 볼]`, `[터치: 배]` 메시지를 AI에게 전달해 말·표정으로 반응
+- 부위: 머리·코·볼·배·**팔**(동물은 앞발)·**몸**(다리·옷자락). `TOUCH_ZONES`의 `arms`는 어깨→손을 잇는 선, `belly`는 타원
+- **톡 누르기**: 부위별 `tap-*` 애니메이션 + 누른 지점 확대(`punch`)
+- **쓰다듬기(문지르기·길게 누르기)**: 모든 부위 지원. `PET` 표에서 부위별 행동·이모지·소리·대사를 정하고, 몸이 손가락을 따라 기움
+- Gemini Live 연결 중에는 `[터치: 부위]` 또는 `[쓰다듬기: 부위]` 메시지를 AI에게 전달해 말·표정으로 반응
 
 ### 3-4. 실시간 AI 음성 대화 (Gemini Live API)
 - **연결 방식**: 브라우저 → `BidiGenerateContent` WebSocket 직접 연결 (API 키는 기기 `localStorage`에만 저장)
 - **모델 fallback**: `gemini-live-1` 우선 → 실패 시 `gemini-2.5-flash-native-audio-preview-12-2025`
-- **캐릭터 보이스**: `ruby` Aoede · `star` Leda · `ribbon` Sulafat · `cat` Leda · `dog` Aoede · `rabbit` Sulafat
-- **오디오 파이프라인**: 16kHz PCM 마이크 입력 → 24kHz PCM 재생 (`localStorage 'somin.voiceTone'`에 따라 기본 ×1.00 / 아기톤 ×1.14 / 요정 하이톤 ×1.22 피치·속도 조절)
+- **캐릭터 보이스**: `ruby` Sulafat · `star` Leda · `ribbon` Achernar · `cat` Leda · `dog` Sulafat · `rabbit` Achernar
+- **오디오 파이프라인**: 16kHz PCM 마이크 입력 → 24kHz PCM 재생 (`localStorage 'somin.voiceTone2'`에 따라 다정하게 ×1.00(기본) / 귀엽게 ×1.04 / 밝은 요정 ×1.08). **배속을 더 올리지 말 것**: 예전 ×1.22가 아이에게 무섭게 들렸음. 말투는 `AI_VOICE_RULES`에서 지시
 - **Gemini Function Calling 도구**:
   - `set_expression(mood)`: 대화 맥락에 맞춰 캐릭터 행동 영상 즉시 전환
   - `set_caller_name(name)`: 통화 시작 시 먼저 이름을 묻고, 사용자가 말한 이름을 해당 통화 동안만 불러줌 (초기 인사 문구는 과장 없이 간단하게 유지)
@@ -76,6 +78,7 @@ cd somin-magic-call
 - **폴백**: API 키가 없거나 연결이 실패하면 자동으로 Web Speech API(TTS) 기반 버튼 놀이로 전환
 - **가족 영상통화 (PeerJS WebRTC)**: 4자리 방 번호 + 6자리 가족 열쇠 해시 기반 연결
   - **모드 A**: 일반 얼굴 영상통화 + 스티커 + 함께 그리기(DataChannel)
+  - **왕관·고양이 귀**: MediaPipe 얼굴 찾기(CDN, 기기 안에서만 처리)로 얼굴 위치·기울기·크기를 따라감. 버튼을 한 번 더 누르면 벗김(`wear`, `setWear`)
   - **모드 B**: 아빠 비밀 요정 리모컨 (소민이 화면엔 요정, 아빠 화면엔 대사 버튼 22종·직접 입력)
 
 ---
@@ -83,7 +86,7 @@ cd somin-magic-call
 ## 4. 수정 및 배포 시 주의사항
 
 1. **서비스워커 캐시 버전 올리기 필수**
-   - `index.html`이나 `assets/`를 수정한 뒤 배포할 때는 반드시 `sw.js` 상단의 `const CACHE = 'somin-magic-call-v8';`을 `v9`, `v10` 등으로 올려야 모바일 홈 화면 PWA에 변경 사항이 반영됩니다.
+   - `index.html`이나 `assets/`를 수정한 뒤 배포할 때는 반드시 `sw.js` 상단의 `const CACHE = 'somin-magic-call-v9';`을 `v10`, `v11` 등으로 올려야 모바일 홈 화면 PWA에 변경 사항이 반영됩니다.
 2. **유지해야 할 규칙 및 제외 기능**
    - **저작권**: 공식 캐치티니핑 이미지·성우 음성은 사용하지 않고 현재 오리지널 실사 캐릭터를 유지합니다.
    - **고정 호칭 금지**: 프롬프트·대사에 특정 이름('소민이')을 고정하지 않고 `set_caller_name`으로 이름을 물어보고 인식하는 방식을 유지합니다.

@@ -232,7 +232,7 @@ def main():
         p2.locator('#btnDadLock').click(); p2.wait_for_timeout(220); solve_gate(p2)
         p2.locator('#dadTone .tone-btn[data-tone="baby"]').click(); p2.wait_for_timeout(100)
         p2.locator('#dadSave').click(); p2.wait_for_timeout(300)
-        report['tone_baby_saved'] = p2.evaluate("localStorage.getItem('somin.voiceTone')")
+        report['tone_baby_saved'] = p2.evaluate("localStorage.getItem('somin.voiceTone2')")
         p2.evaluate("window.__pcm.length = 0")
         p2.locator('.fairy-btn[data-fairy="rabbit"]').click()
         p2.wait_for_function("window.__pcm.length >= 1", timeout=8000)
