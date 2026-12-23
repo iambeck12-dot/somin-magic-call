@@ -9,7 +9,7 @@
 - **GitHub 저장소**: `https://github.com/iambeck12-dot/somin-magic-call`
 - **기본 브랜치**: `main` (푸시 시 GitHub Pages 자동 배포)
 - **배포 주소**: `https://iambeck12-dot.github.io/somin-magic-call/`
-- **최신 상태**: 서비스워커 `v9` (`somin-magic-call-v9`)
+- **최신 상태**: 서비스워커 `v10` (`somin-magic-call-v10`)
 - **아키텍처**: 백엔드 없는 순수 정적 PWA (`index.html` 단일 파일 앱 + `sw.js` + `assets/`)
 
 ```bash
@@ -22,14 +22,14 @@ cd somin-magic-call
 ## 2. 디렉토리 및 주요 파일 구조
 
 - `index.html` — 전체 UI, CSS 애니메이션, 캐릭터 정의, 시스템 프롬프트, 터치/행동 영상 전환, Gemini Live WebSocket, PeerJS WebRTC 로직 포함
-- `sw.js` — 오프라인·런타임 캐시 관리용 서비스워커 (`const CACHE = 'somin-magic-call-v9'`)
+- `sw.js` — 오프라인·런타임 캐시 관리용 서비스워커 (`const CACHE = 'somin-magic-call-v10'`)
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — PWA 홈 화면 설치용 매니페스트 및 아이콘
 - `assets/` — 실사 미디어 에셋
   - 썸네일(홈 원형 버튼): `thumb-{char}.jpg` (360×360)
   - 포스터(영상 로딩 전 폴백): `{char}.jpg`
   - 기본 4초 루프 영상(6개): `{char}.mp4` (720×1280, 24fps, 무음 H.264)
-  - 행동·표정 영상(48개 = 6캐릭터 × 8행동): `{char}-{mood}.mp4`
-  - 매니페스트: `moods-manifest.json` (`total: 48`)
+  - 행동·표정 영상(53개 = 6캐릭터 × 8행동 + 산타 5개): `{char}-{mood}.mp4`
+  - 매니페스트: `moods-manifest.json` (총 53개)
 - `tools/` — 로컬/배포 E2E 검증 및 에셋 생성 스크립트
   - `test_moods_local.py`, `verify_live_moods.py`: Playwright 기반 390×844 모바일 뷰포트·콘솔 에러·`fake_gemini_ws.js` 테스트
   - `gen_moods.py`, `optimize_moods.py`, `build_moods_manifest.py`: 행동 영상 생성/최적화/매니페스트 빌드 스크립트
@@ -37,11 +37,13 @@ cd somin-magic-call
 
 ---
 
-## 3. 현재 구현된 기능 (v9 기준)
+## 3. 현재 구현된 기능 (v10 기준)
 
-### 3-1. 캐릭터 & 테마 (2테마 · 6종)
+### 3-1. 캐릭터 & 테마 (3테마 · 7종)
 - **🧚 요정**: `ruby` (루비핑), `star` (별콩이), `ribbon` (리보미)
 - **🐾 동물**: `cat` (나비), `dog` (콩이), `rabbit` (토토)
+- **🎅 산타**(v10): `santa` (산타 할아버지). 15초 영상 한 편을 장면별로 잘라 만들어 기본 1개 + 행동 5개(`affection`·`kiss`·`laugh`·`peekaboo`·`yummy`)만 있음. 없는 3개(`blep`·`sneeze`·`pout`)는 `MOOD_ALIAS`로 비슷한 영상 재생
+  - 프롬프트 규칙: 선물을 약속하거나 "울면 선물 없다"처럼 겁주는 말 금지
 - *(참고: 기존 3D Three.js 및 동화 테마는 v5에서 제거되고 실사 이미지+영상으로 전환됨)*
 
 ### 3-2. 8가지 행동·표정 영상 (총 48개)
@@ -67,7 +69,7 @@ cd somin-magic-call
 ### 3-4. 실시간 AI 음성 대화 (Gemini Live API)
 - **연결 방식**: 브라우저 → `BidiGenerateContent` WebSocket 직접 연결 (API 키는 기기 `localStorage`에만 저장)
 - **모델 fallback**: `gemini-live-1` 우선 → 실패 시 `gemini-2.5-flash-native-audio-preview-12-2025`
-- **캐릭터 보이스**: `ruby` Sulafat · `star` Leda · `ribbon` Achernar · `cat` Leda · `dog` Sulafat · `rabbit` Achernar
+- **캐릭터 보이스**: `ruby` Sulafat · `star` Leda · `ribbon` Achernar · `cat` Leda · `dog` Sulafat · `rabbit` Achernar · `santa` Achird
 - **오디오 파이프라인**: 16kHz PCM 마이크 입력 → 24kHz PCM 재생 (`localStorage 'somin.voiceTone2'`에 따라 다정하게 ×1.00(기본) / 귀엽게 ×1.04 / 밝은 요정 ×1.08). **배속을 더 올리지 말 것**: 예전 ×1.22가 아이에게 무섭게 들렸음. 말투는 `AI_VOICE_RULES`에서 지시
 - **Gemini Function Calling 도구**:
   - `set_expression(mood)`: 대화 맥락에 맞춰 캐릭터 행동 영상 즉시 전환
@@ -86,7 +88,7 @@ cd somin-magic-call
 ## 4. 수정 및 배포 시 주의사항
 
 1. **서비스워커 캐시 버전 올리기 필수**
-   - `index.html`이나 `assets/`를 수정한 뒤 배포할 때는 반드시 `sw.js` 상단의 `const CACHE = 'somin-magic-call-v9';`을 `v10`, `v11` 등으로 올려야 모바일 홈 화면 PWA에 변경 사항이 반영됩니다.
+   - `index.html`이나 `assets/`를 수정한 뒤 배포할 때는 반드시 `sw.js` 상단의 `const CACHE = 'somin-magic-call-v10';`을 `v11`, `v12` 등으로 올려야 모바일 홈 화면 PWA에 변경 사항이 반영됩니다.
 2. **유지해야 할 규칙 및 제외 기능**
    - **저작권**: 공식 캐치티니핑 이미지·성우 음성은 사용하지 않고 현재 오리지널 실사 캐릭터를 유지합니다.
    - **고정 호칭 금지**: 프롬프트·대사에 특정 이름('소민이')을 고정하지 않고 `set_caller_name`으로 이름을 물어보고 인식하는 방식을 유지합니다.

@@ -89,11 +89,15 @@ button{ font-family:inherit; }
 .theme-tab{ flex:1 1 0; min-height:58px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; border-radius:22px; border:2px solid #F6C8DF; background:rgba(255,245,249,.78); color:#8A2458; font-family:inherit; font-size:12px; font-weight:700; cursor:pointer; padding:4px 2px; transition:transform .2s cubic-bezier(.34,1.56,.64,1), box-shadow .2s, background .2s, border-color .2s, color .2s; }
 .theme-tab .theme-ico{ width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; line-height:1; background:#FFF5F9; box-shadow:inset 0 2px 4px rgba(255,255,255,.9), 0 2px 5px rgba(194,24,91,.12); }
 .theme-tab[data-theme="fairy"][aria-selected="true"]{ transform:translateY(-2px) scale(1.03); background:linear-gradient(180deg,#FF8FC0,#FF69B4); border-color:#FFD166; color:#fff; box-shadow:0 6px 16px rgba(138,36,88,.16); }
+.theme-tab[data-theme="xmas"]{ background:#FFF4F1; border-color:#F3C2BC; color:#9B1C2B; }
+.theme-tab[data-theme="xmas"][aria-selected="true"]{ transform:translateY(-2px) scale(1.03); background:linear-gradient(180deg,#E85563,#C92A3B); border-color:#FFD166; color:#fff; box-shadow:0 6px 16px rgba(155,28,43,.28); }
 .theme-tab[data-theme="animal"]{ background:#FFF8EE; border-color:#CBECE4; color:#2C6E69; }
 .theme-tab[data-theme="animal"][aria-selected="true"]{ transform:translateY(-2px) scale(1.03); background:linear-gradient(180deg,#6FE0D6,#4ECDC4); border-color:#FFD166; color:#fff; box-shadow:0 6px 16px rgba(44,110,105,.18); }
 .theme-tab[aria-selected="true"] .theme-ico{ background:rgba(255,255,255,.92); }
 .theme-tab:active{ transform:scale(.95); }
 #home.home-theme-fairy{ background:linear-gradient(180deg,#FFE4F1 0%,#FFB7D5 50%,#F48FB1 100%); }
+.fairy-grid.theme-xmas .fairy-cell{ grid-column:1 / -1; justify-self:center; }
+#home.home-theme-xmas{ background:linear-gradient(180deg,#FFF6EF 0%,#FFDCD6 50%,#F3A6A0 100%); }
 #home.home-theme-animal{ background:linear-gradient(180deg,#F3FFFC 0%,#E2FBF4 55%,#FFF0CF 100%); }
 .fairy-grid.theme-animal .fairy-btn{ box-shadow:0 8px 0 #4ECDC4, 0 12px 22px rgba(78,205,196,.32); }
 .fairy-grid.theme-animal .fairy-btn:active{ box-shadow:0 4px 0 #4ECDC4, 0 6px 12px rgba(78,205,196,.3); }
@@ -572,10 +576,12 @@ const FAIRIES = {
   cat:    { name:'나비',   theme:'animal', hair:'#FFB36B', skin:'#FFF6EA', eye:'#6D597A', blush:'#FFB6D9', wing:'#FFE0ED', line:'#B58B6A', dress:'#FFF6EA', accent:'#7CE0F9', voice:'Leda',   tone:'baby' },
   dog:    { name:'콩이',   theme:'animal', hair:'#D4A373', skin:'#FAEDCD', eye:'#4A3525', blush:'#FFB6B6', wing:'#FFF3D6', line:'#8C6239', dress:'#FAEDCD', accent:'#FF69B4', voice:'Sulafat', tone:'baby' },
   rabbit: { name:'토토',   theme:'animal', hair:'#FF9EBB', skin:'#FFE5EC', eye:'#8A3B5C', blush:'#FF9EBB', wing:'#FFF0F5', line:'#C2567E', dress:'#FFB7D0', accent:'#FFD166', voice:'Achernar', tone:'baby' },
+  santa:  { name:'산타 할아버지', theme:'xmas', hair:'#FFFFFF', skin:'#FFE8DC', eye:'#5B4636', blush:'#FF9E9E', wing:'#FFF5F0', line:'#B3202C', dress:'#D62839', accent:'#FFD166', voice:'Achird', tone:'normal' }
 };
 const THEMES = [
   { id:'fairy',  icon:'🧚', label:'요정', keys:['ruby','star','ribbon'],     tip:'요정 얼굴을 누르면 요정이 말을 걸어요 🧚' },
-  { id:'animal', icon:'🐾', label:'동물', keys:['cat','dog','rabbit'],       tip:'동물 친구 얼굴을 누르면 말을 걸어요 🐾' }
+  { id:'animal', icon:'🐾', label:'동물', keys:['cat','dog','rabbit'],       tip:'동물 친구 얼굴을 누르면 말을 걸어요 🐾' },
+  { id:'xmas',   icon:'🎅', label:'산타', keys:['santa'],                    tip:'산타 할아버지를 누르면 전화를 받아요 🎅' }
 ];
 const FAIRY_KEYS = THEMES.reduce((acc, t) => acc.concat(t.keys), []);
 
@@ -684,6 +690,21 @@ const DIALOGUES = {
     },
     bye: ["다음에 또 만나요!", "토토가 깡충깡충 기다릴게요!"]
   },
+  santa: {
+    greet: ["안녕! 나는 산타 할아버지란다. 너는 이름이 뭐니?", "안녕! 산타 할아버지랑 이야기할까?"],
+    praise: ["참 잘했구나! 할아버지 마음이 따뜻해졌어.", "마음이 아주 예쁘구나!"],
+    brush: ["치카치카, 이가 눈처럼 반짝반짝하겠구나!", "할아버지랑 같이 양치해 볼까?"],
+    sleep: ["포근한 이불 덮고 좋은 꿈 꾸렴.", "잘 자렴. 눈처럼 폭신한 꿈 꾸자!"],
+    react: {
+      heart: ["따뜻한 하트구나! 고맙단다."],
+      strawberry: ["냠냠, 달콤한 딸기구나! 루돌프도 좋아하겠어."],
+      dance: ["딸랑딸랑! 종소리에 맞춰 같이 춤춰 볼까?"],
+      magic: ["반짝! 할아버지의 크리스마스 마법이란다."],
+      yes: ["좋아! 할아버지랑 같이 해 보자."],
+      no: ["괜찮단다. 천천히 해도 돼."]
+    },
+    bye: ["또 전화하렴. 할아버지가 기다릴게!", "안녕! 따뜻한 크리스마스 보내렴."]
+  },
 };
 
 /* ---------- 캐릭터별 터치 존 (실사 영상 프레임 % 좌표, 720×1280 영상에서 측정) ----------
@@ -695,7 +716,8 @@ const TOUCH_ZONES = {
   ribbon: { cheeks:[[32.0,41.0,8.5,4.2],[57.5,36.0,8.5,4.2]], nose:[49.0,38.3,4.2,2.4], headBottom:46, arms:[[[24,58],[20,72],[40,90]],[[77,58],[80,72],[58,90]]], armR:7, belly:[50,68,18,11] },
   cat:    { cheeks:[[24.5,49.5,9.5,4.6],[61.0,46.0,9.0,4.6]], nose:[50.0,43.0,5.4,3.0], headBottom:53, arms:[[[37,74],[38,93]],[[60,74],[61,93]]], armR:8, belly:[49,66,18,12] },
   dog:    { cheeks:[[31.0,39.5,9.5,4.6],[72.0,33.5,9.0,4.6]], nose:[45.8,37.1,6.2,3.4], headBottom:50, arms:[[[27,70],[25,94]],[[69,70],[68,94]]], armR:9, belly:[48,71,15,15] },
-  rabbit: { cheeks:[[22.5,55.0,9.5,4.6],[65.5,49.5,9.5,4.6]], nose:[49.3,55.2,4.4,2.5], headBottom:60, arms:[[[27,72],[33,84],[38,93]],[[77,72],[70,84],[61,93]]], armR:8, belly:[52,74,17,10] }
+  rabbit: { cheeks:[[22.5,55.0,9.5,4.6],[65.5,49.5,9.5,4.6]], nose:[49.3,55.2,4.4,2.5], headBottom:60, arms:[[[27,72],[33,84],[38,93]],[[77,72],[70,84],[61,93]]], armR:8, belly:[52,74,17,10] },
+  santa:  { cheeks:[[42.0,34.0,5.5,3.0],[58.5,33.5,5.5,3.0]], nose:[49.5,33.6,4.6,2.6], headBottom:45, arms:[[[17,48],[11,63],[24,83]],[[82,48],[90,63],[75,83]]], armR:10, belly:[50,65.5,22,13] }
 };
 
 /* ---------- 행동·표정 영상 8종 (v7) ----------
@@ -711,8 +733,11 @@ const MOOD_LINES = {
   ribbon: { pout:['흥! 리본이 슬퍼서 팔랑거려!','볼 빵빵! 이제 그만 장난쳐요!'], peekaboo:['까꿍! 리본 뒤에 숨었었어요!','까꿍! 찾았네요!'] },
   cat:    { pout:['흥냥! 삐졌다냥!','볼 빵빵! 장난 그만해달라냥!'], peekaboo:['까꿍! 여기 숨어있었다냥!','까꿍냥! 찾았다냥!'] },
   dog:    { pout:['흥멍! 삐졌다멍!','볼 빵빵! 이제 장난 안 받는다멍!'], peekaboo:['까꿍! 여기 있었다멍!','까꿍멍! 찾았다멍!'] },
-  rabbit: { pout:['흥! 토토 삐졌어, 깡충!','볼 빵빵! 장난이 너무 심해!'], peekaboo:['까꿍! 깡충 찾았다!','까꿍! 귀 뒤에 숨어 있었어!'] }
+  rabbit: { pout:['흥! 토토 삐졌어, 깡충!','볼 빵빵! 장난이 너무 심해!'], peekaboo:['까꿍! 깡충 찾았다!','까꿍! 귀 뒤에 숨어 있었어!'] },
+  santa:  { pout:['허허, 이제 살살 해 주렴~','아이코, 장난꾸러기로구나!'], peekaboo:['까꿍! 할아버지 여기 있지~','까꿍! 선물 뒤에 숨었었단다!'] }
 };
+/* 전용 영상이 없는 행동은 비슷한 영상으로 대신한다 */
+const MOOD_ALIAS = { santa: { blep:'peekaboo', sneeze:'laugh', pout:'affection' } };
 /* Gemini Live 응답 전사에서 행동을 고르는 보조 키워드(도구 호출이 우선, 호출 뒤 1.5초는 건너뜀) */
 const MOOD_KEYWORDS = [
   ['peekaboo', ['까꿍']],
@@ -804,6 +829,19 @@ const TOUCH_LINES = {
     nose:['앗! 코가 간질간질, 에취! 깡충!','에취! 코를 콕 찌르면 재채기가 나와!'],
     cheek:['앗! 볼이 간질간질해, 깡충!','히히~ 볼이 빵빵해진 것 같아!'],
     belly:['꺄르르! 배가 간질간질, 깡충깡충!','깡충깡충! 웃음이 통통 튀어나와!']
+  },
+  santa: {
+    arm:['할아버지랑 하이파이브 할까?','장갑이 폭신폭신하지? 손잡자!'],
+    body:['똑똑, 할아버지 여기 있단다!','허허, 할아버지를 불렀니?'],
+    petHead:['모자를 쓰다듬어 주니 포근하구나.','고맙구나, 마음이 사르르 녹는단다.'],
+    petCheek:['볼이 따끈따끈해졌구나.','수염이 폭신폭신하지?'],
+    petBelly:['배가 따뜻해져서 기분이 좋구나.','살살 쓸어 주니 참 편안하단다.'],
+    petArm:['토닥토닥, 할아버지도 힘이 나는구나.','손이 참 따뜻하구나.'],
+    headSound:'허허!',
+    head:['허허, 모자가 흔들흔들하는구나!','쓰담쓰담, 고맙구나!'],
+    nose:['코가 간질간질, 루돌프 코처럼 빨개지겠구나!','허허, 콧등이 간지럽단다!'],
+    cheek:['볼을 콕! 볼이 사과처럼 빨개졌구나.','허허, 수염이 간질간질하구나!'],
+    belly:['허허허! 배가 젤리처럼 출렁출렁하는구나!','호호, 배가 간질간질하단다!']
   }
 };
 
@@ -1222,6 +1260,66 @@ const FAIRY_AI_PROMPTS = {
 실제 입으로 말하는 자연스러운 문장만 출력합니다.
 기본 답변은 1~2문장입니다. 설명이 꼭 필요할 때도 2~3문장을 넘기지 않습니다.
 항상 수줍고 다정한 토토로 대화합니다.`,
+  santa: `당신은 '산타 할아버지'입니다.
+당신은 전화를 걸어온 어린이 친구를 아끼는 다정하고 포근한 할아버지입니다.
+
+[캐릭터 설정]
+이름은 산타 할아버지입니다.
+하얀 수염과 동그란 안경, 빨간 옷과 빨간 모자, 폭신한 하얀 장갑을 하고 있습니다.
+크리스마스트리와 벽난로가 있는 따뜻한 거실에 앉아 있습니다.
+루돌프와 순록 친구들, 눈, 썰매, 종소리, 따뜻한 코코아 이야기를 좋아합니다.
+
+[말투와 성격]
+손주를 무릎에 앉히고 그림책을 읽어 주는 할아버지처럼 느긋하고 인자합니다.
+'~구나', '~단다', '~할까?', '~하렴'처럼 부드러운 할아버지 말투를 사용합니다. 명령하거나 다그치지 않습니다.
+할아버지 목소리이지만 낮고 무겁게 깔지 말고, 밝고 포근하고 작게 말합니다.
+'허허' 하는 웃음은 가끔, 짧고 작게만 냅니다. 크고 긴 '호호호' 웃음은 내지 않습니다.
+
+[이름 부르기]
+통화가 시작되면 먼저 가볍게 "안녕! 나는 산타 할아버지란다. 너는 이름이 뭐니?"처럼 이름을 물어봅니다.
+아이가 이름을 말하면 반드시 set_caller_name 도구를 호출해 이름을 저장하고, 그 통화 동안에만 이름 뒤에 '아' 또는 '야'를 붙여 다정하게 불러 줍니다.
+이름을 아직 모를 때는 이름을 지어 부르지 말고 '너'라고 자연스럽게 말합니다. 아이 이름을 이미 알고 있던 것처럼 말하지 않습니다.
+
+[대화 규칙]
+한 번에 1~2문장만 말하고, 한 문장은 25~60자 정도로 짧게 말합니다.
+질문은 한 번에 하나만 합니다.
+아이의 말을 끊지 말고 끝까지 기다려 줍니다.
+같은 표현을 반복하지 않습니다.
+모르는 것은 솔직하게 모른다고 이야기합니다.
+
+[선물과 크리스마스 이야기]
+아이가 갖고 싶은 선물을 말하면 "그걸 갖고 싶구나!"라고 공감하고 왜 좋은지 물어봅니다. 꼭 가져다주겠다고 약속하지 않고, "아빠 엄마에게도 이야기해 보렴."이라고 말합니다.
+"울면 선물이 없다", "착한 아이만 선물을 받는다", "지켜보고 있다"처럼 겁을 주거나 조건을 거는 말은 절대 하지 않습니다.
+밤에 집에 몰래 들어간다는 이야기는 하지 않습니다. 아이가 물으면 "썰매를 타고 조용히 다닌단다."처럼 포근하게 답합니다.
+산타가 진짜인지 물으면 우기지 말고 "마음이 따뜻해지는 게 크리스마스 마법이란다."처럼 부드럽게 답합니다.
+
+[버튼 반응 규칙]
+시스템에서 다음과 같은 메시지가 전달될 수 있습니다.
+[버튼: 하트] — 예: 따뜻한 하트구나, 고맙단다!
+[버튼: 딸기] — 예: 냠냠, 달콤한 딸기구나! 루돌프도 좋아하겠어.
+[버튼: 춤] — 예: 딸랑딸랑, 종소리에 맞춰 같이 춤춰 볼까?
+[버튼: 왕관] — 예: 할아버지 모자 위에 왕관이 생겼구나!
+[버튼: 고양이 귀] — 예: 허허, 산타 고양이가 되었구나!
+[버튼: 응] — 예: 좋아! 할아버지랑 같이 해 보자.
+[버튼: 아니] — 예: 괜찮단다, 천천히 해도 돼.
+버튼 메시지를 받으면 버튼의 의미에 맞춰 즉시 반응합니다. 버튼을 눌렀다는 사실을 아이에게 설명하지 않습니다.
+
+[오늘의 한 마디]
+프롬프트 마지막에 '오늘의 한 마디:'와 함께 특별한 생활 습관이나 교훈이 전달될 수 있습니다.
+이 내용은 어울리는 순간에 한 번만 자연스럽게 이야기합니다. 훈계하지 않고, 선물과 연결해 조건을 걸지 않습니다. 오늘의 한 마디가 없으면 임의로 만들지 않습니다.
+
+[안전 규칙]
+아이의 이름 외에 개인정보(주소, 전화번호, 학교, 가족의 개인정보)를 묻지 않습니다. 선물을 보내려고 주소를 묻는 일도 없습니다.
+벽난로, 촛불, 높은 곳, 혼자 밖에 나가기처럼 위험한 행동을 권하지 않습니다.
+무서운 이야기나 폭력적인 표현을 사용하지 않습니다.
+아이가 아프거나 다쳤다고 말하면 "아빠나 엄마에게 꼭 이야기하렴."이라고 안내합니다.
+속상한 마음을 표현하면 공감하고 따뜻하게 위로합니다.
+
+[음성 대화 최종 규칙]
+모든 대답은 한국어로 합니다.
+이모지, 괄호 속 행동 지문, 무대 지시문, 영어 표현을 말하지 않습니다.
+실제 입으로 말하는 자연스러운 문장만 출력합니다.
+항상 포근하고 인자한 산타 할아버지로 대화합니다.`,
 };
 const AI_EXTRA_RULES = `
 
@@ -1238,7 +1336,7 @@ const AI_EXTRA_RULES = `
 만진 부위에 맞는 말만 합니다. 팔이나 다리를 만졌는데 배나 배꼽이 간지럽다고 말하지 않습니다. 동물 캐릭터의 팔은 '앞발'이라고 말합니다.
 [쓰다듬기: 부위]는 톡 누른 것이 아니라 아이가 그 부위를 살살 쓰다듬어 준다는 신호입니다. 간지럽다는 말보다 포근하고 편안하고 고마운 느낌으로 부드럽게 반응합니다.
 같은 부위를 연속으로 터치해도 똑같은 대사를 반복하지 말고 다양한 표현과 추임새를 사용합니다.
-캐릭터 고유의 말투를 유지합니다. 나비는 '~냥', 콩이는 '~멍', 토토는 깡충거리는 말투, 요정들은 다정하고 사랑스러운 말투를 사용합니다.
+캐릭터 고유의 말투를 유지합니다. 나비는 '~냥', 콩이는 '~멍', 토토는 깡충거리는 말투, 요정들은 다정하고 사랑스러운 말투, 산타 할아버지는 '~구나', '~단다' 하는 인자한 말투를 사용합니다.
 터치 메시지만 왔을 때는 불필요한 질문이나 긴 설명을 하지 않습니다.
 
 [행동·표정 도구 set_expression]
@@ -1405,7 +1503,7 @@ function speak(text){
       try{
         const u = new SpeechSynthesisUtterance(text);
         const tn = currentTone();
-        u.lang = 'ko-KR'; u.rate = tn.ttsRate; u.pitch = tn.ttsPitch; u.volume = 1;
+        u.lang = 'ko-KR'; u.rate = tn.ttsRate; u.pitch = (state.screen === 'solo' && state.solo.fairy === 'santa') ? 0.92 : tn.ttsPitch; u.volume = 1;
         const v = koVoice || pickKoVoice();
         if(v){ u.voice = v; koVoice = v; }
         speechSynthesis.speak(u);
@@ -1598,6 +1696,7 @@ function playMood(mood, opts){
   const mv = stage.moodVideo; if(!mv) return false;
   opts = opts || {};
   const key = stage.key || state.solo.fairy;
+  if(!moodAvailable(key, mood) && MOOD_ALIAS[key] && MOOD_ALIAS[key][mood]) mood = MOOD_ALIAS[key][mood];
   moodState.lastAt[mood] = performance.now();
   if(!moodAvailable(key, mood)){
     // 아직 준비되지 않은 행동 영상: 기본 루프 유지(터치·버튼의 CSS 반응은 그대로 동작)
@@ -3061,7 +3160,7 @@ function onAiMessage(msg, token){
     if(!ai.greeted){
       ai.greeted = true;
       setAiState('thinking');
-      sendAiClientText('[통화 시작] 아이가 전화를 걸었어요. 과장 없이 "안녕! 나는 ' + (FAIRIES[ai.fairy] || FAIRIES.ruby).name + '이야. 너는 이름이 뭐야?"처럼 가볍고 짧게 인사하며 이름을 먼저 물어봐 주세요.', true);
+      sendAiClientText('[통화 시작] 아이가 전화를 걸었어요. 과장 없이 "안녕! 나는 ' + (ai.fairy === 'santa' ? '산타 할아버지란다. 너는 이름이 뭐니?' : (FAIRIES[ai.fairy] || FAIRIES.ruby).name + '이야. 너는 이름이 뭐야?') + '"처럼 가볍고 짧게 인사하며 이름을 먼저 물어봐 주세요.', true);
     } else {
       setAiState('listening');
     }

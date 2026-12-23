@@ -1,5 +1,5 @@
 /* 소민이 마법 영상통화 — 서비스워커 (오프라인에서도 열리게) */
-const CACHE = 'somin-magic-call-v9';
+const CACHE = 'somin-magic-call-v10';
 const ASSETS = [
   './',
   './index.html',
@@ -14,18 +14,21 @@ const ASSETS = [
   './assets/thumb-cat.jpg',
   './assets/thumb-dog.jpg',
   './assets/thumb-rabbit.jpg',
+  './assets/thumb-santa.jpg',
   './assets/ruby.jpg',
   './assets/star.jpg',
   './assets/ribbon.jpg',
   './assets/cat.jpg',
   './assets/dog.jpg',
   './assets/rabbit.jpg',
+  './assets/santa.jpg',
   './assets/ruby.mp4',
   './assets/star.mp4',
   './assets/ribbon.mp4',
   './assets/cat.mp4',
   './assets/dog.mp4',
   './assets/rabbit.mp4',
+  './assets/santa.mp4',
   './assets/moods-manifest.json',
   // 행동·표정 영상 48개(assets/{char}-{mood}.mp4)는 처음 재생할 때 런타임 캐시에 저장
   'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
