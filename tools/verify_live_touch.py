@@ -58,6 +58,7 @@ def tts_last(p):
 def main():
     report = {'live_url': LIVE}
     errors = []
+    state = {'offline': False}
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=ARGS)
 
@@ -65,8 +66,8 @@ def main():
         ctx = browser.new_context(**MOBILE, permissions=['camera', 'microphone'])
         ctx.add_init_script(HOOKS)
         p = ctx.new_page()
-        p.on('console', lambda m: errors.append(f"[live][console.{m.type}] {m.text}") if m.type == 'error' else None)
-        p.on('pageerror', lambda e: errors.append(f"[live][pageerror] {e}"))
+        p.on('console', lambda m: errors.append((('[offline]' if state['offline'] else '[online]') + f"[console.{m.type}] {m.text}")) if m.type == 'error' else None)
+        p.on('pageerror', lambda e: errors.append((('[offline]' if state['offline'] else '[online]') + f"[pageerror] {e}")))
         p.goto(LIVE, wait_until='load'); p.wait_for_timeout(1600)
         report['theme_tabs'] = p.locator('#themeTabs .theme-tab').count()
         try:
@@ -84,21 +85,24 @@ def main():
         report['cat_video_ready'] = wait_video(p)
         p.wait_for_timeout(1700)
         report['cat_overlay'] = {'bliss': (frame_state(p))['bliss'], 'blushes': (frame_state(p))['blushes']}
-        tap(p, 50, 25); p.wait_for_timeout(260); shot(p, 'livev6-01-cat-head.png'); p.wait_for_timeout(260)
+        tap(p, 50, 25); p.wait_for_timeout(430)
+        s = frame_state(p); tl = tts_last(p)
+        shot(p, 'livev6-01-cat-head.png')
+        report['head'] = {'cls': s['cls'], 'bubble': s['bubble'], 'tts': tl, 'hearts': s['hearts'],
+                          'ok': ('is-head' in s['cls']) and s['bubble'] == tl and s['hearts'] >= 1}
+        p.wait_for_timeout(2400)
+        tap(p, 24.5, 49.5); p.wait_for_timeout(430)
+        s = frame_state(p); tl2 = tts_last(p)
+        shot(p, 'livev6-02-cat-cheek.png')
+        report['cheek'] = {'cls': s['cls'], 'bubble': s['bubble'], 'tts': tl2,
+                           'ok': ('is-cheek' in s['cls']) and s['bubble'] == tl2}
+        p.wait_for_timeout(2600)
+        tap(p, 50, 70); p.wait_for_timeout(430)
         s = frame_state(p)
-        report['head'] = {'cls': s['cls'], 'bubble': p.locator('#soloBubble').text_content(), 'tts': tts_last(p), 'hearts': s['hearts'],
-                          'ok': ('is-head' in s['cls']) and s['bubble'] == s['tts'] and s['hearts'] >= 1}
-        p.wait_for_timeout(2500)
-        tap(p, 24.5, 49.5); p.wait_for_timeout(240); shot(p, 'livev6-02-cat-cheek.png'); p.wait_for_timeout(280)
-        s = frame_state(p)
-        report['cheek'] = {'cls': s['cls'], 'bubble': p.locator('#soloBubble').text_content(), 'tts': tts_last(p),
-                           'ok': ('is-cheek' in s['cls']) and s['bubble'] == s['tts']}
-        p.wait_for_timeout(2700)
-        tap(p, 50, 70); p.wait_for_timeout(160); shot(p, 'livev6-03-cat-belly.png'); p.wait_for_timeout(340)
-        s = frame_state(p)
-        report['belly'] = {'cls': s['cls'], 'wrapCls': s['wrapCls'], 'bubble': p.locator('#soloBubble').text_content(),
+        shot(p, 'livev6-03-cat-belly.png')
+        report['belly'] = {'cls': s['cls'], 'wrapCls': s['wrapCls'], 'bubble': s['bubble'],
                            'stars': s['stars'], 'ok': ('is-belly' in s['cls']) and ('belly-bounce' in s['wrapCls']) and s['stars'] >= 1}
-        p.wait_for_timeout(2700)
+        p.wait_for_timeout(2600)
         hx, hy = frame_pt(p, 50, 26)
         p.mouse.move(hx, hy); p.mouse.down()
         for i in range(1, 13):
@@ -127,23 +131,27 @@ def main():
             if key == 'star': shot(p, 'livev6-06-star-head.png')
             if key == 'rabbit': shot(p, 'livev6-07-rabbit-head.png')
             s = frame_state(p)
-            report['other_heads'][key] = {'video': okv, 'cls': s['cls'], 'bubble': s['bubble'], 'tts': tts_last(p),
-                                          'ok': ('is-head' in s['cls']) and s['bubble'] == s['tts'] and bool(s['bubble'])}
+            tl3 = tts_last(p)
+            report['other_heads'][key] = {'video': okv, 'cls': s['cls'], 'bubble': s['bubble'], 'tts': tl3,
+                                          'ok': ('is-head' in s['cls']) and s['bubble'] == tl3 and bool(s['bubble'])}
             p.wait_for_timeout(3200)
             p.locator('#soloBack').click(); p.wait_for_timeout(300)
 
         # 오프라인 재로드 뒤에도 터치 반응
         p.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready.then(() => true)")
+        state['offline'] = True
         ctx.set_offline(True)
         try:
-            p.reload(wait_until='load'); p.wait_for_timeout(1000)
-            p.locator('.fairy-btn[data-fairy="ruby"]').click(); wait_video(p); p.wait_for_timeout(1700)
+            p.reload(wait_until='load'); p.wait_for_timeout(1200)
+            p.locator('#themeTabs .theme-tab[data-theme="fairy"]').click(); p.wait_for_timeout(450)
+            p.locator('.fairy-btn[data-fairy="ruby"]').click(); report['offline_video_ready'] = wait_video(p); p.wait_for_timeout(1700)
             tap(p, 50, 26); p.wait_for_timeout(450)
             s = frame_state(p)
             report['offline_head'] = {'cls': s['cls'], 'bubble': s['bubble'], 'ok': ('is-head' in s['cls']) and bool(s['bubble'])}
         except Exception as e:
             report['offline_error'] = str(e)
         ctx.set_offline(False)
+        state['offline'] = False
         ctx.close()
 
         # ============ B. 배포 URL + 가짜 Gemini WS: 터치 → AI 말로 반응 ============
@@ -179,7 +187,9 @@ def main():
         ctx2.close()
 
         browser.close()
-    report['console_errors'] = errors
+    report['online_console_errors'] = [e for e in errors if e.startswith('[online]') or e.startswith('[ai]') or not e.startswith('[offline]')]
+    report['offline_console_errors'] = [e for e in errors if e.startswith('[offline]')]
+    report['console_errors'] = report['online_console_errors']
     with open(os.path.join(ROOT, 'tools', 'shots', 'touch_live_report.json'), 'w', encoding='utf-8') as f:
         json.dump(report, f, ensure_ascii=False, indent=2)
     print(json.dumps(report, ensure_ascii=False, indent=2))

@@ -1,0 +1,135 @@
+{
+  "cat_overlay": {
+    "bliss": 1,
+    "blushes": 2,
+    "touchFx": true
+  },
+  "cat_touch_action_none": "none",
+  "cat_greet_bubble": "오늘도 나비랑 놀아요!",
+  "head": {
+    "cls_after_tap": "char-frame is-head",
+    "bubble": "냥냥~ 더 쓰담쓰담해 줘냥!",
+    "tts_last": "냥냥~ 더 쓰담쓰담해 줘냥!",
+    "hearts": 3,
+    "stickers": 3,
+    "bliss_opacity": "1",
+    "blush_opacity": "0.72"
+  },
+  "head_ok": true,
+  "head_class_cleared": true,
+  "cheek": {
+    "cls_after_tap": "char-frame is-cheek",
+    "bubble": "냥! 볼을 콕 찌르면 부끄럽다냥!",
+    "tts_last": "냥! 볼을 콕 찌르면 부끄럽다냥!",
+    "hearts": 2,
+    "blush_opacity": "0.9"
+  },
+  "cheek_ok": true,
+  "cheek_class_cleared": true,
+  "belly": {
+    "cls_after_tap": "char-frame is-belly",
+    "wrap_cls": "fairy-wrap belly-bounce",
+    "bubble": "까르르~ 배가 통통 튄다냥!",
+    "tts_last": "까르르~ 배가 통통 튄다냥!",
+    "stars": 5,
+    "stickers": 6
+  },
+  "belly_ok": true,
+  "belly_rapid_added_tts": 0,
+  "petting": {
+    "cls": "char-frame is-head petting",
+    "hearts": 2,
+    "tts_last": "야옹~ 기분 좋아냥!"
+  },
+  "petting_ok": true,
+  "petting_cleared": true,
+  "pip_no_reaction": true,
+  "heart_button_expr": "heart",
+  "heart_button_stickers": 10,
+  "six_chars": {
+    "ruby": {
+      "overlay": {
+        "bliss": 1,
+        "blushes": 2,
+        "touchFx": true
+      },
+      "bubble": "히힛! 소민이가 쓰담쓰담해 줬네, 행복해!",
+      "cls": "char-frame is-head",
+      "hearts": 3,
+      "head_ok": true
+    },
+    "star": {
+      "overlay": {
+        "bliss": 1,
+        "blushes": 2,
+        "touchFx": true
+      },
+      "bubble": "반짝반짝! 소민이가 쓰담해 줬어!",
+      "cls": "char-frame is-head",
+      "hearts": 3,
+      "head_ok": true
+    },
+    "ribbon": {
+      "overlay": {
+        "bliss": 1,
+        "blushes": 2,
+        "touchFx": true
+      },
+      "bubble": "에헤헤, 소민이 손길이 참 따뜻해!",
+      "cls": "char-frame is-head",
+      "hearts": 3,
+      "head_ok": true
+    },
+    "cat": {
+      "overlay": {
+        "bliss": 1,
+        "blushes": 2,
+        "touchFx": true
+      },
+      "bubble": "냥냥~ 더 쓰담쓰담해 줘냥!",
+      "cls": "char-frame is-head",
+      "hearts": 3,
+      "head_ok": true
+    },
+    "dog": {
+      "overlay": {
+        "bliss": 1,
+        "blushes": 2,
+        "touchFx": true
+      },
+      "bubble": "멍멍! 소민이가 쓰담쓰담해 줬다멍!",
+      "cls": "char-frame is-head",
+      "hearts": 3,
+      "head_ok": true
+    },
+    "rabbit": {
+      "overlay": {
+        "bliss": 1,
+        "blushes": 2,
+        "touchFx": true
+      },
+      "bubble": "우헤헤~ 귀까지 기분 좋아졌어!",
+      "cls": "char-frame is-head",
+      "hearts": 3,
+      "head_ok": true
+    }
+  },
+  "all_6_touch_ok": true,
+  "ai_prompt_has_touch_rules": true,
+  "ai_prompt_keeps_nabi": true,
+  "ai_after_head_tap_state": "think",
+  "ai_head_sent": true,
+  "ai_head_reply": "소민이가 내 머리 쓰다듬어 줬네! 기분 좋아~",
+  "ai_state_after_head": "listen",
+  "ai_belly_sent_count": 1,
+  "ai_cheek_sent": true,
+  "ai_cheek_reply": "꺄아! 볼이 간질간질하냥!",
+  "ai_barge_state": "think",
+  "ai_barge_sent": 2,
+  "sw_cache_names": [
+    "somin-magic-call-v6"
+  ],
+  "sw_has_v6": true,
+  "sw_controller": true,
+  "console_errors": []
+}

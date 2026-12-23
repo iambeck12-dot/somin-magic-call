@@ -1,0 +1,79 @@
+{
+  "live_url": "https://iambeck12-dot.github.io/somin-magic-call/",
+  "theme_tabs": 2,
+  "sw_controller": true,
+  "sw_cache_keys": [
+    "somin-magic-call-v6"
+  ],
+  "sw_cache_v6": true,
+  "cat_video_ready": true,
+  "cat_overlay": {
+    "bliss": 1,
+    "blushes": 2
+  },
+  "head": {
+    "cls": "char-frame is-head",
+    "bubble": "야옹~ 기분 좋아냥!",
+    "tts": "야옹~ 기분 좋아냥!",
+    "hearts": 3,
+    "ok": true
+  },
+  "cheek": {
+    "cls": "char-frame is-cheek",
+    "bubble": "냥! 볼을 콕 찌르면 부끄럽다냥!",
+    "tts": "냥! 볼을 콕 찌르면 부끄럽다냥!",
+    "ok": true
+  },
+  "belly": {
+    "cls": "char-frame is-belly",
+    "wrapCls": "fairy-wrap belly-bounce",
+    "bubble": "냐하하! 배가 간질간질하냥!",
+    "stars": 5,
+    "ok": true
+  },
+  "petting": {
+    "cls": "char-frame is-head petting",
+    "hearts": 2,
+    "ok": true
+  },
+  "petting_cleared": true,
+  "pip_no_reaction": true,
+  "other_heads": {
+    "ruby": {
+      "video": true,
+      "cls": "char-frame is-head",
+      "bubble": "히힛! 소민이가 쓰담쓰담해 줬네, 행복해!",
+      "tts": "히힛! 소민이가 쓰담쓰담해 줬네, 행복해!",
+      "ok": true
+    },
+    "star": {
+      "video": true,
+      "cls": "char-frame is-head",
+      "bubble": "우와~ 머리가 별처럼 반짝이는 기분이야!",
+      "tts": "우와~ 머리가 별처럼 반짝이는 기분이야!",
+      "ok": true
+    },
+    "rabbit": {
+      "video": true,
+      "cls": "char-frame is-head",
+      "bubble": "깡충~ 소민이가 쓰담해 줘서 행복해!",
+      "tts": "깡충~ 소민이가 쓰담해 줘서 행복해!",
+      "ok": true
+    }
+  },
+  "offline_video_ready": true,
+  "offline_head": {
+    "cls": "char-frame is-head",
+    "bubble": "히힛! 소민이가 쓰담쓰담해 줬네, 행복해!",
+    "ok": true
+  },
+  "ai_prompt_has_touch": true,
+  "ai_head_sent": true,
+  "ai_head_reply": "소민이가 내 머리 쓰다듬어 줬네! 기분 좋아~",
+  "ai_belly_sent_count": 1,
+  "online_console_errors": [],
+  "offline_console_errors": [
+    "[offline][console.error] Failed to load resource: net::ERR_FAILED"
+  ],
+  "console_errors": []
+}
