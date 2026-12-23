@@ -1,0 +1,58 @@
+# 검증 기록 — 6종 캐릭터 8가지 행동·표정 영상·동적 이름 호칭 v7 (2026-12-23)
+
+- 배포 URL: https://iambeck12-dot.github.io/somin-magic-call/
+- 검증 도구: Playwright Chromium (viewport 390×844, DPR 2, is_mobile, has_touch, LD_LIBRARY_PATH=/workspace/tmp/libs/root/usr/lib/x86_64-linux-gnu)
+
+## 이번 변경 요약
+### 1) 인사 간단화 + 동적 이름 호칭
+- `[통화 시작]` 메시지·`AI_EXTRA_RULES`·6종 `greet`를 "안녕! 나는 OO이야. 너는 이름이 뭐야?"처럼 과장 없이 짧게 이름을 먼저 묻는 인사로 변경.
+- 6종 `FAIRY_AI_PROMPTS`의 '5살 여자아이 소민이', '소민아' 고정 호칭 제거 → `[이름 부르기]` 규칙 추가(이름을 알려 주면 `set_caller_name` 도구로 저장, 그 통화 동안만 이름+아/야로 호칭, 모르면 '너').
+- `DIALOGUES`·`TOUCH_LINES`·`REMOTE_LINES`의 '소민이/소민아' 제거. 앱 제목/홈 제목 등 브랜딩만 유지.
+- Gemini Live setup에 `set_caller_name`, `set_expression` functionDeclarations 추가. 도구 호출에 `toolResponse`로 응답(`callAs`에 받침 맞춘 '아/야' 포함).
+- 보조: 입력 전사에서 "내 이름은 OO(이야/야/이에요…)" 패턴을 감지해 이름 저장(도구 호출이 누락됐을 때).
+- 받침 판정: 한글 음절 (코드-0xAC00)%28 → 있으면 '아', 없으면 '야' (예: 지민→지민아, 유나→유나야, 민준→민준아, 하늘→하늘아).
+
+### 2) 행동·표정 영상 8종 (`assets/{char}-{mood}.mp4`)
+- 8가지: `affection`(애교·쓰담) `blep`(메롱) `sneeze`(재채기) `kiss`(윙크·손하트) `pout`(삐짐) `laugh`(폭소) `peekaboo`(까꿍) `yummy`(냠냠).
+- 규격: 720×1280, 24fps, 4.0초, 무음 H.264(main, yuv420p), faststart, 각 408~578KB.
+- **현재 생성 완료: 9/48** — 루비핑 8종 전부 + 별콩이 `affection`.
+  - `videos` 명령은 실행 간 31초 속도 제한이 있고, 9개 생성 시점에 계정 사용량 한도 도달(`energy_exhausted: usage credits are used up`)으로 나머지 39개는 대기.
+  - 남은 생성: `python3 tools/gen_moods.py <char> ... 1` → `python3 tools/optimize_moods.py <char>` → `python3 tools/build_moods_manifest.py` (완료된 파일은 건너뜀).
+- `assets/moods-manifest.json`: 실제 준비된 영상만 목록화. 앱은 매니페스트에 있는 영상만 재생해 없는 영상은 404 없이 기본 루프만 유지하고 `data-mood`만 설정.
+- 전환 구조: `#soloFairy` 안에 `<video class="char-video">`(기본 4초 루프) + `<video class="char-video char-mood">`(겹친 레이어) 2중. 기본은 계속 재생된 상태에서 행동 레이어를 opacity 크로스페이드(.16s)로 올렸다가 `ended`(또는 최대 4.6초 타임아웃) 시 내려 기본 루프로 복귀 → 끊김·깜빡임 없음.
+- 통화 시작 후 1.4초 뒤 현재 캐릭터의 준비된 행동 영상을 순서대로 미리 받아 서비스워커 런타임 캐시에 저장.
+
+### 3) 터치·제스처·버튼·대화 연동
+- 부위 존: 머리/코(신규)/볼/배 (`TOUCH_ZONES[char].nose`).
+- 머리 톡톡·쓰담(드래그/길게 누르기) → `affection` · 코 톡톡 → `sneeze` · 볼 톡톡 → `blep` · 배 누르기 → `laugh`.
+- 같은 부위 2.2초 안 2번째 탭 → `peekaboo`, 3번 연타 → `pout`.
+- 버튼: 하트→`kiss`, 딸기→`yummy`, 춤→`laugh`, 마법→`peekaboo`, 대답 응→`affection`, 아니→`pout`.
+- Gemini Live: `set_expression` 도구 호출이 우선. 도구 호출 뒤 1.5초를 제외하고 응답 전사 키워드(까꿍·에취·냠냠·사랑해·삐짐·하하·메롱·행복 등)로 보조 전환(턴당 행동별 1회).
+- 터치 메시지: `[터치: 머리|코|볼|배]`, 삐짐/까꿍은 뒤에 `[행동: 삐짐]`/`[행동: 까꿍]` 추가.
+
+### 4) 서비스워커 v7
+- `somin-magic-call-v7`: 코어 + 썸네일 6 + 포스터 6 + 기본 루프 mp4 6 + `moods-manifest.json` precache. 행동 영상 48개는 런타임 캐시.
+
+## 로컬 검증 (통과) — `tools/test_moods_local.py`
+- `console_errors: []` (온라인 구간 전체)
+- 루비핑(TTS 모드): 간단 인사("안녕! 나는 루비핑이야. 너는 이름이 뭐야?"), video 2개 마운트, 기본 루프 계속 재생
+  - 머리→affection(재생·show·기본 pause 아님) → ended 후 show 해제·stage.mood null·기본 currentTime 계속 진행
+  - 코→sneeze(+is-nose), 볼→blep, 볼 2탭→peekaboo, 배 3연타(laugh→peekaboo→pout), 머리 쓰담 드래그→affection
+  - 버튼 6종: heart→kiss, strawberry→yummy, dance→laugh, magic→peekaboo, 응→affection, 아니→pout
+- 6종 캐릭터: 인사 모두 간단·이름 묻기·'소민' 없음, 머리 탭 시 data-mood=affection, 매니페스트에 있는 루비핑·별콩이만 실제 영상 재생(나머지는 폴백, 콘솔 오류 0)
+- Gemini Live(가짜 WS): setup tools = `set_expression`(enum 8종)·`set_caller_name`, 프롬프트에 `[이름 부르기]`·`[터치: 코]`·도구 규칙·'소민' 없음·'5살 여자아이' 없음, 첫 메시지에 캐릭터 이름·이름 묻기
+  - `set_expression('kiss')` → 영상 전환 + toolResponse `{ok:true, expression:'kiss'}`
+  - `set_caller_name`: 지민→지민아, 유나→유나야, 민준→민준아, 서윤→서윤아, 하늘→하늘아 + `data-caller`·`stage.callerName`·toolResponse `callAs`
+  - 응답 전사 키워드 '까꿍! 찾았다!' → 도구 호출 없이 peekaboo
+  - 코 터치 → `[터치: 코]` + sneeze, 배 3연타 → `[터치: 배] [행동: 삐짐]`
+  - 입력 전사 백업: '내 이름은 서윤이야' → 서윤아
+- 서비스워커 v7: `somin-magic-call-v7` 활성, 기본 mp4 6·매니페스트·썸네일 precache, ruby-affection 런타임 캐시, 루비핑 행동 8개 prefetch 확인
+- 기존 회귀: `tools/test_local.py` 통과(콘솔 0), `tools/test_ai_local.py` 통과(콘솔 0, `magic_accessory_shown`은 v5에서 사라진 `#soloAccessory`를 보는 옛 검사라 false)
+
+대표 스크린샷 (`tools/shots/`, git 제외): `localv7-01-ruby-affection.png`, `localv7-02-ruby-sneeze.png`, `localv7-03-ruby-blep.png`, `localv7-04-ruby-peekaboo.png`, `localv7-05-ruby-laugh.png`, `localv7-06-ruby-pout.png`, `localv7-08-ruby-kiss.png`, `localv7-09-ruby-yummy.png`, `localv7-10-star-affection.png`, `localv7-11-ai-ruby-kiss-tool.png`.
+
+## 남은 것 / 알려진 한계
+- **행동 영상 39개 생성 대기**(별콩이 7 · 리보미 8 · 나비 8 · 콩이 8 · 토토 8): 계정 사용량 한도(`energy_exhausted`)로 중단. 오전 4시 리필 후 또는 한도 초기화 티켓 사용 후 `tools/gen_moods.py` → `tools/optimize_moods.py` → `tools/build_moods_manifest.py` → 커밋·푸시 순서로 이어서 완료.
+- 매니페스트에 없는 행동은 지금 기본 루프 + 기존 CSS 반응(하트·별·점프·발그레)만 보이고 행동 영상은 나오지 않는다.
+- 실제 Gemini API 키로 실제 서버에서 `tools`/functionCalling 호출이 되는지는 실기기 확인 전(테스트는 가짜 WS). `gemini-live-1`이 도구 선언을 거절하면 다음 모델(`gemini-2.5-flash-native-audio-preview-12-2025`)로 자동 폴백된다.
+- 앱 제목/홈 제목('소민이 마법 보석함')과 `manifest.webmanifest` 이름은 브랜딩으로 그대로 두었다.

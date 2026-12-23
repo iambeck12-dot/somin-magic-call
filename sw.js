@@ -1,5 +1,5 @@
 /* 소민이 마법 영상통화 — 서비스워커 (오프라인에서도 열리게) */
-const CACHE = 'somin-magic-call-v6';
+const CACHE = 'somin-magic-call-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  // 실사 캐릭터 6종: 얼굴 썸네일 + 영상통화 포스터(작은 JPEG) — 영상 mp4는 처음 재생할 때 캐시
+  // 실사 캐릭터 6종: 얼굴 썸네일 + 영상통화 포스터(작은 JPEG) + 기본 루프 영상 6종
   './assets/thumb-ruby.jpg',
   './assets/thumb-star.jpg',
   './assets/thumb-ribbon.jpg',
@@ -20,6 +20,14 @@ const ASSETS = [
   './assets/cat.jpg',
   './assets/dog.jpg',
   './assets/rabbit.jpg',
+  './assets/ruby.mp4',
+  './assets/star.mp4',
+  './assets/ribbon.mp4',
+  './assets/cat.mp4',
+  './assets/dog.mp4',
+  './assets/rabbit.mp4',
+  './assets/moods-manifest.json',
+  // 행동·표정 영상 48개(assets/{char}-{mood}.mp4)는 처음 재생할 때 런타임 캐시에 저장
   'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'
 ];
 

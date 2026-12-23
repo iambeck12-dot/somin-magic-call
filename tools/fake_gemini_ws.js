@@ -10,6 +10,8 @@
     connections: [],
     setups: [],
     clientTexts: [],
+    toolResponses: [],
+    toolCalls: [],
     audioChunks: 0,
     lastSetup: null,
     ws: null,
@@ -84,18 +86,28 @@
         const parts = (msg.clientContent.turns || []).map(t => (t.parts || []).map(p => p.text || '').join(' '));
         const text = parts.join(' ');
         G.clientTexts.push(text);
-        if (text.indexOf('[통화 시작]') >= 0) this._replyText('소민아! 안녕! 오늘도 만나서 반가워요.');
-        else if (text.indexOf('[버튼: 하트]') >= 0) this._replyText('하트 받았어요! 와, 고마워 소민아!');
-        else if (text.indexOf('[버튼: 딸기]') >= 0) this._replyText('와! 딸기 고마워 소민아~');
+        if (text.indexOf('[통화 시작]') >= 0) this._replyText('안녕! 나는 요정이야. 너는 이름이 뭐야?');
+        else if (text.indexOf('[버튼: 하트]') >= 0) this._replyText('하트 받았어요! 와, 고마워!');
+        else if (text.indexOf('[버튼: 딸기]') >= 0) this._replyText('와! 딸기 고마워~ 냠냠!');
         else if (text.indexOf('[버튼: 춤]') >= 0) this._replyText('좋아요! 같이 춤춰 볼까요?');
         else if (text.indexOf('[버튼: 왕관]') >= 0) this._replyText('반짝반짝 왕관이 나타났어요!');
         else if (text.indexOf('[버튼: 고양이 귀]') >= 0) this._replyText('야옹! 고양이 귀가 생겼어요!');
-        else if (text.indexOf('[버튼: 응]') >= 0) this._replyText('응! 소민이 마음이 참 좋아요!');
-        else if (text.indexOf('[버튼: 아니]') >= 0) this._replyText('괜찮아요, 소민아! 다른 놀이를 해 볼까요?');
-        else if (text.indexOf('[터치: 머리]') >= 0) this._replyText('소민이가 내 머리 쓰다듬어 줬네! 기분 좋아~');
-        else if (text.indexOf('[터치: 볼]') >= 0) this._replyText('꺄아! 볼이 간질간질하냥!');
+        else if (text.indexOf('[버튼: 응]') >= 0) this._replyText('응! 네 마음이 참 좋아요!');
+        else if (text.indexOf('[버튼: 아니]') >= 0) this._replyText('괜찮아요! 다른 놀이를 해 볼까요?');
+        else if (text.indexOf('[터치: 머리]') >= 0) this._replyText('머리 쓰다듬어 줬네! 기분 좋아~');
+        else if (text.indexOf('[터치: 코]') >= 0) this._replyText('에취! 코가 간질간질해!');
+        else if (text.indexOf('[터치: 볼]') >= 0) this._replyText('꺄아! 볼이 간질간질해!');
         else if (text.indexOf('[터치: 배]') >= 0) this._replyText('까르르! 배가 통통 튀어!');
-        else this._replyText('그렇구나, 소민아!');
+        else this._replyText('그렇구나!');
+        return;
+      }
+      if (msg.toolResponse) {
+        const rs = msg.toolResponse.functionResponses || [];
+        G.toolResponses.push(rs);
+        const nameResp = rs.find(r => r.name === 'set_caller_name');
+        if (nameResp && nameResp.response && nameResp.response.ok) {
+          this._replyText('좋아, ' + nameResp.response.callAs + '! 만나서 반가워.');
+        }
         return;
       }
       if (msg.realtimeInput && msg.realtimeInput.audio) {
@@ -144,5 +156,17 @@
   window.__geminiGoAway = function () {
     const ws = G.ws; if (!ws) return;
     ws._emit({ goAway: { timeLeft: '30s' } });
+  };
+  /* 도구 호출 흉내: functionCalls 배열을 그대로 서버 toolCall로 보낸다 */
+  window.__geminiToolCall = function (calls) {
+    const ws = G.ws; if (!ws) return;
+    G.toolCalls.push(calls);
+    ws._emit({ toolCall: { functionCalls: calls } });
+  };
+  window.__geminiExpr = function (expr) {
+    window.__geminiToolCall([{ id: 'fc-expr-' + Date.now(), name: 'set_expression', args: { expression: expr } }]);
+  };
+  window.__geminiSetName = function (name) {
+    window.__geminiToolCall([{ id: 'fc-name-' + Date.now(), name: 'set_caller_name', args: { name: name } }]);
   };
 })();
