@@ -191,6 +191,7 @@ button{ font-family:inherit; }
 .waiting-code{ font-size:44px; font-weight:700; letter-spacing:8px; color:#FF4D94; line-height:1.1; }
 .waiting h2{ margin:0; font-size:19px; font-weight:700; }
 .waiting p{ margin:0; font-size:13px; line-height:1.45; color:#AD5C8A; }
+#callStatus.weak{ background:#FFD166; color:#7A3E00; }
 .wait-status{ font-size:13px; color:var(--text); font-weight:700; min-height:18px; }
 
 /* ============ 실시간 통화 ============ */
@@ -1417,6 +1418,7 @@ function showScreen(name){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const el = $(name); if(el) el.classList.add('active');
   state.screen = name;
+  keepAwake();
 }
 let toastTimer = null;
 function toast(msg){
@@ -1946,7 +1948,7 @@ function openSolo(key){
   state.solo.connectTimer = setTimeout(() => {
     if(state.solo.fairy !== key) return;
     if(hasAiKey()){ startAiCall(key); }
-    else { setExpr('smile'); soloSay('greet'); startIdle(); }
+    else { setExpr('smile'); sayIntro(key, $('soloBubble')); startIdle(); }
   }, 1350);
 }
 function startIdle(){
@@ -1990,6 +1992,13 @@ function pickAndSay(pool, key, bubbleEl){
   if(bubbleEl) bubbleEl.textContent = line;
   speak(line);
   return line;
+}
+/* 첫인사: 언제나 이름을 말하며 인사한다 */
+function sayIntro(key, bubbleEl){
+  const line = ((DIALOGUES[key] || DIALOGUES.ruby).greet || [])[0]; if(!line) return;
+  state.solo.last.greet = line;
+  if(bubbleEl) bubbleEl.textContent = line;
+  speak(line);
 }
 function soloSay(cat, sub){
   if(aiActive()) return;
@@ -2431,7 +2440,7 @@ function attachVideo(id, stream){
   const v = $(id); if(!v) return;
   if(v.srcObject !== stream){
     v.srcObject = stream || null;
-    if(stream){ try{ v.play().catch(() => {}); }catch(e){} }
+    if(stream){ try{ v.play().catch(e => { if(e && e.name === 'NotAllowedError' && /^remote/.test(id)) toast('화면을 한 번 톡 누르면 상대 소리가 나와요'); }); }catch(e){} }
   }
 }
 function applyStreams(){
@@ -2455,16 +2464,19 @@ function applyStreams(){
   ['localWrapA','localWrapB'].forEach(id => { const el = $(id); if(el) el.classList.toggle('no-cam', !camOk); });
 }
 
-function cleanupRealtime(stopMedia){
+function cleanupRealtime(stopMedia, gentle){
   state.rtSeq = (state.rtSeq || 0) + 1;   // 진행 중이던 카메라 준비를 무효로
-  clearTimeout(state.sigTimer);
-  state.connected = false;
-  clearTimeout(state.connectWatch);
+  clearInterval(state.linkTimer); clearTimeout(state.redial);
+  state.connected = false; state.lost = 0; state.badSince = 0; state.dials = 0; state.dialAt = 0; state.sigOpened = false; state.sigTries = 0; state.sigAt = 0; state.roomMissing = false;
+  setLinkStatus('');
   const conn = state.conn, call = state.call, peer = state.peer;
   state.conn = null; state.call = null; state.peer = null;
-  try{ if(conn) conn.close(); }catch(e){}
-  try{ if(call) call.close(); }catch(e){}
-  try{ if(peer) peer.destroy(); }catch(e){}
+  const shut = () => {
+    try{ if(conn) conn.close(); }catch(e){}
+    try{ if(call) call.close(); }catch(e){}
+    try{ if(peer) peer.destroy(); }catch(e){}
+  };
+  if(gentle) setTimeout(shut, 400); else shut();      // '끊었어요' 인사가 상대에게 도착할 시간을 준다
   if(stopMedia){
     stopStream(state.localStream); state.localStream = null;
     stopStream(state.remoteStream); state.remoteStream = null;
@@ -2480,14 +2492,45 @@ function cleanupRealtime(stopMedia){
 }
 
 function bindConn(conn){
-  conn.on('open', () => { onConnected(); });
-  conn.on('data', (raw) => onData(raw));
-  conn.on('close', () => onPeerClosed());
+  const old = state.conn; state.conn = conn;
+  if(old && old !== conn){ try{ old.close(); }catch(e){} }
+  conn.on('open', () => { if(conn === state.conn) onConnected(); });
+  conn.on('data', (raw) => { if(conn === state.conn) onData(raw); });
+  conn.on('close', () => { if(conn === state.conn) onLinkLost(); });
   conn.on('error', () => {});
 }
+function bindCall(call){
+  const old = state.call; state.call = call;
+  if(old && old !== call){ try{ old.close(); }catch(e){} }
+  call.on('stream', (remote) => { if(call !== state.call) return; state.remoteStream = remote; applyStreams(); });
+  call.on('close', () => { if(call === state.call) onLinkLost(); });
+  call.on('error', () => {});
+}
+function dropLink(){
+  const conn = state.conn, call = state.call; state.conn = null; state.call = null;
+  try{ if(conn) conn.close(); }catch(e){}
+  try{ if(call) call.close(); }catch(e){}
+}
+function setLinkStatus(text){
+  const el = $('callStatus'); if(el){ el.textContent = text || '연결됨'; el.classList.toggle('weak', !!text); }
+  const rf = $('remoteFallback');
+  if(rf){
+    rf.textContent = text ? '📡 연결이 잠깐 끊겼어요. 다시 잇는 중이에요…' : '🧚 상대 화면을 기다리는 중…';
+    if(text) rf.style.display = 'flex'; else if(state.remoteStream) rf.style.display = 'none';
+  }
+}
 function onConnected(){
-  if(state.connected) return;
-  state.connected = true;
+  if(state.connected){
+    if(!state.lost) return;
+    state.lost = 0; state.badSince = 0; state.dials = 0;     // 끊겼다가 다시 이어짐
+    setLinkStatus('');
+    if(state.role === 'caller') send({ type:'mode', mode: state.mode });
+    if(wear.local.kind) send({ type:'overlay', kind: wear.local.kind, on: true });
+    toast('다시 연결됐어요!');
+    return;
+  }
+  state.connected = true; state.lost = 0; state.badSince = 0; state.dials = 0;
+  setLinkStatus('');
   $('waiting').classList.remove('show');
   showScreen('call');
   state.mode = 'A';
@@ -2496,117 +2539,169 @@ function onConnected(){
   sfx('magic'); vibrate(40);
   loadFaceDetector();                          // 귀·왕관을 누르면 바로 따라가도록 미리 준비
 }
-function onPeerClosed(){
-  if(!state.connected) return;
-  toast('상대가 연결을 끊었어요');
-  cleanupRealtime(true);
-  showScreen('home');
+/* 인사 없이 끊김(와이파이↔LTE 전환, 다른 앱에 다녀옴 등): 통화 화면을 유지한 채 60초 동안 다시 잇는다 */
+const LINK_GIVEUP_MS = 60000, LINK_BAD_MS = 6000, DIAL_EVERY_MS = 12000;
+function onLinkLost(){
+  if(!state.connected || state.lost) return;
+  state.lost = Date.now(); state.dialAt = 0;
+  setLinkStatus('다시 연결 중…');
+  linkTick();
+}
+function linkIce(){
+  return [state.call, state.conn].map(x => { try{ return x && x.peerConnection ? x.peerConnection.iceConnectionState : ''; }catch(e){ return ''; } });
+}
+/* 1초마다: 안내 서버에 붙어 있는지, 두 폰이 이어져 있는지 살핀다 */
+function linkTick(){
+  const now = Date.now(), p = state.peer;
+  if(p && now - state.sigAt > 2500){
+    if(p.destroyed){ state.sigAt = now; openPeer(); }
+    else if(p.disconnected){ state.sigAt = now; try{ p.reconnect(); }catch(e){} }
+  }
+  if(state.connected && !state.lost){
+    const ice = linkIce(), bad = ice.some(v => v === 'disconnected' || v === 'failed' || v === 'closed');
+    if(!bad){ if(state.badSince){ state.badSince = 0; setLinkStatus(''); } return; }
+    if(!state.badSince){ state.badSince = now; return; }
+    if(now - state.badSince > 1500) setLinkStatus('연결이 약해요…');
+    if(now - state.badSince > LINK_BAD_MS || ice.indexOf('failed') >= 0) onLinkLost();
+    return;
+  }
+  if(state.lost && now - state.lost > LINK_GIVEUP_MS){
+    toast('상대와 연결이 끊어졌어요');
+    cleanupRealtime(true); showScreen('home');
+    return;
+  }
+  if(state.role === 'caller' && now - state.dialAt > DIAL_EVERY_MS) dial();
+}
+function startLinkWatch(){ clearInterval(state.linkTimer); state.linkTimer = setInterval(linkTick, 1000); }
+/* 부모 폰 → 아이 폰으로 전화 걸기(안 되면 12초마다 다시) */
+function dial(){
+  clearTimeout(state.redial);
+  const peer = state.peer;
+  if(state.role !== 'caller' || !peer || peer.destroyed || peer.disconnected || !state.sigOpened || (state.connected && !state.lost)) return;
+  state.dialAt = Date.now(); state.dials = (state.dials || 0) + 1;
+  if(!state.connected){
+    if(state.roomMissing) setWaitStatus('아이 폰이 방을 열면 저절로 연결돼요. 오래 걸리면 방 번호와 가족 열쇠가 같은지 봐 주세요.');
+    else if(state.dials >= 4) setWaitStatus('두 폰의 인터넷이 서로 막혀 있는 것 같아요. 두 폰을 같은 와이파이에 연결해 보세요. 계속 시도할게요.');
+    else setWaitStatus(state.dials > 1 ? '다시 거는 중… 잠시만 기다려 주세요!' : '연결 중… 잠시만 기다려 주세요!');
+  }
+  state.roomMissing = false;
+  dropLink();
+  try{
+    const id = peerIdFor(state.room);
+    const call = peer.call(id, state.localStream || new MediaStream()); if(call) bindCall(call);
+    const conn = peer.connect(id, { reliable: true }); if(conn) bindConn(conn);
+  }catch(e){}
 }
 function handlePeerError(err){
   const type = err && err.type;
-  if(state.connected){
-    // 통화는 두 폰이 직접 이어져 있으므로 안내 서버가 끊겨도 유지하고, 조용히 다시 붙는다
-    console.warn('[peer error during call]', type);
-    clearTimeout(state.sigTimer);
-    state.sigTimer = setTimeout(() => {
-      const p = state.peer;
-      try{ if(state.connected && p && p.disconnected && !p.destroyed) p.reconnect(); }catch(e){}
-    }, 5000);
+  if(type === 'peer-unavailable'){                       // 아이 폰이 아직(또는 잠깐) 없음 → 3초 뒤 다시
+    if(state.role !== 'caller' || (state.connected && !state.lost)) return;
+    state.roomMissing = true;
+    if(!state.connected) setWaitStatus('아이 폰이 방을 열면 저절로 연결돼요. 오래 걸리면 방 번호와 가족 열쇠가 같은지 봐 주세요.');
+    clearTimeout(state.redial); state.redial = setTimeout(dial, 3000);
+    return;
+  }
+  const net = type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'socket-closed';
+  if(state.connected || (state.sigOpened && (net || type === 'unavailable-id'))){
+    // 통화는 두 폰이 직접 이어져 있으므로 안내 서버가 끊겨도 유지한다. 다시 붙는 일은 linkTick이 맡는다
+    console.warn('[peer error]', type);
+    if(!state.connected) setWaitStatus('인터넷이 잠깐 끊겼어요. 다시 연결하는 중…');
     return;
   }
   if(type === 'unavailable-id'){
     toast('이미 쓰고 있는 방 번호예요. 다른 번호를 눌러 주세요.');
     cleanupRealtime(true); showWaiting(false);
-  } else if(type === 'peer-unavailable'){
-    toast('그 방 번호를 찾을 수 없어요. 아이 폰에서 방을 먼저 만들거나 가족 열쇠가 같은지 확인해 주세요.');
-    cleanupRealtime(true); showWaiting(false);
-  } else if(type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'socket-closed'){
+  } else if(net){
+    state.sigTries = (state.sigTries || 0) + 1;
+    if(state.sigTries < 4){ setWaitStatus('연결 서버를 다시 부르는 중…'); return; }
     toast('연결 서버에 문제가 있어요. 인터넷을 확인하고 다시 시도해 주세요.');
     cleanupRealtime(true); showWaiting(false);
   } else {
     console.warn('[peer error]', type, err && err.message);
   }
 }
-
-async function hostRoom(){
-  if(state.connected) return;
-  if(!/^\d{4}$/.test(state.room)){ toast('4자리 방 번호를 눌러 주세요'); return; }
-  if(typeof window.Peer !== 'function'){ toast('통화 부품을 불러오는 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
-  cleanupRealtime(true);
-  state.role = 'host';
-  showWaiting(true, '아빠·엄마를 기다리는 중…', '방 번호를 아빠·엄마 폰에 입력하거나<br>초대 링크를 보내 주세요.');
-  setWaitStatus('카메라와 마이크를 준비하는 중…');
-  getAC();
-  const seq = state.rtSeq;
-  const stream = await prepareLocalStream();
-  if(seq !== state.rtSeq){ stopStream(stream); return; }   // 준비 중에 취소함
-  state.localStream = stream; applyStreams();
-  const peer = new window.Peer(peerIdFor(state.room), PEER_OPTIONS);
+/* 안내 서버에 접속(방 만들기·전화 걸기 공통). 연결이 완전히 닫히면 linkTick이 다시 부른다 */
+function openPeer(){
+  const host = state.role === 'host';
+  const peer = host ? new window.Peer(peerIdFor(state.room), PEER_OPTIONS) : new window.Peer(PEER_OPTIONS);
   state.peer = peer;
   peer.on('open', () => {
-    if(state.role !== 'host') return;
-    setWaitStatus('준비 완료! 아빠·엄마가 연결하기를 누르면 시작돼요.');
+    if(state.peer !== peer) return;
+    state.sigOpened = true; state.sigTries = 0;
+    if(host){ if(!state.connected) setWaitStatus('준비 완료! 아빠·엄마가 연결하기를 누르면 시작돼요.'); }
+    else if(!state.connected || state.lost) dial();
   });
-  peer.on('call', (call) => {
-    if(state.role !== 'host'){ try{ call.close(); }catch(e){} return; }
-    if(state.connected && state.conn && call.peer !== state.conn.peer){ try{ call.close(); }catch(e){} return; }   // 통화 중 다른 사람 난입 방지
-    state.call = call;
-    try{ call.answer(state.localStream || new MediaStream()); }catch(e){}
-    call.on('stream', (remote) => { state.remoteStream = remote; applyStreams(); });
-    call.on('close', () => onPeerClosed());
-    call.on('error', () => {});
-  });
-  peer.on('connection', (conn) => {
-    if(state.role !== 'host'){ try{ conn.close(); }catch(e){} return; }
-    if(state.conn){ try{ conn.close(); }catch(e){} return; }
-    state.conn = conn; bindConn(conn);
-  });
-  peer.on('error', (err) => handlePeerError(err));
+  if(host){
+    // 통화 중에는 지금 상대만 다시 들어올 수 있다(다른 사람 난입 방지)
+    const stranger = (x) => state.peer !== peer || (state.connected && !state.lost && state.conn && x.peer !== state.conn.peer);
+    peer.on('call', (call) => {
+      if(stranger(call)){ try{ call.close(); }catch(e){} return; }
+      bindCall(call);
+      if(!state.connected) setWaitStatus('아빠·엄마가 들어오고 있어요…');
+      try{ call.answer(state.localStream || new MediaStream()); }catch(e){}
+    });
+    peer.on('connection', (conn) => {
+      if(stranger(conn)){ try{ conn.close(); }catch(e){} return; }
+      bindConn(conn);
+    });
+  }
+  peer.on('error', (err) => { if(state.peer === peer) handlePeerError(err); });
 }
-
-async function joinRoom(){
+async function startRealtime(role){
   if(state.connected) return;
   if(!/^\d{4}$/.test(state.room)){ toast('4자리 방 번호를 눌러 주세요'); return; }
   if(typeof window.Peer !== 'function'){ toast('통화 부품을 불러오는 중이에요. 잠시 후 다시 시도해 주세요.'); return; }
   cleanupRealtime(true);
-  state.role = 'caller';
-  showWaiting(true, '연결하는 중…', '아이 폰의 방 번호 <b>' + state.room + '</b> 으로 연결하고 있어요.');
+  state.role = role;
+  if(role === 'host') showWaiting(true, '아빠·엄마를 기다리는 중…', '방 번호를 아빠·엄마 폰에 입력하거나<br>초대 링크를 보내 주세요.');
+  else showWaiting(true, '연결하는 중…', '아이 폰의 방 번호 <b>' + state.room + '</b> 으로 연결하고 있어요.');
   setWaitStatus('카메라와 마이크를 준비하는 중…');
   getAC();
   const seq = state.rtSeq;
   const stream = await prepareLocalStream();
   if(seq !== state.rtSeq){ stopStream(stream); return; }   // 준비 중에 취소함
   state.localStream = stream; applyStreams();
-  const peer = new window.Peer(PEER_OPTIONS);
-  state.peer = peer;
-  peer.on('open', () => {
-    if(state.role !== 'caller') return;
-    setWaitStatus('연결 중… 잠시만 기다려 주세요!');
-    try{
-      const call = peer.call(peerIdFor(state.room), state.localStream || new MediaStream());
-      if(call){
-        state.call = call;
-        call.on('stream', (remote) => { state.remoteStream = remote; applyStreams(); });
-        call.on('close', () => onPeerClosed());
-        call.on('error', () => {});
-      }
-      const conn = peer.connect(peerIdFor(state.room), { reliable: true });
-      state.conn = conn; bindConn(conn);
-      clearTimeout(state.connectWatch);
-      state.connectWatch = setTimeout(() => {
-        if(!state.connected && state.role === 'caller'){
-          setWaitStatus('아직 연결 중이에요… 두 폰이 같은 와이파이에 있는지, 방 번호와 가족 열쇠가 같은지 확인해 주세요.');
-        }
-      }, 15000);
-    }catch(e){ toast('연결에 실패했어요. 다시 시도해 주세요.'); cleanupRealtime(true); showWaiting(false); }
-  });
-  peer.on('error', (err) => handlePeerError(err));
+  setWaitStatus('연결 서버에 접속하는 중…');
+  openPeer();
+  startLinkWatch();
+}
+function hostRoom(){ return startRealtime('host'); }
+function joinRoom(){ return startRealtime('caller'); }
+/* 다른 앱(카카오톡 등)에 다녀왔을 때: 방을 되살리고, 폰이 거둬 간 카메라·마이크를 다시 켠다 */
+async function resumeRealtime(hiddenMs){
+  const p = state.peer; if(!p) return;
+  if(!state.connected && hiddenMs > 8000 && state.sigOpened && !p.destroyed && !p.disconnected){ try{ p.disconnect(); }catch(e){} }
+  state.sigAt = 0; linkTick();
+  const cur = state.localStream;
+  if(!cur || !cur.getTracks().some(t => t.readyState === 'ended')) return;
+  const seq = state.rtSeq;
+  let fresh = null;
+  try{ fresh = await navigator.mediaDevices.getUserMedia({ video: cur.getVideoTracks().length ? { facingMode:'user' } : false, audio: cur.getAudioTracks().length > 0 }); }catch(e){ return; }
+  if(seq !== state.rtSeq){ stopStream(fresh); return; }
+  stopStream(cur); state.localStream = fresh;
+  try{
+    const pc = state.call && state.call.peerConnection;
+    if(pc) pc.getSenders().forEach(sd => { const t = sd.track && fresh.getTracks().find(x => x.kind === sd.track.kind); if(t) sd.replaceTrack(t).catch(() => {}); });
+  }catch(e){}
+  ['localA','localBchild'].forEach(id => { const v = $(id); if(v && v.srcObject) attachVideo(id, fresh); });
+}
+/* 통화·놀이 중에는 화면이 저절로 꺼지지 않게 한다 */
+let awake = null;
+async function keepAwake(){
+  const want = state.screen !== 'home' && !document.hidden;
+  try{
+    if(!want){ const a = awake; awake = null; if(a) await a.release(); return; }
+    if(awake || !navigator.wakeLock) return;
+    const a = await navigator.wakeLock.request('screen');
+    if(state.screen === 'home'){ a.release(); return; }
+    awake = a; a.addEventListener('release', () => { if(awake === a) awake = null; });
+  }catch(e){}
 }
 
 function endRealtime(notifyPeer){
   if(notifyPeer) send({ type:'bye' });
   const wasConnected = state.connected;
-  cleanupRealtime(true);
+  cleanupRealtime(true, notifyPeer);
   $('waiting').classList.remove('show');
   stopSpeak();
   showScreen('home');
@@ -2630,7 +2725,7 @@ function setCallMode(mode, broadcast){
     if(!state.bGreeted){
       state.bGreeted = true;
       $('bBubble').textContent = '아빠·엄마가 말을 걸어 주면 요정이 대신 말해 줄게요!';
-      setTimeout(() => { if(state.mode === 'B' && state.role === 'host') pickAndSay(DIALOGUES[key].greet, 'bgreet', $('bBubble')); }, 500);
+      setTimeout(() => { if(state.mode === 'B' && state.role === 'host') sayIntro(key, $('bBubble')); }, 500);
     }
   }
   if(state.mode === 'B' && state.role === 'caller'){
@@ -3158,7 +3253,9 @@ function playPcm24(b64){
   ai.nextStartTime += buf.duration / toneRate;
   ai.sources.add(node);
   node.onended = () => { ai.sources.delete(node); try{ node.disconnect(); }catch(e){} };
+  if(!ai.heard) stopSpeak();                       // 앱이 대신 인사하던 중이면 AI 목소리로 넘긴다
   ai.heard = true; ai.stalls = 0; clearTimeout(ai.replyTimer);
+  if(!ai.turnAudio){ ai.turnAudio = true; flushTools('SILENT'); }
   if(ctx.state !== 'running' && !ai.tapHint){
     ai.tapHint = true;
     setTimeout(() => { if(ai.active && ctx.state !== 'running' && !document.hidden) toast('화면을 한 번 톡 누르면 목소리가 나와요'); ai.tapHint = false; }, 1200);
@@ -3219,7 +3316,7 @@ function startAiSocket(fairyKey, handle){
   ws.binaryType = 'arraybuffer';
   const old = ai.ws;
   const myToken = ++ai.token;
-  ai.ws = ws; ai.setupDone = false;
+  ai.ws = ws; ai.setupDone = false; ai.toolQ = []; ai.turnAudio = false;
   if(old){ try{ old.onopen = old.onmessage = old.onclose = old.onerror = null; old.close(1000); }catch(e){} }
   clearTimeout(ai.setupTimer);
   ai.setupTimer = setTimeout(() => {
@@ -3254,7 +3351,7 @@ function onAiMessage(msg, token){
     if(!ai.greeted){
       ai.greeted = true;
       setAiState('thinking');
-      sendAiClientText('[통화 시작] 아이가 전화를 걸었어요. 과장 없이 "안녕! 나는 ' + (ai.fairy === 'santa' ? '산타 할아버지란다. 너는 이름이 뭐니?' : (FAIRIES[ai.fairy] || FAIRIES.ruby).name + '이야. 너는 이름이 뭐야?') + '"처럼 가볍고 짧게 인사하며 이름을 먼저 물어봐 주세요.', true);
+      sendAiClientText('[통화 시작] 아이가 전화를 걸어 "여보세요?" 하고 말했어요. 지금 바로 소리 내어 대답하세요. 과장 없이 "안녕! 나는 ' + (ai.fairy === 'santa' ? '산타 할아버지란다. 너는 이름이 뭐니?' : (FAIRIES[ai.fairy] || FAIRIES.ruby).name + '이야. 너는 이름이 뭐야?') + '"처럼 가볍고 짧게 인사하며 이름을 먼저 물어봐 주세요.', true);
     } else {
       setAiState('listening');
     }
@@ -3306,7 +3403,7 @@ function onAiMessage(msg, token){
       const m = String(sc.inputTranscription.text).match(/(?:내|제)\s*이름(?:은|는)?\s*([가-힣A-Za-z]{1,10}?)(?:이야|야|이에요|예요|입니다|이라고|라고)?(?=$|[\s,.!?~])/);
       if(m) setNameFromHeard(m[1]);
     }
-    if(ai.state !== 'speaking') setAiState('thinking');
+    if(ai.state !== 'speaking'){ setAiState('thinking'); watchReply(''); }
   }
   if(sc.outputTranscription && sc.outputTranscription.text){
     const t = sc.outputTranscription.text;
@@ -3331,6 +3428,7 @@ function onAiMessage(msg, token){
     if(ai.state === 'speaking') scheduleListeningAfterDrain();
   }
   if(sc.turnComplete){
+    flushTools(ai.turnAudio ? 'SILENT' : 'WHEN_IDLE'); ai.turnAudio = false;
     ai.outText = ''; ai.firedMoods = {};
     if(ai.state === 'speaking') scheduleListeningAfterDrain();
     else if(ai.state === 'thinking') setAiState('listening');
@@ -3395,9 +3493,19 @@ function handleAiToolCalls(calls){
       responses.push({ id: c.id, name: nm, response: voc ? { ok: true, name: ai.callerName, callAs: voc, note: '이 통화 동안 이 이름으로 다정하게 불러 주세요.' } : { ok: false } });
     }
   }
-  if(responses.length && ai.ws && ai.ws.readyState === 1){
-    try{ ai.ws.send(JSON.stringify({ toolResponse: { functionResponses: responses } })); }catch(e){}
-  }
+  if(!responses.length) return;
+  ai.toolQ.push(...responses);
+  // 말하는 중에 도구 결과를 그냥 보내면 같은 말을 또 하거나 끊길 수 있다 → 말이 나온 차례면 조용히(SILENT) 전달
+  if(!/^gemini-live-1/.test(ai.model)) flushTools('');
+  else if(ai.turnAudio) flushTools('SILENT');
+  else { clearTimeout(ai.toolTimer); ai.toolTimer = setTimeout(() => flushTools(ai.turnAudio ? 'SILENT' : 'WHEN_IDLE'), 2500); }
+}
+function flushTools(mode){
+  clearTimeout(ai.toolTimer);
+  const q = (ai.toolQ || []).splice(0);
+  if(!q.length || !ai.ws || ai.ws.readyState !== 1) return;
+  if(!/^gemini-live-1/.test(ai.model)) mode = '';
+  try{ ai.ws.send(JSON.stringify({ toolResponse: { functionResponses: q.map(r => mode ? Object.assign({ scheduling: mode }, r) : r) } })); }catch(e){}
 }
 function onAiClosed(ev, token){
   if(token !== ai.token) return;
@@ -3426,7 +3534,8 @@ function handleAiConnectFail(reason){
   clearTimeout(ai.setupTimer);
   clearTimeout(ai.replyTimer);
   if(!ai.heard && ai.modelIdx + 1 < AI_MODELS.length){
-    ai.modelIdx++; ai.greeted = false; ai.stalls = 0; ai.handle = null;
+    ai.modelIdx++; ai.greeted = !!ai.introduced; ai.stalls = 0; ai.handle = null;
+    if(ai.introduced){ ai.micOpen = true; if(ai.lastText && ai.lastText.indexOf('[통화 시작]') < 0) ai.pendingMsgs.push(ai.lastText); }
     if(startAiSocket(ai.fairy, null)) return;
   }
   aiFallback('요정 목소리를 연결하지 못해서 버튼 놀이로 할게요');
@@ -3435,19 +3544,24 @@ function handleAiConnectFail(reason){
 function watchReply(text){
   ai.lastText = text;
   clearTimeout(ai.replyTimer);
-  ai.replyTimer = setTimeout(onReplyStall, ai.heard ? 9000 : 6000);
+  ai.replyTimer = setTimeout(onReplyStall, ai.heard ? 9000 : (ai.introduced ? 7000 : 4000));
 }
 function onReplyStall(){
   if(!ai.active || ai.ending || ai.legacy) return;
   if(document.hidden){ watchReply(ai.lastText); return; }
-  ai.stalls++;
   if(!ai.heard){
-    if(ai.stalls === 1 && ai.modelIdx === 0) sendAiClientText(ai.lastText, true);
-    else handleAiConnectFail('silent');
+    if(!ai.introduced){
+      ai.introduced = true;
+      sayIntro(ai.fairy, $('soloBubble'));
+      setAiState('listening');
+      const tk = ai.token;                                    // 기기 목소리가 마이크로 되돌아가지 않게 말이 끝난 뒤 듣기 시작
+      setTimeout(() => { if(ai.active && ai.token === tk) ai.micOpen = true; }, 4500);
+    } else handleAiConnectFail('silent');
     return;
   }
-  setAiState('listening');
-  if(ai.stalls >= 2){ ai.stalls = 0; ai.handle = null; if(!startAiSocket(ai.fairy, null)) aiFallback('요정 목소리가 잠시 쉬어요. 버튼 놀이로 할게요'); }
+  if(ai.state === 'thinking') setAiState('listening');
+  if(!ai.lastText) return;                                    // 아이 혼잣말에는 대답하지 않을 수도 있다
+  if(++ai.stalls >= 2){ ai.stalls = 0; ai.handle = null; if(!startAiSocket(ai.fairy, null)) aiFallback('요정 목소리가 잠시 쉬어요. 버튼 놀이로 할게요'); }
 }
 function sendAiClientText(text, interrupt){
   if(!ai.active || ai.legacy) return false;
@@ -3481,7 +3595,7 @@ async function startAiCall(key){
   stopSpeak();
   ai.active = true; ai.ending = false; ai.legacy = false; ai.fairy = key; ai.state = 'connecting';
   ai.modelIdx = 0; ai.handle = null; ai.resumeTries = 0; ai.everConnected = false; ai.outText = ''; ai.pendingMsgs = []; ai.greeted = false;
-  ai.heard = false; ai.micOpen = false; ai.stalls = 0; ai.lastText = '';
+  ai.heard = false; ai.introduced = false; ai.turnAudio = false; ai.toolQ = []; ai.micOpen = false; ai.stalls = 0; ai.lastText = '';
   ai.callerName = ''; ai.firedMoods = {}; stage.callerName = '';
   ai.setupDone = false;
   clearTimeout(ai.reconnectTimer); ai.reconnectTimer = null;
@@ -3534,11 +3648,12 @@ function stopAiCall(){
 }
 function aiFallback(message){
   const fairyKey = ai.fairy || state.solo.fairy;
+  const met = ai.heard || ai.introduced;           // 이미 인사했으면 이름 인사를 되풀이하지 않는다
   if(message) toast(message);
   stopAiCall();
   if(state.solo.fairy && fairyKey){
     ai.legacy = true;
-    setTimeout(() => { if(state.solo.fairy === fairyKey){ setExpr('smile'); soloSay('greet'); } }, 260);
+    setTimeout(() => { if(state.solo.fairy === fairyKey){ setExpr('smile'); if(met) soloSay('greet'); else sayIntro(fairyKey, $('soloBubble')); } }, 260);
     startIdle();
   }
 }
@@ -3811,7 +3926,7 @@ function bindEvents(){
     });
     ensureCharPlaying();
   };
-  document.addEventListener('touchstart', tryPlayAll, { passive:true });
+  document.addEventListener('touchend', tryPlayAll, { passive:true });
   document.addEventListener('click', tryPlayAll);
 }
 
@@ -3848,7 +3963,12 @@ function init(){
     window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
   }
   // 앱이 다시 보일 때 캐릭터 영상이 멈춰 있으면 다시 재생
-  document.addEventListener('visibilitychange', () => { if(!document.hidden) ensureCharPlaying(); else resetTouch(); setAiHidden(document.hidden); });
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) ensureCharPlaying(); else resetTouch(); setAiHidden(document.hidden);
+    if(document.hidden) state.hiddenAt = Date.now(); else resumeRealtime(Date.now() - (state.hiddenAt || Date.now()));
+    keepAwake();
+  });
+  window.addEventListener('online', () => { state.sigAt = 0; if(state.peer) linkTick(); });
+  window.addEventListener('pagehide', (e) => { if(!e.persisted) send({ type:'bye' }); });   // 앱을 닫으면 상대에게 바로 알림
 }
 
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

@@ -9,7 +9,7 @@
 - **GitHub 저장소**: `https://github.com/iambeck12-dot/somin-magic-call`
 - **기본 브랜치**: `main` (푸시 시 GitHub Pages 자동 배포)
 - **배포 주소**: `https://iambeck12-dot.github.io/somin-magic-call/`
-- **최신 상태**: 서비스워커 `v12` (`somin-magic-call-v12`)
+- **최신 상태**: 서비스워커 `v13` (`somin-magic-call-v13`)
 - **아키텍처**: 백엔드 없는 순수 정적 PWA (`index.html` 단일 파일 앱 + `sw.js` + `assets/`)
 
 ```bash
@@ -22,7 +22,7 @@ cd somin-magic-call
 ## 2. 디렉토리 및 주요 파일 구조
 
 - `index.html` — 전체 UI, CSS 애니메이션, 캐릭터 정의, 시스템 프롬프트, 터치/행동 영상 전환, Gemini Live WebSocket, PeerJS WebRTC 로직 포함
-- `sw.js` — 오프라인·런타임 캐시 관리용 서비스워커 (`const CACHE = 'somin-magic-call-v12'`)
+- `sw.js` — 오프라인·런타임 캐시 관리용 서비스워커 (`const CACHE = 'somin-magic-call-v13'`)
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — PWA 홈 화면 설치용 매니페스트 및 아이콘
 - `assets/` — 실사 미디어 에셋
   - 썸네일(홈 원형 버튼): `thumb-{char}.jpg` (360×360)
@@ -37,7 +37,7 @@ cd somin-magic-call
 
 ---
 
-## 3. 현재 구현된 기능 (v12 기준)
+## 3. 현재 구현된 기능 (v13 기준)
 
 ### 3-1. 캐릭터 & 테마 (3테마 · 7종)
 - **🧚 요정**: `ruby` (루비핑), `star` (별콩이), `ribbon` (리보미)
@@ -76,7 +76,9 @@ cd somin-magic-call
 - **모델 fallback**: `gemini-live-1` 우선 → 실패 시 `gemini-2.5-flash-native-audio-preview-12-2025`
 - **캐릭터 보이스**: `ruby` Sulafat · `star` Leda · `ribbon` Achernar · `cat` Leda · `dog` Sulafat · `rabbit` Achernar · `santa` Algenib(나이 든 저음, 재생 ×0.95, 전용 규칙 `AI_VOICE_RULES_SANTA`)
 - **오디오 파이프라인**: 16kHz PCM 마이크 입력 → 24kHz PCM 재생 (`localStorage 'somin.voiceTone2'`에 따라 다정하게 ×1.00(기본) / 귀엽게 ×1.04 / 밝은 요정 ×1.08). **배속을 더 올리지 말 것**: 예전 ×1.22가 아이에게 무섭게 들렸음. 말투는 `AI_VOICE_RULES`에서 지시
-- **침묵 방지**(v11): 말을 건넨 뒤 목소리가 안 오면 `watchReply`가 다시 말 걸기 → 다음 모델 → 기기 목소리 순으로 전환. 첫인사가 끝날 때까지 마이크 소리를 보내지 않음(`ai.micOpen`)
+- **첫인사 보장**(v13): 첫마디는 항상 `greet[0]`("안녕! 나는 OO이야. 너는 이름이 뭐야?", `sayIntro`). AI 연결 중 4초 동안 목소리가 없으면 앱이 기기 목소리로 먼저 인사하고(`ai.introduced`) 계속 듣는다. `gemini-live-1`은 스스로 판단해 대답하지 않을 수 있음
+- **침묵 방지**: 그 뒤에도 말을 건넸는데 조용하면 `onReplyStall` → 다음 모델 → 기기 목소리. 첫인사가 끝날 때까지 마이크 소리를 보내지 않음(`ai.micOpen`)
+- **도구 결과 전달**(v13): `gemini-live-1`은 도구가 비동기라 `scheduling`을 붙여 보냄. 말한 차례면 `SILENT`, 말없이 도구만 부른 차례면 `WHEN_IDLE`(`flushTools`)
 - **자막 정리**(v11): `cleanCaption`이 AI 자막에서 `<ctrl46>` 같은 기계 표시, 괄호 지문, 영어 단어, 기호를 숨김(아이 이름과 짧은 대문자 말은 유지)
 - **Gemini Function Calling 도구**:
   - `set_expression(mood)`: 대화 맥락에 맞춰 캐릭터 행동 영상 즉시 전환
@@ -86,6 +88,8 @@ cd somin-magic-call
 ### 3-5. 오프라인·폴백 및 가족 영상통화
 - **폴백**: API 키가 없거나 연결이 실패하면 자동으로 Web Speech API(TTS) 기반 버튼 놀이로 전환
 - **가족 영상통화 (PeerJS WebRTC)**: 4자리 방 번호 + 6자리 가족 열쇠 해시 기반 연결
+  - **끊김 복구**(v13): `linkTick`(1초마다)이 안내 서버와 두 폰의 연결을 살핌. 대기 중 서버가 끊기면 같은 방으로 다시 접속, 통화 중 끊기면 화면을 유지한 채 60초 동안 다시 걸기(`dial`). 아빠가 먼저 걸어도 아이가 방을 열면 연결됨. 다른 앱에 다녀오면 `resumeRealtime`이 방과 카메라를 되살림. 화면 꺼짐 방지는 `keepAwake`
+  - **한계**: 중계(TURN) 서버가 없어 서로 다른 인터넷(LTE↔와이파이)에서는 연결이 막힐 수 있음. PeerJS 기본 TURN은 2026-12 현재 없어짐. 가입이 필요한 서비스를 쓰면 `PEER_OPTIONS.config.iceServers`에 추가(열쇠를 공개 저장소에 넣지 말 것)
   - **모드 A**: 일반 얼굴 영상통화 + 스티커 + 함께 그리기(DataChannel)
   - **왕관·고양이 귀**: MediaPipe 얼굴 찾기(CDN, 기기 안에서만 처리)로 얼굴 위치·기울기·크기를 따라감. 버튼을 한 번 더 누르면 벗김(`wear`, `setWear`)
   - **모드 B**: 아빠 비밀 요정 리모컨 (소민이 화면엔 요정, 아빠 화면엔 대사 버튼 22종·직접 입력)
@@ -95,7 +99,7 @@ cd somin-magic-call
 ## 4. 수정 및 배포 시 주의사항
 
 1. **서비스워커 캐시 버전 올리기 필수**
-   - `index.html`이나 `assets/`를 수정한 뒤 배포할 때는 반드시 `sw.js` 상단의 `const CACHE = 'somin-magic-call-v12';`을 `v13`, `v14` 등으로 올려야 모바일 홈 화면 PWA에 변경 사항이 반영됩니다.
+   - `index.html`이나 `assets/`를 수정한 뒤 배포할 때는 반드시 `sw.js` 상단의 `const CACHE = 'somin-magic-call-v13';`을 `v14`, `v15` 등으로 올려야 모바일 홈 화면 PWA에 변경 사항이 반영됩니다.
 2. **유지해야 할 규칙 및 제외 기능**
    - **저작권**: 공식 캐치티니핑 이미지·성우 음성은 사용하지 않고 현재 오리지널 실사 캐릭터를 유지합니다.
    - **고정 호칭 금지**: 프롬프트·대사에 특정 이름('소민이')을 고정하지 않고 `set_caller_name`으로 이름을 물어보고 인식하는 방식을 유지합니다.
