@@ -1,5 +1,5 @@
 /* 소민이 마법 영상통화 — 서비스워커 (오프라인에서도 열리게) */
-const CACHE = 'somin-magic-call-v17';
+const CACHE = 'somin-magic-call-v18';
 const ASSETS = [
   './',
   './index.html',

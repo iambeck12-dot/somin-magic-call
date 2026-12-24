@@ -5,7 +5,7 @@
 - 버튼: 하트→kiss, 딸기→yummy, 춤→laugh, 마법→peekaboo, 응→affection, 아니→pout
 - 간단 인사(이름 묻기) + 6종 고정 '소민' 제거 확인
 - Gemini Live(가짜 WS): 도구 선언(set_expression/set_caller_name), 도구 호출 → 영상·이름 저장(아/야), 응답 키워드 보조, 전사 이름 백업, [터치: 코]
-- 서비스워커 v17: 기본 6종+매니페스트 precache, 행동 영상 런타임 캐시
+- 서비스워커 v18: 기본 6종+매니페스트 precache, 행동 영상 런타임 캐시
 - 콘솔 에러 0건
 """
 import json, os, re, sys, time, threading, functools, http.server, socketserver
@@ -326,7 +326,7 @@ def main():
         report['ai_name_backup_ok'] = report['ai_name_backup'] == '서윤아'
         ctx2b.close()
 
-        # ================= D) 서비스워커 v17 =================
+        # ================= D) 서비스워커 v18 =================
         ctx3 = browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=2,
                                    is_mobile=True, has_touch=True, permissions=['camera', 'microphone'])
         p3 = ctx3.new_page()
@@ -336,14 +336,14 @@ def main():
         p3.evaluate("navigator.serviceWorker && navigator.serviceWorker.ready.then(() => true)")
         p3.wait_for_timeout(1800)
         report['sw_cache_names'] = p3.evaluate("caches.keys()")
-        report['sw_has_v17'] = 'somin-magic-call-v17' in (report['sw_cache_names'] or [])
-        urls = sw_cache_urls(p3, 'somin-magic-call-v17') or []
+        report['sw_has_v18'] = 'somin-magic-call-v18' in (report['sw_cache_names'] or [])
+        urls = sw_cache_urls(p3, 'somin-magic-call-v18') or []
         report['sw_precache_ok'] = all(any(u.endswith(s) for u in urls) for s in ['/assets/ruby.mp4', '/assets/star.mp4', '/assets/rabbit.mp4', '/assets/moods-manifest.json', '/assets/thumb-ruby.jpg'])
         p3.locator('.fairy-btn[data-fairy="ruby"]').click(); wait_base(p3); p3.wait_for_timeout(1600)
         tap(p3, 50, 25); wait_mood(p3, 'affection'); p3.wait_for_timeout(900)
-        urls2 = sw_cache_urls(p3, 'somin-magic-call-v17') or []
+        urls2 = sw_cache_urls(p3, 'somin-magic-call-v18') or []
         p3.wait_for_timeout(2500)
-        urls3 = sw_cache_urls(p3, 'somin-magic-call-v17') or []
+        urls3 = sw_cache_urls(p3, 'somin-magic-call-v18') or []
         report['sw_mood_runtime_cached'] = any(u.endswith('/assets/ruby-affection.mp4') for u in urls2) or any(u.endswith('/assets/ruby-affection.mp4') for u in urls3)
         report['sw_prefetch_all_ruby'] = sum(1 for u in urls3 if '/assets/ruby-' in u)
         ctx3.close()

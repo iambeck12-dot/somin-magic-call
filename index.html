@@ -346,6 +346,7 @@ button{ font-family:inherit; }
 .tone-btn.on{ background:linear-gradient(180deg,#FF8FC0,#FF69B4); border-color:#FF69B4; color:#fff; box-shadow:0 4px 12px rgba(255,105,180,.35); }
 .tone-btn:active{ transform:translateY(1px); }
 .dad-field{ display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:700; color:#8A2458; }
+.dad-field[hidden]{ display:none; }
 .voice-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
 .voice-grid.who{ grid-template-columns:repeat(4,1fr); }
 .voice-grid .tone-btn{ min-width:0; min-height:44px; justify-content:center; padding:6px 2px; word-break:keep-all; }
@@ -607,7 +608,12 @@ button{ font-family:inherit; }
         <div>친구 목소리 <span class="tone-hint">— 친구를 고르고 목소리를 누르면 들려줘요</span></div>
         <div class="voice-grid who" id="dadVoiceWho" role="radiogroup" aria-label="친구 고르기"></div>
         <div class="voice-grid" id="dadVoiceList" role="radiogroup" aria-label="목소리 고르기"></div>
+        <div id="dadAgeBox" class="dad-field" hidden>
+          <div>할아버지 느낌 <span class="tone-hint">— 많이일수록 느리고 낮게 떨려요</span></div>
+          <div class="voice-grid" id="dadAge" role="radiogroup" aria-label="할아버지 느낌"></div>
+        </div>
         <span id="dadVoiceMsg" class="dad-badge" aria-live="polite"></span>
+        <span class="tone-hint">처음 듣는 목소리는 무료 AI 통화 횟수를 한 번 써요</span>
       </div>
       <div class="dad-row">
         <button id="dadSave" class="big-btn pink small" type="button">💾 저장</button>
@@ -1320,6 +1326,7 @@ const FAIRY_AI_PROMPTS = {
 손주를 무릎에 앉히고 그림책을 읽어 주는 할아버지처럼 느긋하고 인자합니다.
 '~구나', '~단다', '~할까?', '~하렴'처럼 부드러운 할아버지 말투를 사용합니다. 명령하거나 다그치지 않습니다.
 나이 지긋한 할아버지입니다. 낮고 푸근한 목소리로 서두르지 않고 편안하게 말합니다.
+'허허', '아이고', '어디 보자', '그래그래', '옳지' 같은 할아버지 말을 자연스럽게 섞어 씁니다. 한 번에 하나만, 매번 쓰지는 않습니다.
 '허허' 하는 웃음은 가끔, 짧고 작게만 냅니다. 크고 긴 '호호호' 웃음은 내지 않습니다.
 
 [이름 부르기]
@@ -1408,7 +1415,7 @@ const AI_VOICE_RULES = `
 const AI_VOICE_RULES_SANTA = `
 
 [목소리 연기 규칙 — 가장 중요]
-당신은 나이 지긋하고 인자한 할아버지입니다. 낮고 푸근한 목소리로 느긋하고 편안하게 말하세요. 젊은이처럼 빠르거나 들뜬 말투는 쓰지 않습니다.
+당신은 나이 지긋하고 인자한 할아버지입니다. 낮고 푸근한 목소리로 느긋하고 편안하게 말하고, 문장과 문장 사이에는 잠깐 숨을 고르세요. 젊은이처럼 빠르거나 들뜬 말투는 쓰지 않습니다.
 목소리를 억지로 꾸미지 마세요. 일부러 쉰 소리나 떨리는 소리를 내거나 말끝을 길게 끌지 않고, 할아버지가 손주에게 이야기하듯 자연스럽게 말합니다.
 듣는 사람은 다섯 살 아이입니다. 언제나 미소 띤 따뜻한 목소리로 말하세요.
 으스스한 속삭임, 호통, 무뚝뚝한 말투, 갑자기 커지는 소리, 크고 긴 웃음소리, 괴물·악당 흉내는 절대 내지 않습니다.
@@ -1458,7 +1465,18 @@ function loadVoicePicks(){
 }
 function saveVoicePicks(o){ try{ if(Object.keys(o).length) localStorage.setItem(VOICE_PICK_STORAGE, JSON.stringify(o)); else localStorage.removeItem(VOICE_PICK_STORAGE); }catch(e){} }
 function voiceOf(key){ return loadVoicePicks()[key] || (FAIRIES[key] || FAIRIES.ruby).voice; }
-function voiceRate(key, tone){ return key === 'santa' ? .95 : clamp((VOICE_PACE[key] || 1) * ((tone || currentTone()).rate || 1), .95, 1.08); }
+/* 할아버지 느낌 (v18): AI에게 연기를 시키면 이상해지므로, 받은 목소리를 앱에서 나이 들게 다듬는다.
+   rate 느리고 낮게 · vib 음높이 떨림 · trem 세기 떨림 · rough 살짝 거친 결 · low/high 저음은 두툼하게, 고음은 부드럽게(dB) */
+const AGE_STORAGE = 'somin.santaAge';
+const AGE_LEVELS = {
+  1: { label:'조금', rate:.94, vib:.004, trem:.05, rough:.02,  low:2,   high:-2 },
+  2: { label:'보통', rate:.89, vib:.010, trem:.14, rough:.055, low:4,   high:-5 },
+  3: { label:'많이', rate:.84, vib:.015, trem:.20, rough:.08,  low:5.5, high:-7 }
+};
+function loadAge(){ try{ const n = +localStorage.getItem(AGE_STORAGE); return AGE_LEVELS[n] ? n : 2; }catch(e){ return 2; } }
+function saveAge(n){ try{ if(n === 2) localStorage.removeItem(AGE_STORAGE); else localStorage.setItem(AGE_STORAGE, String(n)); }catch(e){} }
+function ageOf(key, lv){ return key === 'santa' ? AGE_LEVELS[lv || loadAge()] : null; }
+function voiceRate(key, tone, age){ return key === 'santa' ? (age || ageOf(key)).rate : clamp((VOICE_PACE[key] || 1) * ((tone || currentTone()).rate || 1), .95, 1.08); }
 function currentTone(){ return VOICE_TONES[loadVoiceTone()] || VOICE_TONES[DEFAULT_VOICE_TONE]; }
 const AI_LIVE_WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
 /* 무료 티어에서 BidiGenerateContent로 실시간 음성 대화가 가능한 모델 후보 (2026-12 기준 공식 문서 확인) */
@@ -3834,23 +3852,41 @@ function pcmTable(){                                                     // 16�
   }
   return pcmTab = T;
 }
-function pcmPush(st, i16, rate, sr){
+function pcmPush(st, i16, rate, sr, age){
   const T = pcmTable(), step = AI_RECV_RATE * rate / sr, old = st.pcmTail || new Float32Array(7), m = old.length, n = m + i16.length;
   const s = new Float32Array(n); s.set(old); for(let i = 0; i < i16.length; i++) s[m + i] = i16[i] / 32768;
-  const p0 = st.pcmTail ? st.pcmPos : 7, cnt = Math.max(0, Math.floor((n - 9 - p0) / step) + 1), out = new Float32Array(cnt);
-  for(let j = 0; j < cnt; j++){
-    const p = p0 + j * step, i = Math.floor(p), f = (p - i) * 256, q = Math.min(255, Math.floor(f)), g = f - q, a = q * 16;
+  const out = new Float32Array(Math.max(0, Math.ceil((n - 8) / (step * .97)) + 2));
+  let p = st.pcmTail ? st.pcmPos : 7, j = 0, inc = step, amp = 1, damp = 0;
+  for(;; j++){
+    if(age && j % 16 === 0){                                             // 나이 든 목소리의 잔잔한 떨림: 16칸마다 조금씩 바꾼다
+      const x = (st.ageT = (st.ageT || 0) + 16 / sr) * 6.2832, k = Math.min(1, 4500 / sr);
+      st.ageN = (st.ageN || 0) + ((Math.random() * 2 - 1) - (st.ageN || 0)) * k;
+      inc = step * (1 + age.vib * (.65 * Math.sin(x * 4.7) + .3 * Math.sin(x * 3.1 + 1) + .35 * Math.sin(x * .43)));
+      const to = (1 - age.trem * (.5 + .5 * Math.sin(x * 4.7 + .9))) * (1 + age.rough * clamp(st.ageN * 7.8, -2.5, 2.5));
+      if(!j) amp = st.ageA || to;
+      damp = (to - amp) / 16;
+    }
+    const i = Math.floor(p); if(i + 8 >= n || j >= out.length) break;
+    const f = (p - i) * 256, q = Math.min(255, Math.floor(f)), g = f - q, a = q * 16;
     let v = 0; for(let k = 0; k < 16; k++) v += s[i - 7 + k] * (T[a + k] + (T[a + 16 + k] - T[a + k]) * g);
-    out[j] = v;
+    out[j] = v * amp; amp += damp; p += inc;
   }
-  const end = p0 + cnt * step, drop = Math.max(0, Math.min(n, Math.floor(end) - 7));
-  st.pcmTail = s.slice(drop); st.pcmPos = end - drop;
-  return out;
+  const drop = Math.max(0, Math.min(n, Math.floor(p) - 7));
+  st.pcmTail = s.slice(drop); st.pcmPos = p - drop; st.ageA = age ? amp : 0;
+  return out.subarray(0, j);
 }
-function pcmPlay(ctx, st, b64, rate, dest, flowing){
+function ageChain(ctx, dest, age){                                       // 저음은 두툼하게, 고음은 부드럽게. 갑자기 커지지 않게 눌러 준다
+  const lo = ctx.createBiquadFilter(), hi = ctx.createBiquadFilter(), g = ctx.createGain(), lim = ctx.createDynamicsCompressor();
+  lo.type = 'lowshelf'; lo.frequency.value = 260; lo.gain.value = age.low;
+  hi.type = 'highshelf'; hi.frequency.value = 2600; hi.gain.value = age.high;
+  g.gain.value = .8; lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 8; lim.attack.value = .004; lim.release.value = .12;
+  lo.connect(hi); hi.connect(g); g.connect(lim); lim.connect(dest);
+  return lo;
+}
+function pcmPlay(ctx, st, b64, rate, dest, flowing, age){
   let i16; try{ i16 = b64ToI16(b64); }catch(e){ return null; }
   if(i16.length < 8) return null;
-  const sr = ctx.sampleRate, out = pcmPush(st, i16, rate, sr); if(!out.length) return null;
+  const sr = ctx.sampleRate, out = pcmPush(st, i16, rate, sr, age); if(!out.length) return null;
   const node = ctx.createBufferSource();
   try{ const buf = ctx.createBuffer(1, out.length, sr); buf.getChannelData(0).set(out); node.buffer = buf; }catch(e){ return null; }
   node.connect(dest);
@@ -3863,7 +3899,9 @@ function pcmPlay(ctx, st, b64, rate, dest, flowing){
 }
 function playPcm24(b64){
   const ctx = ensurePlayCtx(); if(!ctx) return;
-  const node = pcmPlay(ctx, ai, b64, voiceRate(ai.fairy), ai.playGain || ctx.destination, ai.turnAudio); if(!node) return;
+  const age = ageOf(ai.fairy), dest = ai.playGain || ctx.destination;
+  if(age && ai.ageFor !== dest){ ai.ageIn = ageChain(ctx, dest, age); ai.ageFor = dest; }
+  const node = pcmPlay(ctx, ai, b64, voiceRate(ai.fairy, null, age), age ? ai.ageIn : dest, ai.turnAudio, age); if(!node) return;
   ai.sources.add(node);
   node.onended = () => { ai.sources.delete(node); try{ node.disconnect(); }catch(e){} };
   ai.audioAt = performance.now();
@@ -4264,7 +4302,7 @@ function stopAiCall(){
   stopStream(ai.micStream); ai.micStream = null;
   try{ if(ai.capCtx && ai.capCtx.state !== 'closed') ai.capCtx.close(); }catch(e){} ai.capCtx = null;
   try{ if(ai.playGain) ai.playGain.disconnect(); }catch(e){}
-  ai.playGain = null; ai.analyser = null; ai.freqData = null; ai.playCtx = null;
+  ai.playGain = null; ai.ageIn = ai.ageFor = null; ai.ageA = 0; ai.analyser = null; ai.freqData = null; ai.playCtx = null;
   ai.state = 'idle'; ai.setupDone = false; ai.legacy = false; ai.fairy = null; ai.handle = null; ai.outText = ''; ai.pendingMsgs = []; ai.callerName = ''; ai.firedMoods = {};
   setAiVisual(''); setMouth(0);
 }
@@ -4299,32 +4337,36 @@ function openDadModal(){
 }
 function closeDadModal(){
   const m = $('dadModal'); if(!m) return;
-  stopVoicePreview();
+  stopVoicePreview(); vp.cache = {};
   m.classList.remove('show'); m.setAttribute('aria-hidden', 'true');
   const k = $('dadKey'); if(k){ k.value = ''; k.type = 'password'; }
   const eye = $('dadKeyEye'); if(eye) eye.textContent = '👁';
 }
 /* 목소리 들어보기: 실제 통화와 같은 설정으로 잠깐 연결해 인사 한마디만 듣고 끊는다 */
-const vp = { id:0, ws:null, timer:0, nodes:new Set() };
+const vp = { id:0, ws:null, timer:0, nodes:new Set(), out:null, cache:{} };      // 무료 통화 횟수를 아끼려고 한 번 들은 목소리는 기억해 둔다
 function vpCloseWs(){ const w = vp.ws; vp.ws = null; if(w){ try{ w.onopen = w.onmessage = w.onclose = w.onerror = null; w.close(1000); }catch(e){} } }
 function stopVoicePreview(){
   vp.id++; clearTimeout(vp.timer); vpCloseWs();
   vp.nodes.forEach(n => { try{ n.stop(); n.disconnect(); }catch(e){} }); vp.nodes.clear();
+  if(vp.out){ try{ vp.out.disconnect(); }catch(e){} vp.out = null; }
   document.querySelectorAll('#dadVoiceList .playing').forEach(b => b.classList.remove('playing'));
 }
-function previewVoice(apiKey, key, voice, tone, say){
+function previewVoice(apiKey, key, voice, tone, say, lv){
   stopVoicePreview();
-  const id = vp.id, ctx = getAC(), st = { nextStartTime:0 };
-  if(!apiKey){ say('먼저 위에 Gemini 키를 넣어 주세요'); return false; }
+  const id = vp.id, ctx = getAC(), st = { nextStartTime:0 }, age = ageOf(key, lv), saved = vp.cache[key + voice];
   if(!ctx){ say('이 기기에서는 소리를 낼 수 없어요'); return false; }
+  if(!apiKey && !saved){ say('먼저 위에 Gemini 키를 넣어 주세요'); return false; }
+  const got = []; vp.out = ctx.createGain(); vp.out.connect(ctx.destination);
+  const into = age ? ageChain(ctx, vp.out, age) : vp.out;
+  const play = (d) => { const node = pcmPlay(ctx, st, d, voiceRate(key, tone, age), into, heard, age); if(node){ vp.nodes.add(node); node.onended = () => vp.nodes.delete(node); } return node; };
   let idx = 0, heard = false;
   const end = (msg) => { if(vp.id === id){ stopVoicePreview(); say(msg); } };
-  const drain = () => { if(vp.id !== id) return; vpCloseWs(); clearTimeout(vp.timer); vp.timer = setTimeout(() => end('마음에 들면 아래 저장을 눌러 주세요'), Math.max(0, st.nextStartTime - ctx.currentTime) * 1000 + 150); };
+  const drain = () => { if(vp.id !== id) return; if(got.length) vp.cache[key + voice] = got; vpCloseWs(); clearTimeout(vp.timer); vp.timer = setTimeout(() => end('마음에 들면 아래 저장을 눌러 주세요'), Math.max(0, st.nextStartTime - ctx.currentTime) * 1000 + 150); };
   const next = () => {
     if(vp.id !== id) return;
     if(heard){ drain(); return; }
     vpCloseWs();
-    if(++idx < AI_MODELS.length) open(); else end('목소리가 오지 않았어요. 잠시 뒤에 다시 눌러 주세요');
+    if(++idx < AI_MODELS.length) open(); else end('목소리가 오지 않았어요. 오늘 무료 횟수를 다 썼을 수도 있어요');
   };
   const open = () => {
     clearTimeout(vp.timer); vp.timer = setTimeout(next, 9000);
@@ -4341,8 +4383,8 @@ function previewVoice(apiKey, key, voice, tone, say){
         if(!sc) return;
         for(const part of ((sc.modelTurn && sc.modelTurn.parts) || [])){
           const d = part.inlineData || part.inline_data; if(!d || !d.data) continue;
-          const node = pcmPlay(ctx, st, d.data, voiceRate(key, tone), ctx.destination, heard); if(!node) continue;
-          vp.nodes.add(node); node.onended = () => vp.nodes.delete(node);
+          if(!play(d.data)) continue;
+          got.push(d.data);
           if(!heard){ heard = true; say('🔊 들려주고 있어요'); }
           clearTimeout(vp.timer); vp.timer = setTimeout(next, 5000);
         }
@@ -4351,10 +4393,11 @@ function previewVoice(apiKey, key, voice, tone, say){
     };
     ws.onclose = next;
   };
+  if(saved){ saved.forEach(d => { play(d); heard = true; }); say('🔊 들려주고 있어요'); drain(); return true; }
   say('목소리를 부르고 있어요…'); open();
   return true;
 }
-let dadPicks = {}, dadWho = 'ruby';
+let dadPicks = {}, dadWho = 'ruby', dadAge = 2;
 function drawDadVoices(){
   const mk = (box, items, on, pick) => {
     box.textContent = '';
@@ -4366,12 +4409,17 @@ function drawDadVoices(){
     });
   };
   const say = (m) => { $('dadVoiceMsg').textContent = m; };
+  const listen = (v) => {
+    drawDadVoices();
+    if(previewVoice(($('dadKey').value || '').trim(), dadWho, v, VOICE_TONES[dadToneSel], say, dadAge)){ const b = document.querySelector('#dadVoiceList .on'); if(b) b.classList.add('playing'); }
+  };
   mk($('dadVoiceWho'), Object.keys(FAIRIES).map(k => [k, k === 'santa' ? '산타' : FAIRIES[k].name]), dadWho, (k) => { stopVoicePreview(); dadWho = k; say(''); drawDadVoices(); });
   mk($('dadVoiceList'), voiceChoices(dadWho).map((c, i) => [c[0], c[1], i ? '' : '추천']), dadPicks[dadWho] || FAIRIES[dadWho].voice, (v) => {
     if(v === FAIRIES[dadWho].voice) delete dadPicks[dadWho]; else dadPicks[dadWho] = v;
-    drawDadVoices();
-    if(previewVoice(($('dadKey').value || '').trim(), dadWho, v, VOICE_TONES[dadToneSel], say)){ const b = document.querySelector('#dadVoiceList .on'); if(b) b.classList.add('playing'); }
+    listen(v);
   });
+  $('dadAgeBox').hidden = dadWho !== 'santa';
+  mk($('dadAge'), Object.keys(AGE_LEVELS).map(n => [n, AGE_LEVELS[n].label]), String(dadAge), (n) => { dadAge = +n; listen(dadPicks.santa || FAIRIES.santa.voice); });
 }
 let dadToneSel = loadVoiceTone(), dadWarnedKey = '';
 function setDadTone(t){
@@ -4393,7 +4441,7 @@ function unlockDadForm(){
   $('dadKey').value = cfg.key;
   $('dadNote').value = cfg.note;
   setDadTone(cfg.tone);
-  dadPicks = loadVoicePicks(); $('dadVoiceMsg').textContent = ''; drawDadVoices();
+  dadPicks = loadVoicePicks(); dadAge = loadAge(); $('dadVoiceMsg').textContent = ''; drawDadVoices();
   $('dadTestResult').textContent = cfg.key ? '키가 저장되어 있어요' : '아직 키가 없어요';
 }
 async function testGeminiConnection(apiKey){
@@ -4485,7 +4533,7 @@ function bindDadSettings(){
     }
     const ok = saveAiConfig(key, note, dadToneSel);
     if(ok){
-      saveVoicePicks(dadPicks);
+      saveVoicePicks(dadPicks); saveAge(dadAge);
       const tn = VOICE_TONES[dadToneSel] || VOICE_TONES[DEFAULT_VOICE_TONE];
       toast(key ? '아빠 설정을 저장했어요. 목소리 톤: ' + tn.label + ' — 이제 요정이 실시간으로 말해요!' : '저장했어요 (키 없음: 버튼 놀이로 동작, 목소리 톤 ' + tn.label + ')');
       closeDadModal();
