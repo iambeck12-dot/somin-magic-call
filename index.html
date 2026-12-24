@@ -2088,7 +2088,7 @@ function flyDraw(now, dt, turn, going){
     const gs = fly.size * 1.5 * fly.z; g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = fly.alpha * .9; g.drawImage(fly.glow, fly.x - gs / 2, fly.y - gs * .42, gs, gs);
     const base = () => g.setTransform(d * cs * turn * fly.face, d * sn * turn * fly.face, -d * sn, d * cs, d * fly.x, d * fly.y);
     const wing = (img, w, dir, ph, al) => {
-      const f = Math.sin(fly.flap + ph), sx = .62 + .38 * f, ry = dir * (.05 - .11 * f);
+      const f = Math.sin(fly.flap + ph), sx = going ? .68 + .32 * f : .82 + .18 * f, ry = dir * (.05 - .11 * f);
       base(); g.rotate(ry); g.scale(sx * k * c.wing, k * c.wing * (1 + .04 * f)); g.globalAlpha = fly.alpha * al; g.drawImage(img, -w.x, -w.y);
     };
     for(const [ph, al] of [[-.7, .3], [0, .93]]){ wing(im.l, c.l, 1, ph, al); wing(im.r, c.r, -1, ph, al); }     // 앞 순간을 옅게 겹쳐 빠른 날갯짓처럼 보이게

@@ -9,7 +9,7 @@
 - **GitHub 저장소**: `https://github.com/iambeck12-dot/somin-magic-call`
 - **기본 브랜치**: `main` (푸시 시 GitHub Pages 자동 배포)
 - **배포 주소**: `https://iambeck12-dot.github.io/somin-magic-call/`
-- **최신 상태**: 서비스워커 `v14` (`somin-magic-call-v14`)
+- **최신 상태**: 서비스워커 `v15` (`somin-magic-call-v15`)
 - **아키텍처**: 백엔드 없는 순수 정적 PWA (`index.html` 단일 파일 앱 + `sw.js` + `assets/`)
 
 ```bash
@@ -22,7 +22,7 @@ cd somin-magic-call
 ## 2. 디렉토리 및 주요 파일 구조
 
 - `index.html` — 전체 UI, CSS 애니메이션, 캐릭터 정의, 시스템 프롬프트, 터치/행동 영상 전환, Gemini Live WebSocket, PeerJS WebRTC 로직 포함
-- `sw.js` — 오프라인·런타임 캐시 관리용 서비스워커 (`const CACHE = 'somin-magic-call-v14'`)
+- `sw.js` — 오프라인·런타임 캐시 관리용 서비스워커 (`const CACHE = 'somin-magic-call-v15'`)
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — PWA 홈 화면 설치용 매니페스트 및 아이콘
 - `assets/` — 실사 미디어 에셋
   - 썸네일(홈 원형 버튼): `thumb-{char}.jpg` (360×360)
@@ -37,7 +37,7 @@ cd somin-magic-call
 
 ---
 
-## 3. 현재 구현된 기능 (v14 기준)
+## 3. 현재 구현된 기능 (v15 기준)
 
 ### 3-1. 캐릭터 & 테마 (3테마 · 7종)
 - **🧚 요정**: `ruby` (루비핑), `star` (별콩이), `ribbon` (리보미)
@@ -112,7 +112,7 @@ cd somin-magic-call
 ## 4. 수정 및 배포 시 주의사항
 
 1. **서비스워커 캐시 버전 올리기 필수**
-   - `index.html`이나 `assets/`를 수정한 뒤 배포할 때는 반드시 `sw.js` 상단의 `const CACHE = 'somin-magic-call-v14';`을 `v15`, `v16` 등으로 올려야 모바일 홈 화면 PWA에 변경 사항이 반영됩니다.
+   - `index.html`이나 `assets/`를 수정한 뒤 배포할 때는 반드시 `sw.js` 상단의 `const CACHE = 'somin-magic-call-v15';`을 `v16`, `v17` 등으로 올려야 모바일 홈 화면 PWA에 변경 사항이 반영됩니다.
 2. **유지해야 할 규칙 및 제외 기능**
    - **저작권**: 공식 캐치티니핑 이미지·성우 음성은 사용하지 않고 현재 오리지널 실사 캐릭터를 유지합니다.
    - **고정 호칭 금지**: 프롬프트·대사에 특정 이름('소민이')을 고정하지 않고 `set_caller_name`으로 이름을 물어보고 인식하는 방식을 유지합니다.
