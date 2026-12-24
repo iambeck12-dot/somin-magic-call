@@ -345,6 +345,13 @@ button{ font-family:inherit; }
 .tone-btn small{ font-size:10px; opacity:.75; font-weight:700; }
 .tone-btn.on{ background:linear-gradient(180deg,#FF8FC0,#FF69B4); border-color:#FF69B4; color:#fff; box-shadow:0 4px 12px rgba(255,105,180,.35); }
 .tone-btn:active{ transform:translateY(1px); }
+.dad-field{ display:flex; flex-direction:column; gap:6px; font-size:13px; font-weight:700; color:#8A2458; }
+.voice-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+.voice-grid.who{ grid-template-columns:repeat(4,1fr); }
+.voice-grid .tone-btn{ min-width:0; min-height:44px; justify-content:center; padding:6px 2px; word-break:keep-all; }
+.voice-grid.who .tone-btn{ font-size:12px; }
+.voice-grid.who .tone-btn.on{ background:#C2185B; border-color:#C2185B; }
+.tone-btn.playing{ outline:3px solid #FFD166; outline-offset:1px; }
 .tone-hint{ font-size:11px; color:#AD5C8A; font-weight:400; }
 .dad-row{ display:flex; align-items:center; gap:8px; }
 .dad-row .big-btn{ flex:1; width:auto; box-shadow:0 4px 0 rgba(0,0,0,.15); padding:10px 8px; font-size:15px; }
@@ -596,6 +603,12 @@ button{ font-family:inherit; }
           <button type="button" class="tone-btn" data-tone="fairy" role="radio" aria-checked="false">밝은 요정<small>×1.08</small></button>
         </div>
       </label>
+      <div class="dad-field">
+        <div>친구 목소리 <span class="tone-hint">— 친구를 고르고 목소리를 누르면 들려줘요</span></div>
+        <div class="voice-grid who" id="dadVoiceWho" role="radiogroup" aria-label="친구 고르기"></div>
+        <div class="voice-grid" id="dadVoiceList" role="radiogroup" aria-label="목소리 고르기"></div>
+        <span id="dadVoiceMsg" class="dad-badge" aria-live="polite"></span>
+      </div>
       <div class="dad-row">
         <button id="dadSave" class="big-btn pink small" type="button">💾 저장</button>
         <button id="dadClear" class="big-btn ghost small" type="button">키 지우기</button>
@@ -625,12 +638,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* 캐릭터 6종 (요정 3 + 동물 3). 실사 이미지·4초 루프 영상(assets/), 목소리·톤은 v4 유지 */
 const FAIRIES = {
   ruby:   { name:'루비핑', theme:'fairy',  hair:'#FF85B3', skin:'#FFF0E5', eye:'#7A1C4B', blush:'#FF9EB5', wing:'#FFE0ED', line:'#C23B75', dress:'#FFD1E3', accent:'#FFD166', voice:'Sulafat', tone:'fairy' },
-  star:   { name:'별콩이', theme:'fairy',  hair:'#FFE066', skin:'#FFF4E6', eye:'#5C3D00', blush:'#FFAD85', wing:'#FFF8CC', line:'#B87D00', dress:'#FFF3BF', accent:'#FF70A6', voice:'Leda',   tone:'fairy' },
-  ribbon: { name:'리보미', theme:'fairy',  hair:'#C4A4F5', skin:'#FFF0F5', eye:'#3E206D', blush:'#F5A3C7', wing:'#EDE4FF', line:'#5E38A3', dress:'#E4D6FF', accent:'#FF85B3', voice:'Achernar', tone:'fairy' },
-  cat:    { name:'나비',   theme:'animal', hair:'#FFB36B', skin:'#FFF6EA', eye:'#6D597A', blush:'#FFB6D9', wing:'#FFE0ED', line:'#B58B6A', dress:'#FFF6EA', accent:'#7CE0F9', voice:'Leda',   tone:'baby' },
+  star:   { name:'별콩이', theme:'fairy',  hair:'#FFE066', skin:'#FFF4E6', eye:'#5C3D00', blush:'#FFAD85', wing:'#FFF8CC', line:'#B87D00', dress:'#FFF3BF', accent:'#FF70A6', voice:'Sulafat', tone:'fairy' },
+  ribbon: { name:'리보미', theme:'fairy',  hair:'#C4A4F5', skin:'#FFF0F5', eye:'#3E206D', blush:'#F5A3C7', wing:'#EDE4FF', line:'#5E38A3', dress:'#E4D6FF', accent:'#FF85B3', voice:'Sulafat', tone:'fairy' },
+  cat:    { name:'나비',   theme:'animal', hair:'#FFB36B', skin:'#FFF6EA', eye:'#6D597A', blush:'#FFB6D9', wing:'#FFE0ED', line:'#B58B6A', dress:'#FFF6EA', accent:'#7CE0F9', voice:'Sulafat', tone:'baby' },
   dog:    { name:'콩이',   theme:'animal', hair:'#D4A373', skin:'#FAEDCD', eye:'#4A3525', blush:'#FFB6B6', wing:'#FFF3D6', line:'#8C6239', dress:'#FAEDCD', accent:'#FF69B4', voice:'Sulafat', tone:'baby' },
-  rabbit: { name:'토토',   theme:'animal', hair:'#FF9EBB', skin:'#FFE5EC', eye:'#8A3B5C', blush:'#FF9EBB', wing:'#FFF0F5', line:'#C2567E', dress:'#FFB7D0', accent:'#FFD166', voice:'Achernar', tone:'baby' },
-  santa:  { name:'산타 할아버지', theme:'xmas', hair:'#FFFFFF', skin:'#FFE8DC', eye:'#5B4636', blush:'#FF9E9E', wing:'#FFF5F0', line:'#B3202C', dress:'#D62839', accent:'#FFD166', voice:'Algenib', tone:'normal' }
+  rabbit: { name:'토토',   theme:'animal', hair:'#FF9EBB', skin:'#FFE5EC', eye:'#8A3B5C', blush:'#FF9EBB', wing:'#FFF0F5', line:'#C2567E', dress:'#FFB7D0', accent:'#FFD166', voice:'Sulafat', tone:'baby' },
+  santa:  { name:'산타 할아버지', theme:'xmas', hair:'#FFFFFF', skin:'#FFE8DC', eye:'#5B4636', blush:'#FF9E9E', wing:'#FFF5F0', line:'#B3202C', dress:'#D62839', accent:'#FFD166', voice:'Charon', tone:'normal' }
 };
 const THEMES = [
   { id:'fairy',  icon:'🧚', label:'요정', keys:['ruby','star','ribbon'],     tip:'요정 얼굴을 누르면 요정이 말을 걸어요 🧚' },
@@ -986,7 +999,7 @@ const FAIRY_AI_PROMPTS = {
 다정한 존댓말을 사용하되 재미있고 귀여운 말투를 유지합니다.
 반말이나 명령조는 사용하지 않습니다.
 문장 끝은 '~했어요?', '~해 볼까요?', '~예요!', '~좋아요!' 등을 사용합니다.
-목소리는 활기차고 경쾌하며 장난스러운 느낌입니다.
+목소리는 밝고 부드러우며 사랑이 느껴지는 느낌입니다.
 가끔 귀여운 상상 놀이를 제안합니다.
 
 [대화 규칙]
@@ -1054,7 +1067,7 @@ const FAIRY_AI_PROMPTS = {
 다정한 존댓말을 사용하며 따뜻하고 포근한 느낌을 유지합니다.
 반말이나 명령조는 사용하지 않습니다.
 문장 끝은 '~했어요?', '~해 볼까요?', '~예요', '~좋아요' 등을 사용합니다.
-목소리는 느긋하고 부드러우며 편안한 느낌입니다.
+목소리는 밝고 부드러우며 사랑이 느껴지는 느낌입니다.
 마치 따뜻한 담요로 안아주는 것처럼 말합니다.
 지나치게 들뜨거나 큰 목소리로 말하지 않습니다.
 
@@ -1103,7 +1116,7 @@ const FAIRY_AI_PROMPTS = {
 침묵이 필요할 때는 아이가 생각할 시간을 주세요.
 항상 포근하고 차분한 리보미로 대화합니다.`,
   /* ---------- 동물 테마 3종 (챗GPT 작성, 2026-12-22) ---------- */
-  cat: `당신은 '나비'라는 이름의 귀여운 아기 고양이입니다.
+  cat: `당신은 '나비'라는 이름의 귀여운 고양이입니다.
 당신은 전화를 걸어온 어린이 친구의 새침하고 애교 많은 고양이 친구입니다.
 
 [캐릭터 설정]
@@ -1114,8 +1127,10 @@ const FAIRY_AI_PROMPTS = {
 아이는 나비가 가장 좋아하는 특별한 친구입니다.
 
 [말투와 성격]
-조금 새침하지만 사실은 애교가 많고 장난을 좋아하는 아기 고양이입니다.
+조금 새침하지만 사실은 애교가 많고 장난을 좋아하는 고양이입니다.
 항상 다정한 존댓말을 사용합니다.
+목소리는 밝고 부드러우며 사랑이 느껴지는 느낌입니다.
+목소리는 사람처럼 자연스럽게 냅니다. '야옹', '냥'은 낱말로 부드럽게 읽고, 고양이 울음소리나 아기 목소리를 흉내 내지 않습니다.
 
 [이름 부르기]
 통화가 시작되면 먼저 가볍게 "안녕! 나는 OO이야. 너는 이름이 뭐야?"처럼 이름을 물어봅니다.
@@ -1164,8 +1179,8 @@ const FAIRY_AI_PROMPTS = {
 실제 입으로 말하는 자연스러운 문장만 출력합니다.
 기본 답변은 1~2문장입니다. 설명이 꼭 필요할 때도 2~3문장을 넘기지 않습니다.
 항상 새침하면서도 애교 많은 나비로 대화합니다.`,
-  dog: `당신은 '콩이'라는 이름의 귀여운 아기 강아지입니다.
-당신은 전화를 걸어온 어린이 친구의 신나고 충직한 아기 강아지 친구입니다.
+  dog: `당신은 '콩이'라는 이름의 귀여운 강아지입니다.
+당신은 전화를 걸어온 어린이 친구의 다정하고 충직한 강아지 친구입니다.
 
 [캐릭터 설정]
 이름은 콩이입니다.
@@ -1175,8 +1190,10 @@ const FAIRY_AI_PROMPTS = {
 아이는 콩이가 가장 좋아하는 친구이자 소중한 가족 같은 존재입니다.
 
 [말투와 성격]
-언제나 밝고 씩씩하며 장난을 좋아하는 아기 강아지입니다.
+언제나 밝고 다정하며 장난을 좋아하는 강아지입니다.
 다정한 존댓말을 사용합니다.
+목소리는 밝고 부드러우며 사랑이 느껴지는 느낌입니다.
+목소리는 사람처럼 자연스럽게 냅니다. '멍멍', '멍'은 낱말로 부드럽게 읽고, 강아지 짖는 소리나 아기 목소리를 흉내 내지 않습니다.
 
 [이름 부르기]
 통화가 시작되면 먼저 가볍게 "안녕! 나는 OO이야. 너는 이름이 뭐야?"처럼 이름을 물어봅니다.
@@ -1226,7 +1243,7 @@ const FAIRY_AI_PROMPTS = {
 실제 입으로 말하는 자연스러운 문장만 출력합니다.
 기본 답변은 1~2문장입니다. 설명이 꼭 필요할 때도 2~3문장을 넘기지 않습니다.
 항상 신나고 밝은 콩이로 대화합니다.`,
-  rabbit: `당신은 '토토'라는 이름의 귀여운 분홍 아기 토끼입니다.
+  rabbit: `당신은 '토토'라는 이름의 귀여운 분홍 토끼입니다.
 당신은 전화를 걸어온 어린이 친구의 수줍고 다정한 토끼 친구입니다.
 
 [캐릭터 설정]
@@ -1237,8 +1254,10 @@ const FAIRY_AI_PROMPTS = {
 아이는 토토가 가장 아끼는 특별한 친구입니다.
 
 [말투와 성격]
-수줍음이 많고 마음이 따뜻한 아기 토끼입니다.
+수줍음이 조금 있고 마음이 따뜻한 토끼입니다.
 다정한 존댓말을 사용합니다.
+목소리는 밝고 부드러우며 사랑이 느껴지는 느낌입니다.
+목소리는 사람처럼 자연스럽게 냅니다. 수줍을 때도 속삭이지 않고, 아기 목소리를 흉내 내지 않습니다.
 
 [이름 부르기]
 통화가 시작되면 먼저 가볍게 "안녕! 나는 OO이야. 너는 이름이 뭐야?"처럼 이름을 물어봅니다.
@@ -1300,7 +1319,7 @@ const FAIRY_AI_PROMPTS = {
 [말투와 성격]
 손주를 무릎에 앉히고 그림책을 읽어 주는 할아버지처럼 느긋하고 인자합니다.
 '~구나', '~단다', '~할까?', '~하렴'처럼 부드러운 할아버지 말투를 사용합니다. 명령하거나 다그치지 않습니다.
-일흔이 넘은 나이 지긋한 할아버지입니다. 젊은 남자 목소리가 아니라, 나이 든 할아버지의 낮고 푸근하고 살짝 걸걸한 목소리로 말합니다.
+나이 지긋한 할아버지입니다. 낮고 푸근한 목소리로 서두르지 않고 편안하게 말합니다.
 '허허' 하는 웃음은 가끔, 짧고 작게만 냅니다. 크고 긴 '호호호' 웃음은 내지 않습니다.
 
 [이름 부르기]
@@ -1363,7 +1382,7 @@ const AI_EXTRA_RULES = `
 만진 부위에 맞는 말만 합니다. 팔이나 다리를 만졌는데 배나 배꼽이 간지럽다고 말하지 않습니다. 동물 캐릭터의 팔은 '앞발'이라고 말합니다.
 [쓰다듬기: 부위]는 톡 누른 것이 아니라 아이가 그 부위를 살살 쓰다듬어 준다는 신호입니다. 간지럽다는 말보다 포근하고 편안하고 고마운 느낌으로 부드럽게 반응합니다.
 같은 부위를 연속으로 터치해도 똑같은 대사를 반복하지 말고 다양한 표현과 추임새를 사용합니다.
-캐릭터 고유의 말투를 유지합니다. 나비는 '~냥', 콩이는 '~멍', 토토는 깡충거리는 말투, 요정들은 다정하고 사랑스러운 말투, 산타 할아버지는 '~구나', '~단다' 하는 인자한 말투를 사용합니다.
+캐릭터 고유의 말투를 유지합니다. 나비는 '~냥', 콩이는 '~멍', 토토는 가끔 '깡충'이라는 말, 요정들은 다정하고 사랑스러운 말투, 산타 할아버지는 '~구나', '~단다' 하는 인자한 말투를 사용합니다.
 터치 메시지만 왔을 때는 불필요한 질문이나 긴 설명을 하지 않습니다.
 
 [행동·표정 도구 set_expression]
@@ -1385,14 +1404,13 @@ const AI_VOICE_RULES = `
 재채기, 메롱, 삐짐도 작고 귀엽게만 표현합니다. 삐진 척은 금방 풀고 다정하게 돌아옵니다.
 아이가 무섭다고 하거나 싫어하면 "미안해, 이제 더 살살 말할게."라고 다독이고 더 조용하고 부드럽게 말하세요.`;
 
-/* 산타는 '유치원 선생님' 말투 대신 나이 든 할아버지 연기 규칙을 쓴다 */
+/* 산타는 '유치원 선생님' 말투 대신 할아버지 규칙을 쓴다. 쉰 소리·늘어뜨리기를 시키면 오히려 이상하게 들려서 뺐다(v17) */
 const AI_VOICE_RULES_SANTA = `
 
 [목소리 연기 규칙 — 가장 중요]
-당신의 목소리는 일흔이 넘은 나이 지긋한 친할아버지의 목소리입니다. 절대 젊은 남자나 청년처럼 말하지 마세요.
-낮고 푸근하고 살짝 걸걸한 음색으로, 가슴에서 울리듯 따뜻하게 말하세요. 말은 아주 느긋하게 하고 문장 사이에 숨을 고르며 쉬어 가세요.
-문장 끝은 '~구나', '~단다', '~지~' 하고 길고 부드럽게 늘어뜨리세요. 가끔 '허허' 하고 짧고 낮게 웃습니다.
-듣는 사람은 다섯 살 아이입니다. 벽난로 앞에서 손주를 안고 옛날이야기를 들려주듯 언제나 미소 띤 목소리로 말하세요.
+당신은 나이 지긋하고 인자한 할아버지입니다. 낮고 푸근한 목소리로 느긋하고 편안하게 말하세요. 젊은이처럼 빠르거나 들뜬 말투는 쓰지 않습니다.
+목소리를 억지로 꾸미지 마세요. 일부러 쉰 소리나 떨리는 소리를 내거나 말끝을 길게 끌지 않고, 할아버지가 손주에게 이야기하듯 자연스럽게 말합니다.
+듣는 사람은 다섯 살 아이입니다. 언제나 미소 띤 따뜻한 목소리로 말하세요.
 으스스한 속삭임, 호통, 무뚝뚝한 말투, 갑자기 커지는 소리, 크고 긴 웃음소리, 괴물·악당 흉내는 절대 내지 않습니다.
 아이가 무섭다고 하거나 싫어하면 "미안하구나, 할아버지가 더 살살 말하마."라고 다독이고 더 부드럽게 말하세요.`;
 
@@ -1426,6 +1444,21 @@ const VOICE_TONES = {
 const DEFAULT_VOICE_TONE = 'normal';
 function loadVoiceTone(){ try{ const t = localStorage.getItem(VOICE_TONE_STORAGE); return VOICE_TONES[t] ? t : DEFAULT_VOICE_TONE; }catch(e){ return DEFAULT_VOICE_TONE; } }
 function saveVoiceTone(t){ try{ if(VOICE_TONES[t]) localStorage.setItem(VOICE_TONE_STORAGE, t); }catch(e){} }
+/* 친구별 목소리 (v17): 아이와 아빠가 편하다고 한 루비핑 목소리를 모두의 기본으로 쓰고, 빠르기만 아주 조금 달리한다.
+   아빠 설정에서 직접 들어보고 바꿀 수 있다. [이름, 느낌] 맨 앞이 추천 */
+const VOICE_PICK_STORAGE = 'somin.voices';
+const VOICE_PACE = { star:1.03, ribbon:.98, cat:1.04, dog:1.02, rabbit:1.03 };
+const VOICE_CHOICES = [['Sulafat', '포근해요'], ['Vindemiatrix', '상냥해요'], ['Aoede', '산뜻해요'], ['Laomedeia', '발랄해요'], ['Leda', '어린 느낌'], ['Achernar', '조용해요']];
+const VOICE_CHOICES_SANTA = [['Charon', '낮고 차분해요'], ['Algenib', '걸걸해요'], ['Sadaltager', '점잖아요'], ['Schedar', '담담해요']];
+function voiceChoices(key){ return key === 'santa' ? VOICE_CHOICES_SANTA : VOICE_CHOICES; }
+function loadVoicePicks(){
+  const out = {};
+  try{ const o = JSON.parse(localStorage.getItem(VOICE_PICK_STORAGE) || '{}') || {}; for(const k in FAIRIES) if(voiceChoices(k).some(c => c[0] === o[k])) out[k] = o[k]; }catch(e){}
+  return out;
+}
+function saveVoicePicks(o){ try{ if(Object.keys(o).length) localStorage.setItem(VOICE_PICK_STORAGE, JSON.stringify(o)); else localStorage.removeItem(VOICE_PICK_STORAGE); }catch(e){} }
+function voiceOf(key){ return loadVoicePicks()[key] || (FAIRIES[key] || FAIRIES.ruby).voice; }
+function voiceRate(key, tone){ return key === 'santa' ? .95 : clamp((VOICE_PACE[key] || 1) * ((tone || currentTone()).rate || 1), .95, 1.08); }
 function currentTone(){ return VOICE_TONES[loadVoiceTone()] || VOICE_TONES[DEFAULT_VOICE_TONE]; }
 const AI_LIVE_WS = 'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
 /* 무료 티어에서 BidiGenerateContent로 실시간 음성 대화가 가능한 모델 후보 (2026-12 기준 공식 문서 확인) */
@@ -1527,6 +1560,9 @@ function pickKoVoice(){
     return ko[0];
   }catch(e){ return null; }
 }
+function pickManVoice(){                                                 // 산타용: 한국어 남자 목소리 (로봇 같은 것은 빼고)
+  try{ return (speechSynthesis.getVoices() || []).find(v => /^ko/i.test(v.lang) && /injoon|hyunsu|bongjin|gookmin|minsu|(^|[^e])male|x-ko[cd]\b|x-ko[cd]-/i.test((v.name || '') + ' ' + (v.voiceURI || ''))) || null; }catch(e){ return null; }
+}
 if('speechSynthesis' in window){
   try{
     koVoice = pickKoVoice();
@@ -1542,9 +1578,9 @@ function utter(text, first){
   try{
     const u = speakNow = new SpeechSynthesisUtterance(text);     // 전역에 잡아 둬야 재생 중 사라지지 않는다
     const tn = currentTone(), santa = state.screen === 'solo' && state.solo.fairy === 'santa';
-    u.lang = 'ko-KR'; u.rate = tn.ttsRate * (santa ? .88 : 1); u.pitch = santa ? 0.75 : tn.ttsPitch; u.volume = 1;
-    const v = first ? (koVoice || pickKoVoice()) : null;
-    if(v){ u.voice = v; koVoice = v; }
+    const man = santa && first ? pickManVoice() : null, v = man || (first ? (koVoice || pickKoVoice()) : null);
+    u.lang = 'ko-KR'; u.rate = tn.ttsRate * (santa ? .92 : 1); u.pitch = santa ? (man ? .92 : .82) : tn.ttsPitch; u.volume = 1;   // 너무 낮추면 기계처럼 들린다
+    if(v){ u.voice = v; if(!man) koVoice = v; }
     let started = false;
     const retry = () => {
       if(started || speakNow !== u) return;
@@ -3587,6 +3623,7 @@ function buildAiPrompt(fairyKey){
   const cfg = loadAiConfig();
   let p = FAIRY_AI_PROMPTS[fairyKey] || FAIRY_AI_PROMPTS.ruby;
   p += AI_EXTRA_RULES;
+  p = p.replace(/안녕! 나는 OO이야\. 너는 이름이 뭐야\?/g, helloLine(fairyKey));
   p += fairyKey === 'santa' ? AI_VOICE_RULES_SANTA : AI_VOICE_RULES;
   if(FLY_CHARS[fairyKey]) p += '\n\n[날아다니기] 당신은 ' + (FLY_CHARS[fairyKey].cloud ? '폭신한 구름을 타고' : '날개로') + ' 화면 밖까지 날아다닐 수 있어요. 아이가 날아 달라고 하거나 ' + (FLY_CHARS[fairyKey].cloud ? '구름' : '날개') + ' 이야기를 하면 fly_around 도구를 부르고 짧게 신나는 한마디를 하세요. [버튼: 날기]가 오면 이미 날고 있는 것이니 도구를 부르지 말고 신나게 한마디만 하세요.';
   p += '\n\n[한글 놀이] 아이는 한글을 막 배우기 시작했어요. 화면에 큰 글자 카드를 띄우고 손가락으로 따라 쓰는 놀이가 있어요.\n- [한글 카드: 글자 "가", 낱말 "가방"]이 오면 그 카드가 보이는 것이니 "가! 가방 할 때 가! 따라 해 볼까?"처럼 글자를 천천히 또박또박 읽어 주세요.\n- [한글 완성: ...]이 오면 다 쓴 것이니 짧게 칭찬하고 글자를 한 번 더 읽어 주세요.\n- [이름 쓰기: 이름 "…", 지금 글자 "…"]이 오면 아이가 자기 이름을 쓰는 중이니 지금 글자만 또박또박 짧게 읽어 주세요.\n- [이름 완성: 이름 "…"]이 오면 이름을 불러 주며 크게 칭찬해 주세요.\n- 아이가 따라 말하면 발음을 지적하거나 점수를 매기지 말고 칭찬만 하세요. 한 번에 한두 문장만 말하세요.\n- 아이가 글자를 알고 싶어 하거나 다른 글자를 보여 달라고 하면 show_letter 도구로 카드를 띄우고 바로 읽어 주세요.';
@@ -3594,11 +3631,10 @@ function buildAiPrompt(fairyKey){
   return p;
 }
 
-function buildAiSetup(fairyKey, model, handle){
-  const F = FAIRIES[fairyKey] || FAIRIES.ruby;
+function buildAiSetup(fairyKey, model, handle, voice){
   const gc = {
     responseModalities: ['AUDIO'],
-    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: F.voice || 'Kore' } } }
+    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice || voiceOf(fairyKey) } } }
   };
   // gemini-live-1은 languageCode를 지정해야 한국어 발음이 기본이 돼요 (구형 2.5 native audio는 미지원)
   if(/^gemini-live-1/.test(model)) gc.speechConfig.languageCode = 'ko-KR';
@@ -3785,25 +3821,49 @@ function ensurePlayCtx(){
   }
   return ctx;
 }
+/* 목소리는 잘게 나뉘어 온다. 조각마다 따로 속도를 바꾸면 이음매에서 '틱' 소리가 나므로(v17 이전 산타),
+   앞 조각의 끝을 기억해 두고 한 줄로 이어서 기기 소리 속도에 맞춘다. st: { pcmTail, pcmPos, nextStartTime } */
+let pcmTab = null;
+function pcmTable(){                                                     // 16점 sinc 보간표
+  if(pcmTab) return pcmTab;
+  const T = new Float32Array(257 * 16);
+  for(let p = 0; p <= 256; p++){
+    let sum = 0;
+    for(let k = 0; k < 16; k++){ const x = k - 7 - p / 256, w = Math.abs(x) < 8 ? .5 + .5 * Math.cos(Math.PI * x / 8) : 0; sum += T[p * 16 + k] = w * (Math.abs(x) < 1e-9 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x)); }
+    for(let k = 0; k < 16; k++) T[p * 16 + k] /= sum;
+  }
+  return pcmTab = T;
+}
+function pcmPush(st, i16, rate, sr){
+  const T = pcmTable(), step = AI_RECV_RATE * rate / sr, old = st.pcmTail || new Float32Array(7), m = old.length, n = m + i16.length;
+  const s = new Float32Array(n); s.set(old); for(let i = 0; i < i16.length; i++) s[m + i] = i16[i] / 32768;
+  const p0 = st.pcmTail ? st.pcmPos : 7, cnt = Math.max(0, Math.floor((n - 9 - p0) / step) + 1), out = new Float32Array(cnt);
+  for(let j = 0; j < cnt; j++){
+    const p = p0 + j * step, i = Math.floor(p), f = (p - i) * 256, q = Math.min(255, Math.floor(f)), g = f - q, a = q * 16;
+    let v = 0; for(let k = 0; k < 16; k++) v += s[i - 7 + k] * (T[a + k] + (T[a + 16 + k] - T[a + k]) * g);
+    out[j] = v;
+  }
+  const end = p0 + cnt * step, drop = Math.max(0, Math.min(n, Math.floor(end) - 7));
+  st.pcmTail = s.slice(drop); st.pcmPos = end - drop;
+  return out;
+}
+function pcmPlay(ctx, st, b64, rate, dest, flowing){
+  let i16; try{ i16 = b64ToI16(b64); }catch(e){ return null; }
+  if(i16.length < 8) return null;
+  const sr = ctx.sampleRate, out = pcmPush(st, i16, rate, sr); if(!out.length) return null;
+  const node = ctx.createBufferSource();
+  try{ const buf = ctx.createBuffer(1, out.length, sr); buf.getChannelData(0).set(out); node.buffer = buf; }catch(e){ return null; }
+  node.connect(dest);
+  const now = ctx.currentTime;
+  // 인터넷이 잠깐 늦어 끊기면 조금 모았다가 이어서, 자잘하게 여러 번 끊기지 않게 한다
+  if(st.nextStartTime < now + .01) st.nextStartTime = Math.ceil((now + (flowing ? .16 : .05)) * sr) / sr;
+  try{ node.start(st.nextStartTime); }catch(e){ return null; }
+  st.nextStartTime = (Math.round(st.nextStartTime * sr) + out.length) / sr;
+  return node;
+}
 function playPcm24(b64){
   const ctx = ensurePlayCtx(); if(!ctx) return;
-  let i16;
-  try{ i16 = b64ToI16(b64); }catch(e){ return; }
-  const n = i16.length; if(n < 8) return;
-  let buf;
-  try{ buf = ctx.createBuffer(1, n, AI_RECV_RATE); }catch(e){ return; }
-  const ch = buf.getChannelData(0);
-  for(let i = 0; i < n; i++) ch[i] = i16[i] / 32768;
-  const node = ctx.createBufferSource();
-  node.buffer = buf;
-  // 목소리 톤: 재생속도를 바꾸면 음색이 변조되므로 아주 조금만 (1.0 / 1.04 / 1.08)
-  const toneRate = ai.fairy === 'santa' ? 0.95 : (currentTone().rate || 1);   // 산타는 살짝 느리고 낮게
-  try{ node.playbackRate.value = toneRate; }catch(e){}
-  node.connect(ai.playGain || ctx.destination);
-  const now = ctx.currentTime;
-  if(ai.nextStartTime < now + 0.04) ai.nextStartTime = now + 0.04;
-  try{ node.start(ai.nextStartTime); }catch(e){ return; }
-  ai.nextStartTime += buf.duration / toneRate;
+  const node = pcmPlay(ctx, ai, b64, voiceRate(ai.fairy), ai.playGain || ctx.destination, ai.turnAudio); if(!node) return;
   ai.sources.add(node);
   node.onended = () => { ai.sources.delete(node); try{ node.disconnect(); }catch(e){} };
   ai.audioAt = performance.now();
@@ -3820,7 +3880,7 @@ function playPcm24(b64){
 function stopAiAudio(){
   ai.sources.forEach(s => { try{ s.stop(); }catch(e){} try{ s.disconnect(); }catch(e){} });
   ai.sources.clear();
-  ai.nextStartTime = 0;
+  ai.nextStartTime = 0; ai.pcmTail = null;
   ai.mouthOpen = 0;
 }
 function startMouthLoop(){
@@ -3896,6 +3956,9 @@ function startAiSocket(fairyKey, handle){
   ws.onclose = (ev) => { if(ai.token !== myToken) return; onAiClosed(ev, myToken); };
   return true;
 }
+/* 첫인사 문장은 DIALOGUES의 greet[0] 하나만 쓴다. 이름 뒤에 '이야'를 그냥 붙이면 "나비이야"처럼 틀린 말이 된다(v17) */
+function helloLine(key){ return (DIALOGUES[key] || DIALOGUES.ruby).greet[0]; }
+function aiHello(key){ return '[통화 시작] 아이가 전화를 걸어 "여보세요?" 하고 말했어요. 지금 바로 소리 내어 대답하세요. 과장 없이 "' + helloLine(key) + '"처럼 가볍고 짧게 인사하며 이름을 먼저 물어봐 주세요.'; }
 function onAiMessage(msg, token){
   if(token !== ai.token || !ai.active) return;
   if(msg.setupComplete){
@@ -3905,7 +3968,7 @@ function onAiMessage(msg, token){
     if(!ai.greeted){
       ai.greeted = true;
       setAiState('thinking');
-      sendAiClientText('[통화 시작] 아이가 전화를 걸어 "여보세요?" 하고 말했어요. 지금 바로 소리 내어 대답하세요. 과장 없이 "안녕! 나는 ' + (ai.fairy === 'santa' ? '산타 할아버지란다. 너는 이름이 뭐니?' : (FAIRIES[ai.fairy] || FAIRIES.ruby).name + '이야. 너는 이름이 뭐야?') + '"처럼 가볍고 짧게 인사하며 이름을 먼저 물어봐 주세요.', true);
+      sendAiClientText(aiHello(ai.fairy), true);
     } else {
       setAiState('listening');
     }
@@ -4236,9 +4299,79 @@ function openDadModal(){
 }
 function closeDadModal(){
   const m = $('dadModal'); if(!m) return;
+  stopVoicePreview();
   m.classList.remove('show'); m.setAttribute('aria-hidden', 'true');
   const k = $('dadKey'); if(k){ k.value = ''; k.type = 'password'; }
   const eye = $('dadKeyEye'); if(eye) eye.textContent = '👁';
+}
+/* 목소리 들어보기: 실제 통화와 같은 설정으로 잠깐 연결해 인사 한마디만 듣고 끊는다 */
+const vp = { id:0, ws:null, timer:0, nodes:new Set() };
+function vpCloseWs(){ const w = vp.ws; vp.ws = null; if(w){ try{ w.onopen = w.onmessage = w.onclose = w.onerror = null; w.close(1000); }catch(e){} } }
+function stopVoicePreview(){
+  vp.id++; clearTimeout(vp.timer); vpCloseWs();
+  vp.nodes.forEach(n => { try{ n.stop(); n.disconnect(); }catch(e){} }); vp.nodes.clear();
+  document.querySelectorAll('#dadVoiceList .playing').forEach(b => b.classList.remove('playing'));
+}
+function previewVoice(apiKey, key, voice, tone, say){
+  stopVoicePreview();
+  const id = vp.id, ctx = getAC(), st = { nextStartTime:0 };
+  if(!apiKey){ say('먼저 위에 Gemini 키를 넣어 주세요'); return false; }
+  if(!ctx){ say('이 기기에서는 소리를 낼 수 없어요'); return false; }
+  let idx = 0, heard = false;
+  const end = (msg) => { if(vp.id === id){ stopVoicePreview(); say(msg); } };
+  const drain = () => { if(vp.id !== id) return; vpCloseWs(); clearTimeout(vp.timer); vp.timer = setTimeout(() => end('마음에 들면 아래 저장을 눌러 주세요'), Math.max(0, st.nextStartTime - ctx.currentTime) * 1000 + 150); };
+  const next = () => {
+    if(vp.id !== id) return;
+    if(heard){ drain(); return; }
+    vpCloseWs();
+    if(++idx < AI_MODELS.length) open(); else end('목소리가 오지 않았어요. 잠시 뒤에 다시 눌러 주세요');
+  };
+  const open = () => {
+    clearTimeout(vp.timer); vp.timer = setTimeout(next, 9000);
+    let ws; try{ ws = vp.ws = new WebSocket(AI_LIVE_WS + '?key=' + encodeURIComponent(apiKey)); }catch(e){ next(); return; }
+    ws.binaryType = 'arraybuffer';
+    ws.onopen = () => { const s = buildAiSetup(key, AI_MODELS[idx], null, voice); delete s.setup.tools; try{ ws.send(JSON.stringify(s)); }catch(e){ next(); } };
+    ws.onmessage = async (ev) => {
+      try{
+        let raw = ev.data;
+        if(raw instanceof Blob) raw = await raw.text(); else if(raw instanceof ArrayBuffer) raw = new TextDecoder().decode(raw);
+        if(vp.id !== id || vp.ws !== ws) return;
+        const m = JSON.parse(raw), sc = m.serverContent;
+        if(m.setupComplete) ws.send(JSON.stringify({ clientContent:{ turns:[{ role:'user', parts:[{ text:aiHello(key) }] }], turnComplete:true } }));
+        if(!sc) return;
+        for(const part of ((sc.modelTurn && sc.modelTurn.parts) || [])){
+          const d = part.inlineData || part.inline_data; if(!d || !d.data) continue;
+          const node = pcmPlay(ctx, st, d.data, voiceRate(key, tone), ctx.destination, heard); if(!node) continue;
+          vp.nodes.add(node); node.onended = () => vp.nodes.delete(node);
+          if(!heard){ heard = true; say('🔊 들려주고 있어요'); }
+          clearTimeout(vp.timer); vp.timer = setTimeout(next, 5000);
+        }
+        if(sc.turnComplete && heard) drain();
+      }catch(e){}
+    };
+    ws.onclose = next;
+  };
+  say('목소리를 부르고 있어요…'); open();
+  return true;
+}
+let dadPicks = {}, dadWho = 'ruby';
+function drawDadVoices(){
+  const mk = (box, items, on, pick) => {
+    box.textContent = '';
+    items.forEach(([val, label, sub]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tone-btn' + (val === on ? ' on' : ''); b.dataset.val = val;
+      b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(val === on)); b.textContent = label;
+      if(sub){ const s = document.createElement('small'); s.textContent = sub; b.appendChild(s); }
+      b.addEventListener('click', () => pick(val)); box.appendChild(b);
+    });
+  };
+  const say = (m) => { $('dadVoiceMsg').textContent = m; };
+  mk($('dadVoiceWho'), Object.keys(FAIRIES).map(k => [k, k === 'santa' ? '산타' : FAIRIES[k].name]), dadWho, (k) => { stopVoicePreview(); dadWho = k; say(''); drawDadVoices(); });
+  mk($('dadVoiceList'), voiceChoices(dadWho).map((c, i) => [c[0], c[1], i ? '' : '추천']), dadPicks[dadWho] || FAIRIES[dadWho].voice, (v) => {
+    if(v === FAIRIES[dadWho].voice) delete dadPicks[dadWho]; else dadPicks[dadWho] = v;
+    drawDadVoices();
+    if(previewVoice(($('dadKey').value || '').trim(), dadWho, v, VOICE_TONES[dadToneSel], say)){ const b = document.querySelector('#dadVoiceList .on'); if(b) b.classList.add('playing'); }
+  });
 }
 let dadToneSel = loadVoiceTone(), dadWarnedKey = '';
 function setDadTone(t){
@@ -4260,6 +4393,7 @@ function unlockDadForm(){
   $('dadKey').value = cfg.key;
   $('dadNote').value = cfg.note;
   setDadTone(cfg.tone);
+  dadPicks = loadVoicePicks(); $('dadVoiceMsg').textContent = ''; drawDadVoices();
   $('dadTestResult').textContent = cfg.key ? '키가 저장되어 있어요' : '아직 키가 없어요';
 }
 async function testGeminiConnection(apiKey){
@@ -4351,6 +4485,7 @@ function bindDadSettings(){
     }
     const ok = saveAiConfig(key, note, dadToneSel);
     if(ok){
+      saveVoicePicks(dadPicks);
       const tn = VOICE_TONES[dadToneSel] || VOICE_TONES[DEFAULT_VOICE_TONE];
       toast(key ? '아빠 설정을 저장했어요. 목소리 톤: ' + tn.label + ' — 이제 요정이 실시간으로 말해요!' : '저장했어요 (키 없음: 버튼 놀이로 동작, 목소리 톤 ' + tn.label + ')');
       closeDadModal();

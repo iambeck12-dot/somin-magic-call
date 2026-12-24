@@ -9,7 +9,7 @@
 - **GitHub 저장소**: `https://github.com/iambeck12-dot/somin-magic-call`
 - **기본 브랜치**: `main` (푸시 시 GitHub Pages 자동 배포)
 - **배포 주소**: `https://iambeck12-dot.github.io/somin-magic-call/`
-- **최신 상태**: 서비스워커 `v16` (`somin-magic-call-v16`)
+- **최신 상태**: 서비스워커 `v17` (`somin-magic-call-v17`)
 - **아키텍처**: 백엔드 없는 순수 정적 PWA (`index.html` 단일 파일 앱 + `sw.js` + `assets/`)
 
 ```bash
@@ -22,7 +22,7 @@ cd somin-magic-call
 ## 2. 디렉토리 및 주요 파일 구조
 
 - `index.html` — 전체 UI, CSS 애니메이션, 캐릭터 정의, 시스템 프롬프트, 터치/행동 영상 전환, Gemini Live WebSocket, PeerJS WebRTC 로직 포함
-- `sw.js` — 오프라인·런타임 캐시 관리용 서비스워커 (`const CACHE = 'somin-magic-call-v16'`)
+- `sw.js` — 오프라인·런타임 캐시 관리용 서비스워커 (`const CACHE = 'somin-magic-call-v17'`)
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — PWA 홈 화면 설치용 매니페스트 및 아이콘
 - `assets/` — 실사 미디어 에셋
   - 썸네일(홈 원형 버튼): `thumb-{char}.jpg` (360×360)
@@ -37,7 +37,7 @@ cd somin-magic-call
 
 ---
 
-## 3. 현재 구현된 기능 (v16 기준)
+## 3. 현재 구현된 기능 (v17 기준)
 
 ### 3-1. 캐릭터 & 테마 (3테마 · 7종)
 - **🧚 요정**: `ruby` (루비핑), `star` (별콩이), `ribbon` (리보미)
@@ -88,8 +88,11 @@ cd somin-magic-call
 ### 3-4. 실시간 AI 음성 대화 (Gemini Live API)
 - **연결 방식**: 브라우저 → `BidiGenerateContent` WebSocket 직접 연결 (API 키는 기기 `localStorage`에만 저장)
 - **모델 fallback**: `gemini-live-1` 우선 → 실패 시 `gemini-2.5-flash-native-audio-preview-12-2025`
-- **캐릭터 보이스**: `ruby` Sulafat · `star` Leda · `ribbon` Achernar · `cat` Leda · `dog` Sulafat · `rabbit` Achernar · `santa` Algenib(나이 든 저음, 재생 ×0.95, 전용 규칙 `AI_VOICE_RULES_SANTA`)
-- **오디오 파이프라인**: 16kHz PCM 마이크 입력 → 24kHz PCM 재생 (`localStorage 'somin.voiceTone2'`에 따라 다정하게 ×1.00(기본) / 귀엽게 ×1.04 / 밝은 요정 ×1.08). **배속을 더 올리지 말 것**: 예전 ×1.22가 아이에게 무섭게 들렸음. 말투는 `AI_VOICE_RULES`에서 지시
+- **캐릭터 보이스**(v17): 사용자가 편하다고 한 루비핑의 `Sulafat`를 요정·동물 모두의 기본으로 쓰고 빠르기만 ×0.98~1.04로 조금 달리함(`VOICE_PACE`). `santa`는 `Charon`(×0.95, 전용 규칙 `AI_VOICE_RULES_SANTA`). 예전의 Leda·Achernar·Algenib는 "이상하다"는 의견으로 기본에서 뺌
+  - 프롬프트의 목소리 문장은 여섯 친구 모두 루비핑과 같은 문장을 씀. "아기 강아지", "걸걸한 목소리", "속삭이듯"처럼 **목소리를 꾸미게 하는 지시를 넣지 말 것**. 귀여움은 낱말('냥', '멍')로만 표현
+  - 아빠 설정의 '친구 목소리'에서 친구별로 직접 들어보고 고름(`VOICE_CHOICES`, `previewVoice`, `localStorage 'somin.voices'`, 저장을 눌러야 반영)
+  - 인사말은 `helloLine`(=`DIALOGUES[key].greet[0]`)만 사용. 이름 뒤에 '이야'를 그냥 붙이면 "나비이야"처럼 틀린 말이 됨(v16까지 루비핑만 맞았음)
+- **오디오 파이프라인**: 16kHz PCM 마이크 입력 → 24kHz PCM 재생. 조각마다 `playbackRate`를 바꾸면 이음매에서 틱 소리가 나므로 `pcmPush`가 한 줄로 이어 변환함(v17). 빠르기 (`localStorage 'somin.voiceTone2'`에 따라 다정하게 ×1.00(기본) / 귀엽게 ×1.04 / 밝은 요정 ×1.08). **배속을 더 올리지 말 것**: 예전 ×1.22가 아이에게 무섭게 들렸음. 말투는 `AI_VOICE_RULES`에서 지시
 - **첫인사 보장**(v13): 첫마디는 항상 `greet[0]`("안녕! 나는 OO이야. 너는 이름이 뭐야?", `sayIntro`). AI 연결 중 4초 동안 목소리가 없으면 앱이 기기 목소리로 먼저 인사하고(`ai.introduced`) 계속 듣는다. `gemini-live-1`은 스스로 판단해 대답하지 않을 수 있음
 - **침묵 방지**: 그 뒤에도 말을 건넸는데 조용하면 `onReplyStall` → 다음 모델 → 기기 목소리. 첫인사가 끝날 때까지 마이크 소리를 보내지 않음(`ai.micOpen`)
 - **도구 결과 전달**(v13): `gemini-live-1`은 도구가 비동기라 `scheduling`을 붙여 보냄. 말한 차례면 `SILENT`, 말없이 도구만 부른 차례면 `WHEN_IDLE`(`flushTools`)
@@ -114,7 +117,7 @@ cd somin-magic-call
 ## 4. 수정 및 배포 시 주의사항
 
 1. **서비스워커 캐시 버전 올리기 필수**
-   - `index.html`이나 `assets/`를 수정한 뒤 배포할 때는 반드시 `sw.js` 상단의 `const CACHE = 'somin-magic-call-v16';`을 `v17`, `v18` 등으로 올려야 모바일 홈 화면 PWA에 변경 사항이 반영됩니다.
+   - `index.html`이나 `assets/`를 수정한 뒤 배포할 때는 반드시 `sw.js` 상단의 `const CACHE = 'somin-magic-call-v17';`을 `v18`, `v19` 등으로 올려야 모바일 홈 화면 PWA에 변경 사항이 반영됩니다.
 2. **유지해야 할 규칙 및 제외 기능**
    - **저작권**: 공식 캐치티니핑 이미지·성우 음성은 사용하지 않고 현재 오리지널 실사 캐릭터를 유지합니다.
    - **고정 호칭 금지**: 프롬프트·대사에 특정 이름('소민이')을 고정하지 않고 `set_caller_name`으로 이름을 물어보고 인식하는 방식을 유지합니다.
