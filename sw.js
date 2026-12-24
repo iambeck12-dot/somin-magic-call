@@ -1,5 +1,5 @@
 /* 소민이 마법 영상통화 — 서비스워커 (오프라인에서도 열리게) */
-const CACHE = 'somin-magic-call-v13';
+const CACHE = 'somin-magic-call-v14';
 const ASSETS = [
   './',
   './index.html',
@@ -17,6 +17,11 @@ const ASSETS = [
   './assets/thumb-santa.jpg',
   './assets/ruby.jpg',
   './assets/ruby-depth.jpg',
+  './assets/ruby-fly-a.webp',
+  './assets/ruby-fly-b.webp',
+  './assets/ruby-wing-l.webp',
+  './assets/ruby-wing-r.webp',
+  './assets/ruby-room.jpg',
   './assets/star.jpg',
   './assets/ribbon.jpg',
   './assets/cat.jpg',

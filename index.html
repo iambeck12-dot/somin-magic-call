@@ -133,9 +133,44 @@ button{ font-family:inherit; }
 /* 입체 보기: 영상 위에 겹치는 WebGL 화면 */
 .depth-canvas{ position:absolute; inset:0; width:100%; height:100%; z-index:3; pointer-events:none; opacity:0; }
 .depth-canvas.on{ opacity:1; }
-.depth-btn{ position:absolute; top:70px; left:14px; z-index:12; display:none; align-items:center; justify-content:center; width:52px; height:52px; border-radius:50%; border:3px solid #fff; background:rgba(255,255,255,.88); color:var(--purple-deep); font:inherit; font-size:14px; line-height:1.1; box-shadow:0 4px 10px rgba(224,82,151,.3); cursor:pointer; }
+.side-btns{ position:absolute; top:70px; left:14px; z-index:17; display:flex; flex-direction:column; gap:10px; }
+.depth-btn{ display:none; align-items:center; justify-content:center; width:52px; height:52px; border-radius:50%; border:3px solid #fff; background:rgba(255,255,255,.88); color:var(--purple-deep); font:inherit; font-size:14px; line-height:1.1; box-shadow:0 4px 10px rgba(224,82,151,.3); cursor:pointer; }
 .depth-btn.show{ display:flex; }
+.hangul-btn{ font-size:13px; white-space:nowrap; padding:0; }
 .depth-btn[aria-pressed="true"]{ background:#FFD166; }
+/* 한글 놀이(v14): 요정 얼굴 아래에 글자 카드가 올라온다 */
+.hangul{ position:absolute; left:10px; right:10px; bottom:max(10px,env(safe-area-inset-bottom)); max-width:460px; margin:0 auto; z-index:30; display:none; flex-direction:column; gap:8px; padding:10px 12px 12px; background:linear-gradient(180deg,#FFFDFE,#FFEAF4); border:4px solid #F9A8D4; border-radius:30px; box-shadow:0 -6px 26px rgba(194,24,91,.28); touch-action:none; }
+.hangul.show{ display:flex; animation:hgUp .32s ease-out; }
+@keyframes hgUp{ from{ transform:translateY(60%); opacity:0; } to{ transform:none; opacity:1; } }
+.hg-top{ display:flex; align-items:center; gap:8px; }
+.hg-top button{ font:inherit; font-weight:700; border:3px solid #F9A8D4; background:#fff; color:#C2185B; border-radius:20px; min-height:44px; padding:0 14px; font-size:16px; cursor:pointer; }
+.hg-top button.on{ background:#FF69B4; border-color:#FF69B4; color:#fff; }
+.hg-top .hg-x{ margin-left:auto; padding:0; width:48px; border-radius:50%; min-height:48px; font-size:20px; }
+.hg-main{ display:flex; gap:10px; align-items:stretch; }
+#hgCanvas{ flex:0 0 auto; width:min(60vw,33vh,270px); height:min(60vw,33vh,270px); border-radius:22px; background:#fff; border:3px solid #FFD6E8; touch-action:none; cursor:pointer; }
+.hg-side{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:4px; }
+.hg-pic{ font-size:clamp(40px,8.4vh,68px); line-height:1.1; }
+.hg-pic.pop{ animation:hgPop .7s ease-out; }
+@keyframes hgPop{ 0%{ transform:scale(1); } 35%{ transform:scale(1.45) rotate(-8deg); } 70%{ transform:scale(.95) rotate(5deg); } 100%{ transform:none; } }
+.hg-word{ font-size:clamp(18px,3.4vh,26px); font-weight:700; color:#5B3A4B; line-height:1.15; text-align:center; word-break:keep-all; }
+.hg-word b{ color:#FF2E88; }
+.hg-side .hg-btns{ display:flex; gap:8px; }
+.hg-round{ width:50px; height:50px; border-radius:50%; border:3px solid #fff; background:#B79CF5; color:#fff; font-size:22px; line-height:1; box-shadow:0 4px 10px rgba(194,24,91,.22); cursor:pointer; padding:0; flex:0 0 auto; }
+.hg-round.next{ background:#FF69B4; }
+.hg-round.glow{ animation:hgGlow .8s ease-in-out infinite alternate; }
+@keyframes hgGlow{ from{ box-shadow:0 0 0 0 rgba(255,209,102,.9); } to{ box-shadow:0 0 0 12px rgba(255,209,102,.35); } }
+@media (max-width:350px){ #hgRedo{ display:none; } }
+.hg-nav{ display:flex; align-items:center; gap:8px; }
+.hg-list{ flex:1; min-width:0; display:flex; gap:6px; overflow-x:auto; padding:2px; touch-action:pan-x; scrollbar-width:none; }
+.hg-list::-webkit-scrollbar{ display:none; }
+.hg-list button{ position:relative; flex:0 0 auto; width:44px; height:46px; border-radius:14px; border:3px solid #FFD6E8; background:#fff; font:inherit; font-size:21px; font-weight:700; color:#C2185B; cursor:pointer; padding:0; }
+.hg-list button.on{ border-color:#FF69B4; background:#FFE0EE; }
+.hg-list button.done::after{ content:'⭐'; position:absolute; right:-5px; top:-7px; font-size:14px; }
+/* 날아다니는 요정(v14): 화면 전체를 덮는 투명 캔버스 + 요정이 나간 뒤의 방 */
+.fly-canvas{ position:absolute; inset:0; width:100%; height:100%; z-index:16; pointer-events:none; }
+.fly-room{ position:absolute; inset:0; z-index:4; opacity:0; pointer-events:none; background:#F7C9D8 center/cover no-repeat; transition:opacity .4s ease; }
+.fly-room.show{ opacity:1; }
+.fly-room.now{ transition:none; }
 .touch-fx{ position:absolute; inset:0; pointer-events:none; z-index:4; overflow:hidden; border-radius:26px; }
 .bliss{ position:absolute; inset:0; opacity:0; transition:opacity .2s ease; background:radial-gradient(circle at 50% 34%, rgba(255,244,250,.58) 0%, rgba(255,210,232,.34) 32%, rgba(255,210,232,0) 62%); }
 .char-frame.is-head .bliss{ opacity:1; }
@@ -147,7 +182,8 @@ button{ font-family:inherit; }
 .touch-star{ position:absolute; font-size:clamp(15px,5.2vw,22px); line-height:1; transform:translate(-50%,-50%); animation:touchStar .68s ease-out forwards; pointer-events:none; text-shadow:0 0 8px #fff; }
 @keyframes touchStar{ 0%{ opacity:0; transform:translate(-50%,-50%) scale(.2) rotate(0); } 35%{ opacity:1; transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2) rotate(30deg); } 100%{ opacity:0; transform:translate(calc(-50% + var(--dx) * 1.35), calc(-50% + var(--dy) * 1.35)) scale(.4) rotate(70deg); } }
 .fairy-wrap.pet-lean{ transition:transform .22s ease-out; transform-origin:50% 85%; }
-.bubble{ position:relative; z-index:3; min-height:44px; max-width:88%; background:#fff; border:3px solid #F9A8D4; border-radius:20px; padding:9px 18px; font-size:17px; font-weight:700; color:var(--text); text-align:center; box-shadow:0 6px 16px rgba(244,114,182,.25); line-height:1.35; }
+.bubble-slot{ flex:0 0 auto; width:100%; height:74px; display:flex; justify-content:center; align-items:flex-start; }
+.bubble{ position:relative; z-index:3; min-height:47px; max-width:88%; background:#fff; border:3px solid #F9A8D4; border-radius:20px; padding:9px 18px; font-size:17px; font-weight:700; color:var(--text); text-align:center; box-shadow:0 6px 16px rgba(244,114,182,.25); line-height:1.35; }
 .bubble:empty{ opacity:0; border-color:transparent; box-shadow:none; }
 .pip{ position:absolute; top:66px; right:14px; width:96px; height:128px; border-radius:24px; border:4px solid #fff; overflow:hidden; box-shadow:0 8px 18px rgba(224,82,151,.35); background:#FFD6E8; z-index:15; }
 .pip video{ width:100%; height:100%; object-fit:cover; transform:scaleX(-1); display:block; }
@@ -313,6 +349,7 @@ button{ font-family:inherit; }
 @media (prefers-reduced-motion: reduce){
   .aura, .orb-emoji, .mirror .shine, .ai-sparkles span, .ai-aura-ring, .ai-think-dots i, .ai-pill .ai-dot, .char-frame, .heart-pop, .touch-star{ animation:none !important; }
   .bliss, .blush{ transition:none !important; }
+  .hangul.show, .hg-pic.pop, .hg-round.glow{ animation:none !important; }
 }
 </style>
 </head>
@@ -352,10 +389,14 @@ button{ font-family:inherit; }
       <div id="soloFairy" class="char-frame"></div>
       <div class="ai-sparkles" aria-hidden="true"><span>✦</span><span>✦</span><span>✦</span><span>✦</span><span>✦</span></div>
     </div>
-    <div class="bubble" id="soloBubble"></div>
+    <div class="bubble-slot"><div class="bubble" id="soloBubble"></div></div>
   </div>
   <div class="ai-pill" id="aiPill" data-state="listening" aria-live="polite"><span class="ai-dot"></span><span id="aiPillText">듣고 있어요</span></div>
-  <button id="depthBtn" class="depth-btn" aria-label="입체로 보기" aria-pressed="false">입체</button>
+  <div class="side-btns">
+    <button id="hangulBtn" class="depth-btn show hangul-btn" aria-label="한글 놀이">가나다</button>
+    <button id="flyBtn" class="depth-btn" aria-label="요정이 날아다니기">날기</button>
+    <button id="depthBtn" class="depth-btn" aria-label="입체로 보기" aria-pressed="false">입체</button>
+  </div>
   <div class="pip" id="soloPip">
     <video id="soloCam" autoplay playsinline muted></video>
     <div class="mirror-fallback"><span>🪞</span></div>
@@ -370,6 +411,29 @@ button{ font-family:inherit; }
   <div class="answer-pop" id="answerPop">
     <button data-ans="yes">🙆 응!</button>
     <button data-ans="no">🙅 아니</button>
+  </div>
+  <div class="hangul" id="hangul" role="dialog" aria-label="한글 놀이">
+    <div class="hg-top" id="hgTabs">
+      <button data-set="ga" class="on">가나다</button>
+      <button data-set="a">아야어여</button>
+      <button id="hgClose" class="hg-x" aria-label="한글 놀이 닫기">✕</button>
+    </div>
+    <div class="hg-main">
+      <canvas id="hgCanvas" aria-label="글자 따라 쓰기"></canvas>
+      <div class="hg-side">
+        <div class="hg-pic" id="hgPic"></div>
+        <div class="hg-word" id="hgWord"></div>
+        <div class="hg-btns">
+          <button class="hg-round" id="hgSay" aria-label="다시 듣기">🔊</button>
+          <button class="hg-round" id="hgRedo" aria-label="다시 쓰기">✏️</button>
+        </div>
+      </div>
+    </div>
+    <div class="hg-nav">
+      <button class="hg-round next" id="hgPrev" aria-label="앞 글자">◀</button>
+      <div class="hg-list" id="hgList"></div>
+      <button class="hg-round next" id="hgNext" aria-label="다음 글자">▶</button>
+    </div>
   </div>
   <div class="fx" id="soloFx"></div>
   <div class="flash" id="soloFlash"></div>
@@ -1777,6 +1841,7 @@ function mountSoloChar(key){
   }
   prefetchMoods(key);
   depthButton(); startDepth();
+  $('flyBtn').classList.toggle('show', !!FLY_CHARS[key]); fly.lastAt = Date.now(); flyIntro(key);
 }
 /* ===================== 입체 보기 (시험: 루비핑) =====================
    영상 두 겹을 WebGL로 다시 그리면서, 깊이 지도(assets/{key}-depth.jpg, 밝을수록 앞)만큼 시점에 따라 어긋나게 한다.
@@ -1863,7 +1928,7 @@ function startDepth(){
   const tick = (now) => {
     if(depth.r !== r) return;
     r.raf = requestAnimationFrame(tick);
-    if(now - last < 30 || !ready || base.readyState < 2) return;      // 초당 약 30장
+    if(now - last < 30 || !ready || base.readyState < 2 || fly.cover) return;      // 초당 약 30장
     const dt = Math.min(.1, (now - last) / 1000); last = now;
     try{
       const up = mv && mv.classList.contains('show') && mv.readyState >= 2;
@@ -1882,7 +1947,233 @@ function startDepth(){
   r.raf = requestAnimationFrame(tick);
   depthButton();
 }
+/* ===================== 날아다니는 요정 (v14: 루비핑) =====================
+   몸과 날개를 따로 그린 그림(assets/{key}-fly-*.webp, {key}-wing-*.webp)을 투명 캔버스에 그린다.
+   날갯짓·비행 길·반짝이 가루는 코드로 움직이고, 네모 틀은 그대로 있다. 틀 안은 요정이 나간 방({key}-room.jpg)으로 바뀐다. */
+const FLY_CHARS = { ruby: {
+  a:{ src:'ruby-fly-a.webp', x:216, y:215, wand:[383, 310] },          // 날아가는 자세(오른쪽 보기). x·y = 날개가 붙는 등 위치
+  b:{ src:'ruby-fly-b.webp', x:166, y:222, wand:[345, 317] },          // 멈춰서 손 흔드는 자세
+  l:{ src:'ruby-wing-l.webp', x:217, y:213 }, r:{ src:'ruby-wing-r.webp', x:3, y:214 },
+  room:'ruby-room.jpg', wing:1.09, h:660,
+  lines:['슈우웅! 나 난다! 나 잡아 봐요!', '반짝반짝, 하늘을 날아요!', '슝! 요정 가루를 뿌려 줄게요!'],
+  caught:['까르르! 잡혔다!', '히히, 간지러워요!', '우와, 손이 정말 빨라요!']
+} };
+const fly = { on:false, cover:false, img:{}, lastAt:0, P:[], x:0, y:0, vx:0, vy:0, z:1, tilt:0, alpha:0, face:1, pose:'a', twirl:0, twirlAt:0, flap:0, steps:[], st:null };
+window.__fly = fly;
+function flyLoad(key){
+  const c = FLY_CHARS[key]; if(!c) return Promise.resolve(null);
+  if(fly.img[key]) return fly.img[key];
+  const get = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = no; i.src = 'assets/' + src; });
+  fly.img[key] = Promise.all([get(c.a.src), get(c.b.src), get(c.l.src), get(c.r.src), get(c.room)]).then(v => ({ a:v[0], b:v[1], l:v[2], r:v[3] })).catch(() => { fly.img[key] = null; return null; });
+  return fly.img[key];
+}
+function flySprite(draw, size){ const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size / 2); return c; }
+function flyMakeSprites(){
+  if(fly.star) return;
+  const star = (core, halo) => flySprite((g, h) => {
+    const q = g.createRadialGradient(h, h, 0, h, h, h); q.addColorStop(0, halo.replace('A', '.85')); q.addColorStop(.35, halo.replace('A', '.28')); q.addColorStop(1, halo.replace('A', '0'));
+    g.fillStyle = q; g.fillRect(0, 0, h * 2, h * 2);
+    g.fillStyle = core; g.beginPath();
+    for(let i = 0; i < 8; i++){ const a = i * Math.PI / 4, r = i % 2 ? h * .13 : h * .8; g.lineTo(h + Math.cos(a) * r, h + Math.sin(a) * r); }
+    g.closePath(); g.fill();
+  }, 48);
+  fly.star = [star('#FFFDF2', 'rgba(255,203,74,A)'), star('#FFFFFF', 'rgba(255,132,190,A)'), star('#FFFFFF', 'rgba(196,164,255,A)')];
+  fly.glow = flySprite((g, h) => { const q = g.createRadialGradient(h, h, 0, h, h, h); q.addColorStop(0, 'rgba(255,250,232,.75)'); q.addColorStop(.5, 'rgba(255,232,240,.32)'); q.addColorStop(1, 'rgba(255,232,240,0)'); g.fillStyle = q; g.fillRect(0, 0, h * 2, h * 2); }, 256);
+}
+function flyResize(){
+  const c = fly.cv; if(!c) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1), r = $('solo').getBoundingClientRect();
+  fly.W = r.width; fly.H = r.height; fly.ox = r.left; fly.oy = r.top; fly.dpr = dpr;
+  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+  const f = $('soloFairy').getBoundingClientRect();
+  fly.home = { x: f.left - r.left + f.width / 2, y: f.top - r.top + f.height * .43, w: f.width, h: f.height };
+  fly.size = clamp(f.height * .56, 170, 300);                          // 요정 키(px)
+}
+function flyRoom(show, now){
+  const el = $('soloFairy').querySelector('.fly-room'); if(!el) return;
+  el.classList.toggle('now', !!now); el.classList.toggle('show', show);
+  fly.cover = false; clearTimeout(fly.coverT);
+  if(show) fly.coverT = setTimeout(() => { fly.cover = fly.on; }, 450);     // 방이 다 덮이면 뒤쪽 입체 화면은 쉬게 한다
+}
+/* steps: {to:[[x,y,z],…], ms} 날아가기 · {hold:ms, max, until} 멈춰서 손 흔들기 · {enter:true} 틀 안으로 들어가기 */
+function flyStart(key, img, from, steps, roomNow){
+  flyStop();
+  if(state.screen !== 'solo' || stage.key !== key) return false;
+  flyMakeSprites();
+  const frame = $('soloFairy');
+  if(!frame.querySelector('.fly-room')){ const d = document.createElement('div'); d.className = 'fly-room'; d.style.backgroundImage = 'url("assets/' + FLY_CHARS[key].room + '")'; frame.insertBefore(d, frame.querySelector('.touch-fx')); }
+  const c = fly.cv = document.createElement('canvas'); c.className = 'fly-canvas'; c.setAttribute('aria-hidden', 'true');
+  fly.cx = c.getContext('2d'); if(!fly.cx){ fly.cv = null; return false; }
+  $('solo').appendChild(c);
+  flyResize();
+  Object.assign(fly, { on:true, key, im:img, P:[], x:from[0] * fly.W, y:from[1] * fly.H, z:from[2] || 1, vx:0, vy:0, tilt:0, face: from[0] > .5 ? -1 : 1, pose:'a', twirl:0, twirlAt:0, steps:steps.slice(), st:null, last:0, frames:0, alpha:0, leaving:false, emit:0 });
+  flyRoom(true, roomNow);
+  fly.raf = requestAnimationFrame(flyTick);
+  return true;
+}
+function flyStop(){
+  cancelAnimationFrame(fly.raf); clearTimeout(fly.coverT);
+  if(fly.cv){ fly.cv.remove(); fly.cv = null; }
+  if(fly.on) fly.lastAt = Date.now();
+  fly.on = false; fly.cover = false; fly.st = null; fly.steps = [];
+  const el = document.querySelector('#soloFairy .fly-room'); if(el) el.classList.remove('show', 'now');
+}
+function flyBurst(x, y, n, sp){ for(let i = 0; i < n; i++){ const a = Math.random() * 6.283, v = (sp || 150) * (.3 + Math.random()); flySpark(x, y, Math.cos(a) * v, Math.sin(a) * v, 6 + Math.random() * 13); } }
+function flySpark(x, y, vx, vy, r){ if(fly.P.length > 170) fly.P.shift(); fly.P.push({ x, y, vx, vy, r, t:0, life:.7 + Math.random() * .9, k:Math.random() < .6 ? 0 : (Math.random() < .5 ? 1 : 2), a:Math.random() * 1.5 }); }
+function flySpline(p, u){                                              // Catmull-Rom: 점들을 부드러운 곡선으로 잇는다
+  const n = p.length - 1, f = clamp(u, 0, 1) * n, i = Math.min(n - 1, Math.floor(f)), t = f - i;
+  const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(n, i + 2)];
+  return [0, 1, 2].map(k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t));
+}
+function flyNext(now){
+  const s = fly.steps.shift(); fly.st = null;
+  if(!s){ flyStop(); return; }
+  if(s.enter) s.to = [[null, null, .72]];
+  if(s.to) s.pts = [[fly.x, fly.y, fly.z]].concat(s.to.map(q => q[0] === null ? [fly.home.x, fly.home.y, q[2] || 1] : [q[0] * fly.W, q[1] * fly.H, q[2] || 1]));
+  if(s.enter) s.ms = 520;
+  s.t0 = now; s.bx = fly.x; s.by = fly.y; fly.st = s;
+}
+function flyTick(now){
+  if(!fly.on) return;
+  if(state.screen !== 'solo'){ flyStop(); return; }
+  fly.raf = requestAnimationFrame(flyTick);
+  const gap = fly.last ? now - fly.last : 16, dt = clamp(gap / 1000, .001, .05); fly.last = now; fly.frames++;
+  if(!fly.st) flyNext(now);
+  const s = fly.st; if(!s) return;
+  if(gap > 400) s.t0 += gap;                                              // 다른 앱에 다녀온 시간은 빼고 이어서 난다
+  const px = fly.x, py = fly.y, el = now - s.t0;
+  if(s.pts){
+    const k = clamp(el / s.ms, 0, 1), u = k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k), e = k * .55 + u * .45;
+    [fly.x, fly.y, fly.z] = flySpline(s.pts, e);
+    fly.alpha = s.enter ? 1 - clamp((k - .55) / .45, 0, 1) : Math.min(1, fly.alpha + dt * 5);
+    if(s.enter && k > .5 && !s.flash){ s.flash = true; flyBurst(fly.x, fly.y, 34, 190); flyRoom(false); if(!fly.quiet) sfx('sparkle'); }
+    if(k >= 1){ if(s.enter){ fly.steps = [{ hold:700, gone:true }]; } if(s.done) s.done(); fly.st = null; }
+  } else {
+    const w = Math.min(1, el / 500);                                    // 제자리에서 둥실둥실
+    fly.x = s.bx + Math.sin(el / 620) * 11 * w; fly.y = s.by + Math.sin(el / 430) * 9 * w;
+    if(el > s.hold && (s.gone || !s.until || !s.until() || el > (s.max || 9000))) fly.st = null;
+    if(s.gone) fly.alpha = 0;
+  }
+  const ivx = (fly.x - px) / dt, ivy = (fly.y - py) / dt, q = 1 - Math.exp(-dt * 12);
+  fly.vx += (ivx - fly.vx) * q; fly.vy += (ivy - fly.vy) * q;
+  const speed = Math.hypot(fly.vx, fly.vy), going = s.pts ? (speed > 100 || el < 450) && !s.enter : speed > 170;
+  // 자세·방향 바꾸기: 빙그르 돌면서
+  const wantPose = going ? 'a' : 'b', wantFace = going ? (Math.abs(fly.vx) > 45 ? Math.sign(fly.vx) : fly.face) : 1;
+  if(!fly.twirl && now - fly.twirlAt > 380 && (wantPose !== fly.pose || wantFace !== fly.face) && !(s.gone)){ fly.twirl = now; fly.next = [wantPose, wantFace]; }
+  let turn = 1;
+  if(fly.twirl){
+    const k = (now - fly.twirl) / 230;
+    if(k >= .5 && fly.next){ fly.pose = fly.next[0]; fly.face = fly.next[1]; fly.next = null; }
+    if(k >= 1){ fly.twirl = 0; fly.twirlAt = now; } else turn = Math.max(.2, Math.abs(Math.cos(Math.PI * k)));
+  }
+  const tt = going ? clamp(fly.vx / 1500, -.22, .22) + clamp(fly.vy / 2200, -.16, .16) * fly.face : Math.sin(now / 700) * .03 + Math.sin(now / 190) * .022;     // 손 흔들 때 살랑살랑
+  fly.tilt += (tt - fly.tilt) * (1 - Math.exp(-dt * 7));
+  fly.flap += dt * (going ? 46 : 27);
+  flyDraw(now, dt, turn, going);
+}
+function flyDraw(now, dt, turn, going){
+  const g = fly.cx, c = FLY_CHARS[fly.key], im = fly.im, d = fly.dpr, pose = c[fly.pose], body = im[fly.pose];
+  const k = fly.size / c.h * fly.z, cs = Math.cos(fly.tilt), sn = Math.sin(fly.tilt);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, fly.cv.width, fly.cv.height);
+  // 반짝이 가루: 지나간 자리와 요술봉 끝에서 떨어진다
+  if(fly.alpha > .3){
+    fly.emit += dt * (going ? 62 : 13);
+    while(fly.emit > 1){
+      fly.emit--;
+      const wand = Math.random() < .45, lx = wand ? (pose.wand[0] - pose.x) * fly.face * k : (Math.random() - .5) * 70 * k, ly = wand ? (pose.wand[1] - pose.y) * k : (Math.random() * 330 - 20) * k;
+      flySpark(fly.x + lx * cs - ly * sn, fly.y + lx * sn + ly * cs, -fly.vx * .06 + (Math.random() - .5) * 46, -fly.vy * .04 + (Math.random() - .3) * 40, 4 + Math.random() * 9);
+    }
+  }
+  if(fly.alpha > .01){
+    const gs = fly.size * 1.5 * fly.z; g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = fly.alpha * .9; g.drawImage(fly.glow, fly.x - gs / 2, fly.y - gs * .42, gs, gs);
+    const base = () => g.setTransform(d * cs * turn * fly.face, d * sn * turn * fly.face, -d * sn, d * cs, d * fly.x, d * fly.y);
+    const wing = (img, w, dir, ph, al) => {
+      const f = Math.sin(fly.flap + ph), sx = .62 + .38 * f, ry = dir * (.05 - .11 * f);
+      base(); g.rotate(ry); g.scale(sx * k * c.wing, k * c.wing * (1 + .04 * f)); g.globalAlpha = fly.alpha * al; g.drawImage(img, -w.x, -w.y);
+    };
+    for(const [ph, al] of [[-.7, .3], [0, .93]]){ wing(im.l, c.l, 1, ph, al); wing(im.r, c.r, -1, ph, al); }     // 앞 순간을 옅게 겹쳐 빠른 날갯짓처럼 보이게
+    base(); g.scale(k, k * (1 + Math.sin(now / 420) * .006)); g.globalAlpha = fly.alpha; g.drawImage(body, -pose.x, -pose.y);
+  }
+  const P = fly.P;
+  for(let i = P.length - 1; i >= 0; i--){
+    const p = P[i]; p.t += dt; if(p.t >= p.life){ P.splice(i, 1); continue; }
+    p.vy += 46 * dt; p.vx *= 1 - dt * 1.4; p.vy *= 1 - dt * .9; p.x += p.vx * dt; p.y += p.vy * dt;
+    const u = p.t / p.life, tw = .55 + .45 * Math.sin(p.t * 17 + p.a * 9), r = p.r * (u < .15 ? u / .15 : 1 - (u - .15) * .7) * d;
+    g.setTransform(Math.cos(p.a), Math.sin(p.a), -Math.sin(p.a), Math.cos(p.a), p.x * d, p.y * d);
+    g.globalAlpha = (1 - u) * tw; g.drawImage(fly.star[p.k], -r, -r, r * 2, r * 2);
+  }
+  g.globalAlpha = 1;
+}
+function voiceBusy(){ return aiActive() ? (ai.state === 'speaking' || ai.state === 'connecting' || (!ai.heard && !ai.introduced)) : ('speechSynthesis' in window && speechSynthesis.speaking); }
+/* 전화를 걸면: 화면 밖에서 날아와 손을 흔들며 인사하고, 인사가 끝나면 틀 안으로 */
+function flyIntro(key){
+  if(!FLY_CHARS[key] || touchReduced()) return;
+  const t0 = Date.now();
+  flyLoad(key).then(im => {
+    if(!im || stage.key !== key || state.screen !== 'solo' || Date.now() - t0 > 900) return;     // 늦게 준비되면 이번엔 건너뛴다
+    flyStart(key, im, [-.25, .82, .7], [
+      { to:[[.22, .62, .85], [.74, .5, 1], [.8, .27, .9], [.48, .2, .8], [.24, .34, .92], [null, null, 1.12]], ms:2500, done:() => { flyBurst(fly.x, fly.y - 40, 16, 130); } },
+      { hold:2600, max:9000, until:voiceBusy },
+      { enter:true }
+    ], true);
+  });
+}
+const FLY_TOURS = [
+  [[.72, .3, .9], [.86, .55, .8], [.6, .74, 1.05], [.2, .66, 1.15], [.16, .36, .9], [.45, .2, .75], [.78, .32, .95], [null, null, 1]],
+  [[.25, .3, .85], [.5, .19, .7], [.82, .36, .9], [.7, .68, 1.2], [.34, .72, 1.2], [.18, .48, 1], [.5, .3, .85], [null, null, 1]],
+  [[.76, .42, 1], [1.3, .3, .9], [1.3, .7, 1], [.7, .7, 1.2], [.25, .58, 1.1], [.2, .28, .85], [.6, .24, .85], [null, null, 1]]        // 잠깐 밖으로 숨었다가 나타나기
+];
+function flyTour(){
+  const key = stage.key;
+  if(!FLY_CHARS[key] || fly.on || state.screen !== 'solo') return false;
+  fly.lastAt = Date.now();
+  flyLoad(key).then(im => {
+    if(!im || fly.on || stage.key !== key || state.screen !== 'solo') return;
+    resetTouch();
+    const f = $('soloFairy').getBoundingClientRect(), r = $('solo').getBoundingClientRect();
+    if(flyStart(key, im, [(f.left - r.left + f.width / 2) / r.width, (f.top - r.top + f.height * .43) / r.height, .72], [{ to:rand(FLY_TOURS), ms:6200 }, { hold:900 }, { enter:true }])){ flyBurst(fly.x, fly.y, 26, 180); sfx('magic'); }
+  });
+  return true;
+}
+function flyHome(){ if(fly.on && !(fly.st && (fly.st.enter || fly.st.gone))){ fly.steps = [{ enter:true }]; fly.st = null; } }     // 다른 놀이를 누르면 바로 돌아온다
+function flyButton(){
+  if(!state.solo.fairy) return;
+  state.solo.lastInteract = Date.now(); vibrate(20);
+  if(fly.on){ flyHome(); return; }
+  if(!flyTour()) return;
+  if(aiActive()) sendAiButton('날기'); else { const l = rand(FLY_CHARS[stage.key].lines); $('soloBubble').textContent = l; speak(l); }
+}
+/* 날아다니는 동안 화면을 누르면 손가락으로 날아오고, 요정을 누르면 까르르 웃으며 돈다 */
+function flyTouch(e){
+  if(!fly.on || !fly.st || fly.st.gone || fly.st.enter || e.target.closest('button, .pip, .dock, .topbar, .answer-pop, .hangul')) return;
+  e.stopPropagation(); e.preventDefault();
+  state.solo.lastInteract = Date.now();
+  const x = e.clientX - fly.ox, y = e.clientY - fly.oy, near = Math.hypot(x - fly.x, (y - fly.y - fly.size * .1) * .7) < fly.size * .32;
+  const greeting = fly.st.until || fly.steps.some(t => t.until);            // 인사 중이면 인사를 마저 하게 둔다
+  const rest = greeting ? [{ hold:400, max:7000, until:voiceBusy }, { enter:true }] : [{ hold:1300 }, { enter:true }];
+  vibrate(15); flyBurst(x, y, near ? 22 : 9, near ? 170 : 90);
+  if(near){
+    sfx('giggle');
+    const X = fly.x / fly.W, Y = fly.y / fly.H, side = X > .5 ? -1 : 1;
+    fly.steps = [{ to:[[X + side * .22, Y - .1, 1.05], [X + side * .3, Y + .08, 1.15], [X + side * .08, Y + .12, 1.15], [X + side * .02, Y, 1.05]].map(p => [clamp(p[0], .16, .84), clamp(p[1], .2, .74), p[2]]), ms:1300 }].concat(rest); fly.st = null;
+    const now = performance.now();
+    if(!aiActive() && !greeting && now - (fly.saidAt || -9999) > 3500){ fly.saidAt = now; const l = rand(FLY_CHARS[fly.key].caught); $('soloBubble').textContent = l; speak(l); }
+  } else {
+    sfx('sparkle');
+    const tx = clamp(x / fly.W, .14, .86), ty = clamp((y - fly.size * .12) / fly.H, .18, .76), mx = (fly.x / fly.W + tx) / 2, my = (fly.y / fly.H + ty) / 2;
+    fly.steps = [{ to:[[mx + (ty - fly.y / fly.H) * .35, my - .06, 1.05], [tx, ty, 1.12]], ms:clamp(Math.hypot(x - fly.x, y - fly.y) * 2.6, 480, 950) }].concat(rest); fly.st = null;
+  }
+}
+function flyIdle(){                                                       // 가만히 있으면 가끔 스스로 날아다닌다
+  if(!FLY_CHARS[stage.key] || fly.on || state.screen !== 'solo' || document.hidden || touchReduced() || hg.open || touch.g || stage.mood || voiceBusy()) return;
+  if(aiActive() && ai.state !== 'listening') return;
+  const now = Date.now();
+  if(now - (fly.lastAt || now) < 40000 || now - state.solo.lastInteract < 9000) return;
+  flyTour();
+}
+setInterval(flyIdle, 3000);
 function stopSoloChar(){
+  hgClose(); flyStop(); const fb = $('flyBtn'); if(fb) fb.classList.remove('show');
   stopDepth(); const db = $('depthBtn'); if(db) db.classList.remove('show');
   moodState.prefetch++;
   clearTimeout(stage.moodTimer); stage.moodTimer = 0;
@@ -1957,7 +2248,7 @@ function startIdle(){
   let n = 0;
   state.solo.idleTimer = setInterval(() => {
     if(state.screen !== 'solo' || !state.solo.fairy || document.hidden) return;
-    if(aiActive()) return;
+    if(aiActive() || hg.open) return;
     if(Date.now() - state.solo.lastInteract < 22000) return;
     if('speechSynthesis' in window && speechSynthesis.speaking) return;
     soloSay(cats[n++ % cats.length]);
@@ -2040,6 +2331,7 @@ function startDance(){
 function soloAction(act){
   if(!state.solo.fairy) return;
   state.solo.lastInteract = Date.now();
+  if(act !== 'answer') flyHome();
   const center = { x: innerWidth / 2, y: innerHeight * 0.38 };
   if(act === 'heart'){
     burstEmoji('💖', center, 10); setExpr('heart'); sfx('heart'); pulseEl($('soloFairyWrap')); vibrate(20);
@@ -2356,6 +2648,183 @@ function touchBind(){
   el.addEventListener('pointercancel', (e) => { if(touch.g && e.pointerId === touch.g.id) touchFinish(false); });
   el.addEventListener('lostpointercapture', (e) => { if(touch.g && e.pointerId === touch.g.id) touchFinish(false); });
   el.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+/* ===================== 한글 놀이 (v14) =====================
+   큰 글자 카드를 요정이 읽어 주고, 아이는 따라 말하거나 손가락으로 따라 쓴다. 틀려도 혼내거나 채점하지 않는다.
+   글자는 획(점들의 목록)으로 그린다. 획 순서는 학교에서 흔히 가르치는 순서(위→아래, 왼쪽→오른쪽) */
+const HG_C = {   // 자음 획: 0~1 네모 안 좌표
+  'ㄱ':[[[.05,.12],[.92,.12],[.82,.48],[.5,.8],[.08,.98]]],
+  'ㄴ':[[[.1,.05],[.1,.88],[.95,.82]]],
+  'ㄷ':[[[.1,.1],[.92,.1]], [[.1,.1],[.1,.9],[.95,.86]]],
+  'ㄹ':[[[.1,.06],[.9,.06],[.9,.48]], [[.9,.48],[.1,.48]].reverse(), [[.1,.48],[.1,.93],[.96,.9]]],
+  'ㅁ':[[[.1,.1],[.1,.9]], [[.1,.1],[.9,.1],[.9,.9]], [[.1,.9],[.9,.9]]],
+  'ㅂ':[[[.1,.04],[.1,.94]], [[.9,.04],[.9,.94]], [[.1,.48],[.9,.48]], [[.1,.94],[.9,.94]]],
+  'ㅅ':[[[.5,.05],[.42,.45],[.03,.96]], [[.46,.42],[.66,.7],[.97,.96]]],
+  'ㅇ':['o', .5, .5, .44, .42],
+  'ㅈ':[[[.06,.1],[.92,.1],[.56,.52],[.03,.96]], [[.55,.54],[.72,.74],[.97,.96]]],
+  'ㅊ':[[[.36,.0],[.64,.0]], [[.06,.26],[.92,.26],[.56,.62],[.03,1]], [[.55,.64],[.72,.8],[.97,1]]],
+  'ㅋ':[[[.05,.1],[.92,.1],[.82,.48],[.5,.8],[.08,.98]], [[.08,.5],[.78,.48]]],
+  'ㅌ':[[[.1,.06],[.92,.06]], [[.1,.48],[.86,.48]], [[.1,.06],[.1,.93],[.96,.9]]],
+  'ㅍ':[[[.04,.1],[.96,.1]], [[.3,.1],[.3,.9]], [[.7,.1],[.7,.9]], [[.02,.9],[.98,.9]]],
+  'ㅎ':[[[.36,.0],[.64,.0]], [[.05,.25],[.95,.25]], ['o', .5, .7, .32, .27]]
+};
+const HG_V = {   // 모음 획: 글자 칸(0~100) 좌표
+  'ㅏ':[[[72,6],[72,94]], [[72,46],[95,46]]],
+  'ㅑ':[[[72,6],[72,94]], [[72,34],[95,34]], [[72,58],[95,58]]],
+  'ㅓ':[[[54,46],[78,46]], [[78,6],[78,94]]],
+  'ㅕ':[[[54,34],[78,34]], [[54,58],[78,58]], [[78,6],[78,94]]],
+  'ㅣ':[[[74,6],[74,94]]],
+  'ㅗ':[[[50,54],[50,78]], [[8,80],[92,80]]],
+  'ㅛ':[[[34,56],[34,79]], [[66,56],[66,79]], [[8,80],[92,80]]],
+  'ㅜ':[[[8,64],[92,64]], [[50,64],[50,95]]],
+  'ㅠ':[[[8,64],[92,64]], [[34,64],[34,94]], [[66,64],[66,94]]],
+  'ㅡ':[[[8,76],[92,76]]]
+};
+const HG_SETS = {
+  ga: [['가','ㄱㅏ','가방','🎒'], ['나','ㄴㅏ','나비','🦋'], ['다','ㄷㅏ','다람쥐','🐿️'], ['라','ㄹㅏ','라면','🍜'], ['마','ㅁㅏ','마이크','🎤'], ['바','ㅂㅏ','바나나','🍌'], ['사','ㅅㅏ','사과','🍎'], ['아','ㅇㅏ','아기','👶'], ['자','ㅈㅏ','자동차','🚗'], ['차','ㅊㅏ','차표','🎫'], ['카','ㅋㅏ','카메라','📷'], ['타','ㅌㅏ','타코','🌮'], ['파','ㅍㅏ','파인애플','🍍'], ['하','ㅎㅏ','하마','🦛']],
+  a: [['아','ㅇㅏ','아이스크림','🍦'], ['야','ㅇㅑ','야구','⚾'], ['어','ㅇㅓ','어묵','🍢'], ['여','ㅇㅕ','여우','🦊'], ['오','ㅇㅗ','오리','🦆'], ['요','ㅇㅛ','요정','🧚'], ['우','ㅇㅜ','우산','☂️'], ['유','ㅇㅠ','유니콘','🦄'], ['으','ㅇㅡ','으앙','😭'], ['이','ㅇㅣ','이불','🛏️']]
+};
+const HG_STORE = 'somin.hangul';
+const hg = { open:false, set:'ga', i:0, S:[], si:0, prog:0, fin:false, miss:0, n:0, pid:null, done:{} };
+window.__hg = hg;
+try{ const v = JSON.parse(localStorage.getItem(HG_STORE) || '{}'); if(v && v.done) hg.done = v.done; if(v && HG_SETS[v.set]){ hg.set = v.set; hg.i = clamp(v.i | 0, 0, HG_SETS[v.set].length - 1); } }catch(e){}
+function hgSave(){ try{ localStorage.setItem(HG_STORE, JSON.stringify({ set:hg.set, i:hg.i, done:hg.done })); }catch(e){} }
+function hgSample(p){                                                      // 획을 일정한 간격의 점으로 바꾼다
+  const out = [p[0]];
+  for(let i = 1; i < p.length; i++){ const a = p[i - 1], b = p[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.5)); for(let k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); }
+  return out;
+}
+function hgStrokes(jamo){
+  const c = jamo[0], v = jamo[1], top = 'ㅗㅛㅜㅠㅡ'.includes(v);
+  const B = top ? [29, 6, 42, 42] : [6, 20, 43, 54];
+  const put = (st) => {
+    if(st[0] === 'o'){ const q = []; for(let i = 0; i <= 44; i++){ const t = -Math.PI / 2 - i / 44 * Math.PI * 2; q.push([B[0] + (st[1] + Math.cos(t) * st[3]) * B[2], B[1] + (st[2] + Math.sin(t) * st[4]) * B[3]]); } return hgSample(q); }
+    return hgSample(st.map(p => [B[0] + p[0] * B[2], B[1] + p[1] * B[3]]));
+  };
+  const C = HG_C[c];
+  return (C[0] === 'o' ? [put(C)] : C.map(put)).concat(HG_V[v].map(hgSample));
+}
+function hgCard(){ return HG_SETS[hg.set][hg.i]; }
+function hgSay(text, aiText){
+  clearTimeout(hg.sayT);
+  if(!aiActive()){ speak(text); return; }
+  // AI 통화 중에는 요정 목소리로 읽고, 4초 안에 소리가 없으면 기기 목소리로 읽는다
+  hg.sayT = setTimeout(() => {
+    if(!hg.open || !aiActive()) return;
+    const at = performance.now();
+    if(ai.state === 'speaking'){ stopAiAudio(); clearTimeout(ai.drainTimer); }
+    ai.outText = ''; if(ai.setupDone) setAiState('thinking');
+    sendAiClientText(aiText, true);
+    hg.sayT = setTimeout(() => { if(hg.open && aiActive() && !(ai.audioAt > at)) speak(text); }, 4000);
+  }, 350);
+}
+function hgRead(first){
+  const c = hgCard();
+  hgSay(c[0] + '! ' + c[2] + ' 할 때 ' + c[0] + '!' + (first ? ' 반짝이는 점부터 손가락으로 따라 써 봐요!' : ''), '[한글 카드: 글자 "' + c[0] + '", 낱말 "' + c[2] + '"]');
+}
+function hgShow(i, silent){
+  const L = HG_SETS[hg.set]; hg.i = (i + L.length) % L.length;
+  const c = hgCard();
+  hg.S = hgStrokes(c[1]); hg.si = 0; hg.prog = 0; hg.fin = false; hg.miss = 0; hg.pid = null; hg.touchAt = performance.now();
+  $('hgPic').textContent = c[3]; $('hgPic').classList.remove('pop');
+  $('hgWord').innerHTML = '<b>' + c[2][0] + '</b>' + c[2].slice(1);
+  $('hgNext').classList.remove('glow');
+  document.querySelectorAll('#hgTabs [data-set]').forEach(b => b.classList.toggle('on', b.dataset.set === hg.set));
+  $('hgList').innerHTML = L.map((x, k) => '<button data-i="' + k + '" class="' + (k === hg.i ? 'on ' : '') + (hg.done[x[0]] ? 'done' : '') + '">' + x[0] + '</button>').join('');
+  const on = $('hgList').children[hg.i]; if(on) $('hgList').scrollLeft = on.offsetLeft - $('hgList').offsetLeft - $('hgList').clientWidth / 2 + 22;
+  hgSave();
+  if(!silent) hgRead(hg.n++ < 1);
+}
+function hgOpen(letter, silent){
+  if(state.screen !== 'solo' || !state.solo.fairy) return false;
+  if(letter){ for(const k of [hg.set, 'ga', 'a']){ const i = HG_SETS[k].findIndex(x => x[0] === letter); if(i >= 0){ hg.set = k; hg.i = i; break; } } }
+  state.solo.lastInteract = Date.now();
+  flyHome(); resetTouch(); $('answerPop').classList.remove('show');
+  if(!hg.open){ hg.open = true; hg.n = 0; $('hangul').classList.add('show'); hg.raf = requestAnimationFrame(hgTick); if(!silent) sfx('magic'); }
+  hgShow(hg.i, silent);
+  return true;
+}
+function hgClose(){
+  if(!hg.open) return;
+  hg.open = false; hg.pid = null; clearTimeout(hg.sayT); cancelAnimationFrame(hg.raf);
+  $('hangul').classList.remove('show'); state.solo.lastInteract = Date.now();
+}
+function hgPoint(e){ const r = $('hgCanvas').getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 116 - 8, (e.clientY - r.top) / r.height * 116 - 8]; }
+function hgMove(p){                                                       // 손가락이 획을 따라가면 색이 채워진다(넉넉하게 봐준다)
+  if(hg.fin) return;
+  const st = hg.S[hg.si], tol = 15;
+  for(let go = true; go;){ go = false; for(let j = Math.min(hg.prog + 5, st.length - 1); j >= hg.prog; j--) if(Math.hypot(p[0] - st[j][0], p[1] - st[j][1]) < tol){ hg.prog = j + 1; hg.hit = true; go = j + 1 < st.length && Math.hypot(p[0] - st[j + 1][0], p[1] - st[j + 1][1]) < tol * .5; break; } }
+  if(hg.prog >= st.length - Math.ceil(st.length * .08)){
+    hg.si++; hg.prog = 0; hg.miss = 0; sfx('sparkle'); vibrate(15);
+    if(hg.si >= hg.S.length) hgFinish(); else hg.wait = true;                // 다음 획은 손가락을 새로 대고 시작
+  }
+}
+function hgFinish(){
+  const c = hgCard(), r = $('hgCanvas').getBoundingClientRect(), old = hg.done[c[0]] | 0;
+  hg.fin = true; hg.finAt = performance.now(); hg.done[c[0]] = old + 1; hg.total = (hg.total | 0) + 1; hgSave();
+  const b = $('hgList').children[hg.i]; if(b) b.classList.add('done');
+  $('hgPic').classList.remove('pop'); void $('hgPic').offsetWidth; $('hgPic').classList.add('pop'); $('hgNext').classList.add('glow');
+  sfx('magic'); vibrate([30, 40, 60]);
+  burstEmoji('⭐', { x:r.left + r.width / 2, y:r.top + r.height / 2 }, 9, $('soloFx')); burstEmoji(c[3], { x:r.left + r.width / 2, y:r.top + r.height / 2 }, 5, $('soloFx'));
+  if(hg.total % 5 === 0 && flyTour()){} else { playMood(rand(['laugh', 'kiss', 'affection'])); setExpr('heart'); }
+  const praise = state.solo.fairy === 'santa' ? ['허허, 참 잘했구나! ', '멋지게 썼구나! '] : ['우와, 참 잘했어요! ', '정말 멋진 글자예요! ', '최고예요! ', '예쁘게 잘 썼어요! '];
+  hgSay(rand(praise) + c[0] + '! ' + c[2] + '!', '[한글 완성: 글자 "' + c[0] + '", 낱말 "' + c[2] + '"]');
+}
+function hgTick(now){
+  if(!hg.open) return;
+  hg.raf = requestAnimationFrame(hgTick);
+  if(now - (hg.last || 0) < 30) return; hg.last = now;
+  const cv = $('hgCanvas'), px = Math.round(cv.clientWidth * Math.min(2, window.devicePixelRatio || 1)); if(!px) return;
+  if(cv.width !== px){ cv.width = cv.height = px; }
+  const g = cv.getContext('2d'), u = px / 116; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px); g.setTransform(u, 0, 0, u, 8 * u, 8 * u);
+  g.lineCap = g.lineJoin = 'round';
+  g.strokeStyle = '#FFE3EF'; g.lineWidth = .8; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(50, -6); g.lineTo(50, 106); g.moveTo(-6, 50); g.lineTo(106, 50); g.stroke(); g.setLineDash([]);
+  const line = (p, n, col, w) => { if(n < 1) return; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(p[0][0], p[0][1]); for(let i = 1; i < n; i++) g.lineTo(p[i][0], p[i][1]); if(n === 1) g.lineTo(p[0][0] + .01, p[0][1]); g.stroke(); };
+  hg.S.forEach(p => line(p, p.length, '#FFD9E9', 13));
+  const cols = ['#FF4D94', '#FF8A3D', '#8C6BF0', '#22B8CF', '#40B95A', '#FF69B4'];
+  hg.S.forEach((p, i) => { if(i < hg.si) line(p, p.length, hg.fin ? cols[(i + Math.floor((now - hg.finAt) / 260)) % cols.length] : '#FF4D94', hg.fin ? 13 + Math.sin(now / 150) * .8 : 13); });
+  if(hg.fin) return;
+  const st = hg.S[hg.si];
+  line(st, hg.prog, '#FF4D94', 13);
+  g.setLineDash([.1, 4.4]); line(st, st.length, '#F06CA4', 1.8); g.setLineDash([]);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for(let i = hg.S.length - 1; i >= hg.si; i--){                              // 획 순서 번호
+    const cur = i === hg.si, a = hg.S[i][0], b = hg.S[i][Math.min(4, hg.S[i].length - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const q = cur ? st[Math.min(hg.prog, st.length - 1)] : [a[0] - (b[0] - a[0]) / l * 3, a[1] - (b[1] - a[1]) / l * 3], r = cur ? 6.6 + Math.sin(now / 170) * 1.1 : 4;
+    g.fillStyle = cur ? '#FFC21A' : '#fff'; g.strokeStyle = cur ? '#fff' : '#F9A8D4'; g.lineWidth = cur ? 1.6 : 1; g.beginPath(); g.arc(q[0], q[1], r, 0, 6.3); g.fill(); g.stroke();
+    g.fillStyle = cur ? '#7A3E00' : '#D8709F'; g.font = '700 ' + (cur ? 8.5 : 5.4) + 'px sans-serif'; g.fillText(String(i + 1), q[0], q[1] + .4);
+  }
+  const idle = now - hg.touchAt - 1600;                                       // 가만히 있으면 손가락 그림이 길을 보여 준다
+  if(hg.pid === null && idle > 0){ const T = 500 + st.length * 34, t = idle % (T + 900), k = clamp(t / T, 0, 1); if(t < T + 300){ const q = st[Math.min(st.length - 1, Math.floor((hg.prog + (st.length - hg.prog) * k)))]; g.font = '19px sans-serif'; g.fillText('👆', q[0] + 2, q[1] + 10); } }
+}
+function hgBind(){
+  const cv = $('hgCanvas');
+  cv.addEventListener('pointerdown', (e) => {
+    if(!hg.open) return; e.preventDefault(); state.solo.lastInteract = Date.now(); hg.touchAt = performance.now();
+    if(hg.fin){ hgShow(hg.i, true); }
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+    hg.pid = e.pointerId; hg.wait = false; hg.hit = false; hg.p = hgPoint(e); hgMove(hg.p);
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if(hg.pid !== e.pointerId || hg.wait || hg.fin) return;
+    hg.touchAt = performance.now();
+    const p = hgPoint(e), a = hg.p, n = Math.max(1, Math.ceil(Math.hypot(p[0] - a[0], p[1] - a[1]) / 4)); hg.p = p;
+    for(let i = 1; i <= n && !hg.wait && !hg.fin; i++) hgMove([a[0] + (p[0] - a[0]) * i / n, a[1] + (p[1] - a[1]) * i / n]);
+  });
+  const up = (e) => {
+    if(hg.pid !== e.pointerId) return; hg.pid = null; hg.touchAt = performance.now();
+    if(!hg.hit && !hg.fin && ++hg.miss >= 2){ hg.miss = 0; hg.touchAt = performance.now() - 1600; if(!aiActive()) speak('반짝이는 점부터 시작해 봐요!'); }
+  };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  $('hangulBtn').addEventListener('click', () => { if(hg.open) hgClose(); else hgOpen(); });
+  $('hgClose').addEventListener('click', hgClose);
+  $('hgSay').addEventListener('click', () => { state.solo.lastInteract = Date.now(); hgRead(false); });
+  $('hgRedo').addEventListener('click', () => { state.solo.lastInteract = Date.now(); hgShow(hg.i, true); });
+  $('hgPrev').addEventListener('click', () => { state.solo.lastInteract = Date.now(); hgShow(hg.i - 1); });
+  $('hgNext').addEventListener('click', () => { state.solo.lastInteract = Date.now(); hgShow(hg.i + 1); });
+  $('hgList').addEventListener('click', (e) => { const b = e.target.closest('button'); if(b) hgShow(+b.dataset.i); });
+  $('hgTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-set]'); if(b && b.dataset.set !== hg.set){ hg.set = b.dataset.set; hgShow(0); } });
 }
 
 /* ===================== 2) 실시간 통화 (PeerJS) ===================== */
@@ -3037,6 +3506,8 @@ function buildAiPrompt(fairyKey){
   let p = FAIRY_AI_PROMPTS[fairyKey] || FAIRY_AI_PROMPTS.ruby;
   p += AI_EXTRA_RULES;
   p += fairyKey === 'santa' ? AI_VOICE_RULES_SANTA : AI_VOICE_RULES;
+  if(FLY_CHARS[fairyKey]) p += '\n\n[날아다니기] 당신은 날개로 화면 밖까지 날아다닐 수 있어요. 아이가 날아 달라고 하거나 날개 이야기를 하면 fly_around 도구를 부르고 "슈웅, 나 난다!"처럼 짧게 말하세요. [버튼: 날기]가 오면 이미 날고 있는 것이니 도구를 부르지 말고 신나게 한마디만 하세요.';
+  p += '\n\n[한글 놀이] 아이는 한글을 막 배우기 시작했어요. 화면에 큰 글자 카드를 띄우고 손가락으로 따라 쓰는 놀이가 있어요.\n- [한글 카드: 글자 "가", 낱말 "가방"]이 오면 그 카드가 보이는 것이니 "가! 가방 할 때 가! 따라 해 볼까?"처럼 글자를 천천히 또박또박 읽어 주세요.\n- [한글 완성: ...]이 오면 다 쓴 것이니 짧게 칭찬하고 글자를 한 번 더 읽어 주세요.\n- 아이가 따라 말하면 발음을 지적하거나 점수를 매기지 말고 칭찬만 하세요. 한 번에 한두 문장만 말하세요.\n- 아이가 글자를 알고 싶어 하거나 다른 글자를 보여 달라고 하면 show_letter 도구로 카드를 띄우고 바로 읽어 주세요.';
   if(cfg.note) p += '\n\n오늘의 한 마디: ' + cfg.note;
   return p;
 }
@@ -3081,7 +3552,7 @@ function buildAiSetup(fairyKey, model, handle){
           required: ['name']
         }
       }
-    ] }],
+    ].concat([{ name: 'show_letter', description: '한글 놀이의 글자 카드를 화면에 띄웁니다. 아이가 글자를 보여 달라거나 한글 놀이를 하자고 할 때 부르세요.', parameters: { type: 'OBJECT', properties: { letter: { type: 'STRING', enum: [...new Set(HG_SETS.ga.concat(HG_SETS.a).map(x => x[0]))], description: '보여 줄 글자' } }, required: ['letter'] } }], FLY_CHARS[fairyKey] ? [{ name: 'fly_around', description: '날개로 화면 전체를 날아다니는 모습을 보여 줍니다. 아이가 날아 달라고 할 때 부르세요.' }] : []) }],
     inputAudioTranscription: {},
     outputAudioTranscription: {},
     realtimeInputConfig: {
@@ -3253,7 +3724,8 @@ function playPcm24(b64){
   ai.nextStartTime += buf.duration / toneRate;
   ai.sources.add(node);
   node.onended = () => { ai.sources.delete(node); try{ node.disconnect(); }catch(e){} };
-  if(!ai.heard) stopSpeak();                       // 앱이 대신 인사하던 중이면 AI 목소리로 넘긴다
+  ai.audioAt = performance.now();
+  if(!ai.heard || speakNow) stopSpeak();                       // 앱이 대신 인사하던 중이면 AI 목소리로 넘긴다
   ai.heard = true; ai.stalls = 0; clearTimeout(ai.replyTimer);
   if(!ai.turnAudio){ ai.turnAudio = true; flushTools('SILENT'); }
   if(ctx.state !== 'running' && !ai.tapHint){
@@ -3488,6 +3960,11 @@ function handleAiToolCalls(calls){
         ok = playMood(ex);
       }
       responses.push({ id: c.id, name: nm, response: { ok: ok, expression: ok ? ex : '' } });
+    } else if(nm === 'show_letter'){
+      const ok = hgOpen(String(args.letter || '').trim(), true);
+      responses.push({ id: c.id, name: nm, response: ok ? { ok: true, letter: hgCard()[0], word: hgCard()[2] } : { ok: false } });
+    } else if(nm === 'fly_around'){
+      responses.push({ id: c.id, name: nm, response: { ok: fly.on || flyTour() } });
     } else if(nm === 'set_caller_name'){
       const voc = setNameFromHeard(args.name || args.callerName || '');
       responses.push({ id: c.id, name: nm, response: voc ? { ok: true, name: ai.callerName, callAs: voc, note: '이 통화 동안 이 이름으로 다정하게 불러 주세요.' } : { ok: false } });
@@ -3818,6 +4295,11 @@ function bindEvents(){
   $('soloBack').addEventListener('click', () => closeSolo(false));
   $('soloEnd').addEventListener('click', soloEndCall);
   $('depthBtn').addEventListener('click', toggleDepth);
+  $('flyBtn').addEventListener('click', () => { hgClose(); flyButton(); });
+  hgBind();
+  $('solo').addEventListener('pointerdown', flyTouch, true);
+  window.addEventListener('resize', flyResize);
+  setTimeout(() => flyLoad('ruby'), 1500);        // 전화를 걸자마자 날아올 수 있게 미리 준비
   $('soloDock').addEventListener('click', (e) => {
     const b = e.target.closest('.action'); if(!b) return;
     soloAction(b.dataset.act);

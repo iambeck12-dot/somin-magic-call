@@ -9,7 +9,7 @@
 - **GitHub 저장소**: `https://github.com/iambeck12-dot/somin-magic-call`
 - **기본 브랜치**: `main` (푸시 시 GitHub Pages 자동 배포)
 - **배포 주소**: `https://iambeck12-dot.github.io/somin-magic-call/`
-- **최신 상태**: 서비스워커 `v13` (`somin-magic-call-v13`)
+- **최신 상태**: 서비스워커 `v14` (`somin-magic-call-v14`)
 - **아키텍처**: 백엔드 없는 순수 정적 PWA (`index.html` 단일 파일 앱 + `sw.js` + `assets/`)
 
 ```bash
@@ -22,7 +22,7 @@ cd somin-magic-call
 ## 2. 디렉토리 및 주요 파일 구조
 
 - `index.html` — 전체 UI, CSS 애니메이션, 캐릭터 정의, 시스템 프롬프트, 터치/행동 영상 전환, Gemini Live WebSocket, PeerJS WebRTC 로직 포함
-- `sw.js` — 오프라인·런타임 캐시 관리용 서비스워커 (`const CACHE = 'somin-magic-call-v13'`)
+- `sw.js` — 오프라인·런타임 캐시 관리용 서비스워커 (`const CACHE = 'somin-magic-call-v14'`)
 - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` — PWA 홈 화면 설치용 매니페스트 및 아이콘
 - `assets/` — 실사 미디어 에셋
   - 썸네일(홈 원형 버튼): `thumb-{char}.jpg` (360×360)
@@ -37,7 +37,7 @@ cd somin-magic-call
 
 ---
 
-## 3. 현재 구현된 기능 (v13 기준)
+## 3. 현재 구현된 기능 (v14 기준)
 
 ### 3-1. 캐릭터 & 테마 (3테마 · 7종)
 - **🧚 요정**: `ruby` (루비핑), `star` (별콩이), `ribbon` (리보미)
@@ -71,6 +71,18 @@ cd somin-magic-call
 - 시점: 휴대폰 기울기(아이폰은 '입체' 버튼을 눌러 허락) → 마우스 → 없으면 아주 천천히 둘러보기. 끄기/켜기는 `localStorage 'somin.depth'`
 - 다른 캐릭터에 넣으려면 깊이 지도를 만들고 `DEPTH_CHARS`와 `sw.js`에 추가. WebGL이 안 되면 원래 영상이 보임
 
+### 3-3c. 날아다니는 요정 (v14, 루비핑만)
+- 그림: `assets/ruby-fly-a.webp`(나는 자세)·`ruby-fly-b.webp`(손 흔드는 자세)·`ruby-wing-l/r.webp`(날개)·`ruby-room.jpg`(요정이 나간 방). Creative Claw로 만든 한 장을 잘라 씀
+- `FLY_CHARS`에 그림과 날개가 붙는 위치를 적고, `flyTick`/`flyDraw`가 투명 캔버스(`.fly-canvas`)에 날갯짓·비행 길·반짝이 가루를 그림. **네모 틀은 움직이지 않음**
+- 전화를 걸면 날아와 인사하고 틀 안으로(`flyIntro`), '날기' 버튼·AI 도구 `fly_around`·한참 가만히 있을 때(`flyIdle`) 한 바퀴(`flyTour`). 나는 동안 화면을 누르면 손가락으로 날아오고 요정을 누르면 까르르(`flyTouch`)
+- 휴대폰의 '움직임 줄이기'가 켜져 있으면 저절로 날지 않음. 다른 캐릭터에 넣으려면 같은 구성의 그림 5개를 만들고 `FLY_CHARS`와 `sw.js`에 추가
+
+### 3-3d. 한글 놀이 (v14, 모든 캐릭터)
+- 통화 화면 왼쪽 위 '가나다' 버튼 → 글자 카드(`#hangul`). `HG_SETS`: 가나다 14개, 아야어여 10개(낱말·그림 포함)
+- 글자는 폰트가 아니라 획(`HG_C`·`HG_V`)으로 그려 순서 번호·점선·손가락 안내를 보여 줌. 손가락이 획을 따라가면 색이 채워짐(`hgMove`, 넉넉하게 인정). **틀려도 지적·채점하지 않음**
+- 읽어 주기: AI 통화 중이면 `[한글 카드: …]`·`[한글 완성: …]`을 보내 요정 목소리로, 4초 안에 소리가 없으면 기기 목소리로(`hgSay`). 아이가 말로 부탁하면 AI가 `show_letter`로 카드를 띄움
+- 기록은 `localStorage 'somin.hangul'`
+
 ### 3-4. 실시간 AI 음성 대화 (Gemini Live API)
 - **연결 방식**: 브라우저 → `BidiGenerateContent` WebSocket 직접 연결 (API 키는 기기 `localStorage`에만 저장)
 - **모델 fallback**: `gemini-live-1` 우선 → 실패 시 `gemini-2.5-flash-native-audio-preview-12-2025`
@@ -82,6 +94,7 @@ cd somin-magic-call
 - **자막 정리**(v11): `cleanCaption`이 AI 자막에서 `<ctrl46>` 같은 기계 표시, 괄호 지문, 영어 단어, 기호를 숨김(아이 이름과 짧은 대문자 말은 유지)
 - **Gemini Function Calling 도구**:
   - `set_expression(mood)`: 대화 맥락에 맞춰 캐릭터 행동 영상 즉시 전환
+  - `fly_around()`(루비핑), `show_letter(letter)`: 날아다니기, 한글 카드 띄우기(v14)
   - `set_caller_name(name)`: 통화 시작 시 먼저 이름을 묻고, 사용자가 말한 이름을 해당 통화 동안만 불러줌 (초기 인사 문구는 과장 없이 간단하게 유지)
 - **아빠 전용 설정창**: 홈 제목(**소민이 마법 보석함**) 2.5초 길게 누르기 또는 우측 하단 🔒 버튼 → 덧셈 어른 확인 → API 키·연결 테스트·오늘의 한 마디·목소리 톤 설정
 
@@ -99,7 +112,7 @@ cd somin-magic-call
 ## 4. 수정 및 배포 시 주의사항
 
 1. **서비스워커 캐시 버전 올리기 필수**
-   - `index.html`이나 `assets/`를 수정한 뒤 배포할 때는 반드시 `sw.js` 상단의 `const CACHE = 'somin-magic-call-v13';`을 `v14`, `v15` 등으로 올려야 모바일 홈 화면 PWA에 변경 사항이 반영됩니다.
+   - `index.html`이나 `assets/`를 수정한 뒤 배포할 때는 반드시 `sw.js` 상단의 `const CACHE = 'somin-magic-call-v14';`을 `v15`, `v16` 등으로 올려야 모바일 홈 화면 PWA에 변경 사항이 반영됩니다.
 2. **유지해야 할 규칙 및 제외 기능**
    - **저작권**: 공식 캐치티니핑 이미지·성우 음성은 사용하지 않고 현재 오리지널 실사 캐릭터를 유지합니다.
    - **고정 호칭 금지**: 프롬프트·대사에 특정 이름('소민이')을 고정하지 않고 `set_caller_name`으로 이름을 물어보고 인식하는 방식을 유지합니다.
