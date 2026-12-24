@@ -64,18 +64,6 @@ def main():
                 p.screenshot(path=os.path.join(SHOTS, 'local-04-solo-magic.png'))
             report[f'solo_{act}_bubble'] = p.locator('#soloBubble').text_content()
 
-        p.locator('#soloDock [data-act="answer"]').click()
-        p.wait_for_timeout(300)
-        report['answer_pop_shown'] = p.locator('#answerPop.show').count() == 1
-        p.locator('#answerPop [data-ans="yes"]').click()
-        p.wait_for_timeout(500)
-        report['solo_yes_bubble'] = p.locator('#soloBubble').text_content()
-        p.locator('#soloDock [data-act="answer"]').click()
-        p.wait_for_timeout(200)
-        p.locator('#answerPop [data-ans="no"]').click()
-        p.wait_for_timeout(400)
-        report['solo_no_bubble'] = p.locator('#soloBubble').text_content()
-
         p.locator('#soloEnd').click()
         p.wait_for_timeout(2300)
         report['solo_back_home'] = p.locator('#home.active').count() == 1

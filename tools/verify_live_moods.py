@@ -4,7 +4,7 @@
 - 2중 video 크로스페이드: 루비핑 8가지 행동(터치·제스처·버튼), ended 후 기본 루프 복귀
 - 6종 모두 affection 영상 재생 확인
 - Gemini Live(가짜 WS): 도구 선언·set_expression·set_caller_name(아/야)·키워드 보조·[터치: 코]
-- 서비스워커 v15 precache·런타임 캐시, 콘솔 에러 0건
+- 서비스워커 v16 precache·런타임 캐시, 콘솔 에러 0건
 확인하고 대표 스크린샷을 docs/screenshots/livev7-*.png로 저장한다."""
 import json, os
 os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "/workspace/.cache/ms-playwright")
@@ -79,12 +79,12 @@ def main():
             report['sw_controller'] = False
         p.wait_for_timeout(1400)
         try:
-            p.wait_for_function("async () => { const c = await caches.open('somin-magic-call-v15'); const rs = await c.keys(); return rs.some(r => r.url.endsWith('/assets/rabbit.mp4')) && rs.some(r => r.url.endsWith('/assets/moods-manifest.json')); }", timeout=12000)
+            p.wait_for_function("async () => { const c = await caches.open('somin-magic-call-v16'); const rs = await c.keys(); return rs.some(r => r.url.endsWith('/assets/rabbit.mp4')) && rs.some(r => r.url.endsWith('/assets/moods-manifest.json')); }", timeout=12000)
         except Exception:
             pass
         report['sw_cache_keys'] = p.evaluate("caches.keys()")
-        report['sw_v8'] = 'somin-magic-call-v15' in (report['sw_cache_keys'] or [])
-        urls = p.evaluate("""async () => { const c = await caches.open('somin-magic-call-v15'); const rs = await c.keys(); return rs.map(r => r.url); }""")
+        report['sw_v8'] = 'somin-magic-call-v16' in (report['sw_cache_keys'] or [])
+        urls = p.evaluate("""async () => { const c = await caches.open('somin-magic-call-v16'); const rs = await c.keys(); return rs.map(r => r.url); }""")
         report['sw_precache_ok'] = all(any(u.endswith(s) for u in urls) for s in ['/assets/ruby.mp4', '/assets/rabbit.mp4', '/assets/moods-manifest.json', '/assets/thumb-ruby.jpg'])
         report['live_manifest'] = p.evaluate("fetch('assets/moods-manifest.json').then(r=>r.json())")
 
@@ -145,15 +145,11 @@ def main():
         shot(p, 'livev7-08-ruby-yummy.png')
         p.locator('#soloDock [data-act="dance"]').click(); wait_mood(p, 'laugh'); btn['dance'] = mood_info(p)['mvSrc']
         p.locator('#soloDock [data-act="magic"]').click(); wait_mood(p, 'peekaboo'); btn['magic'] = mood_info(p)['mvSrc']
-        p.locator('#soloDock [data-act="answer"]').click(); p.wait_for_timeout(200)
-        p.locator('#answerPop button[data-ans="yes"]').click(); wait_mood(p, 'affection'); btn['yes'] = mood_info(p)['mvSrc']
-        p.locator('#soloDock [data-act="answer"]').click(); p.wait_for_timeout(200)
-        p.locator('#answerPop button[data-ans="no"]').click(); wait_mood(p, 'pout'); btn['no'] = mood_info(p)['mvSrc']
         report['buttons'] = btn
         report['buttons_ok'] = (btn['heart'].endswith('ruby-kiss.mp4') and btn['strawberry'].endswith('ruby-yummy.mp4') and btn['dance'].endswith('ruby-laugh.mp4') and
-                                btn['magic'].endswith('ruby-peekaboo.mp4') and btn['yes'].endswith('ruby-affection.mp4') and btn['no'].endswith('ruby-pout.mp4'))
+                                btn['magic'].endswith('ruby-peekaboo.mp4'))
         wait_mood_end(p); p.wait_for_timeout(2500)
-        urls2 = p.evaluate("""async () => { const c = await caches.open('somin-magic-call-v15'); const rs = await c.keys(); return rs.map(r => r.url); }""")
+        urls2 = p.evaluate("""async () => { const c = await caches.open('somin-magic-call-v16'); const rs = await c.keys(); return rs.map(r => r.url); }""")
         report['sw_runtime_moods_cached'] = sum(1 for u in urls2 if '/assets/ruby-' in u and u.endswith('.mp4'))
         p.locator('#soloBack').click(); p.wait_for_timeout(300)
 

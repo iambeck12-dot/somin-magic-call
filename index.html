@@ -160,6 +160,17 @@ button{ font-family:inherit; }
 .hg-round.glow{ animation:hgGlow .8s ease-in-out infinite alternate; }
 @keyframes hgGlow{ from{ box-shadow:0 0 0 0 rgba(255,209,102,.9); } to{ box-shadow:0 0 0 12px rgba(255,209,102,.35); } }
 @media (max-width:350px){ #hgRedo{ display:none; } }
+@media (max-width:380px){ .hg-top{ gap:6px; } .hg-top button{ padding:0 8px; font-size:14px; } }
+.hg-list button.edit{ width:auto; padding:0 12px; font-size:14px; white-space:nowrap; color:#8C6BF0; border-color:#DCCFFB; }
+.hg-name{ position:absolute; left:50%; top:max(12vh,76px); transform:translateX(-50%); width:min(86vw,340px); z-index:46; display:none; flex-direction:column; gap:10px; padding:18px 16px; border-radius:26px; border:3px solid #FFB6C1; background:#FFF6FA; box-shadow:0 12px 32px rgba(194,24,91,.32); text-align:center; color:#8A2458; }
+.hg-name.show{ display:flex; }
+.hg-name b{ font-size:19px; color:#C2185B; }
+.hg-name small{ font-size:13px; line-height:1.4; word-break:keep-all; }
+.hg-name input:focus{ outline:none; border-color:#FF69B4; }
+.hg-name input{ width:100%; border:3px solid #F9A8D4; border-radius:16px; padding:10px; font:inherit; font-size:26px; font-weight:700; text-align:center; color:#C2185B; background:#fff; }
+.hg-name div{ display:flex; gap:10px; }
+.hg-name button{ flex:1; min-height:48px; border-radius:18px; border:3px solid #F9A8D4; background:#fff; color:#C2185B; font:inherit; font-size:16px; font-weight:700; cursor:pointer; }
+.hg-name button.ok{ background:#FF69B4; border-color:#FF69B4; color:#fff; }
 .hg-nav{ display:flex; align-items:center; gap:8px; }
 .hg-list{ flex:1; min-width:0; display:flex; gap:6px; overflow-x:auto; padding:2px; touch-action:pan-x; scrollbar-width:none; }
 .hg-list::-webkit-scrollbar{ display:none; }
@@ -196,10 +207,6 @@ button{ font-family:inherit; }
 .action:active{ transform:scale(.92); }
 .action.on{ background:#FF69B4; }
 .action.on b{ color:#fff; }
-.answer-pop{ position:absolute; left:50%; bottom:104px; transform:translateX(-50%); display:none; gap:14px; z-index:45; }
-.answer-pop.show{ display:flex; animation:popScale .25s ease-out; }
-.answer-pop button{ border:3px solid #fff; border-radius:24px; padding:14px 26px; font-size:20px; font-weight:700; color:#fff; box-shadow:0 6px 14px rgba(194,24,91,.3); cursor:pointer; background:#FF69B4; font-family:inherit; }
-.answer-pop button[data-ans="no"]{ background:#B79CF5; }
 
 /* ============ 대기/로비 ============ */
 .lobby-screen{ background:linear-gradient(180deg,#F3E8FF 0%,#E4D6FF 50%,#C4A4F5 100%); }
@@ -394,7 +401,7 @@ button{ font-family:inherit; }
   <div class="ai-pill" id="aiPill" data-state="listening" aria-live="polite"><span class="ai-dot"></span><span id="aiPillText">듣고 있어요</span></div>
   <div class="side-btns">
     <button id="hangulBtn" class="depth-btn show hangul-btn" aria-label="한글 놀이">가나다</button>
-    <button id="flyBtn" class="depth-btn" aria-label="요정이 날아다니기">날기</button>
+    <button id="flyBtn" class="depth-btn" aria-label="날아다니기">날기</button>
     <button id="depthBtn" class="depth-btn" aria-label="입체로 보기" aria-pressed="false">입체</button>
   </div>
   <div class="pip" id="soloPip">
@@ -406,16 +413,12 @@ button{ font-family:inherit; }
     <button class="action" data-act="strawberry"><span>🍓</span><b>딸기</b></button>
     <button class="action" data-act="dance"><span>🎵</span><b>춤</b></button>
     <button class="action" data-act="magic"><span>✨</span><b>마법</b></button>
-    <button class="action" data-act="answer"><span>🙋</span><b>대답</b></button>
-  </div>
-  <div class="answer-pop" id="answerPop">
-    <button data-ans="yes">🙆 응!</button>
-    <button data-ans="no">🙅 아니</button>
   </div>
   <div class="hangul" id="hangul" role="dialog" aria-label="한글 놀이">
     <div class="hg-top" id="hgTabs">
       <button data-set="ga" class="on">가나다</button>
       <button data-set="a">아야어여</button>
+      <button data-set="me">내 이름</button>
       <button id="hgClose" class="hg-x" aria-label="한글 놀이 닫기">✕</button>
     </div>
     <div class="hg-main">
@@ -435,6 +438,12 @@ button{ font-family:inherit; }
       <button class="hg-round next" id="hgNext" aria-label="다음 글자">▶</button>
     </div>
   </div>
+  <form class="hg-name" id="hgName" aria-label="이름 적기">
+    <b>이름을 적어 주세요</b>
+    <small>엄마·아빠가 도와주세요. 한글 다섯 글자까지 쓸 수 있어요.</small>
+    <input id="hgNameIn" type="text" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="이름">
+    <div><button type="button" id="hgNameNo">취소</button><button type="submit" class="ok">쓰러 가기</button></div>
+  </form>
   <div class="fx" id="soloFx"></div>
   <div class="flash" id="soloFlash"></div>
 </section>
@@ -654,8 +663,6 @@ const DIALOGUES = {
       strawberry: ["새콤달콤 딸기 정말 좋아요!"],
       dance: ["우리 손잡고 춤춰볼까요?"],
       magic: ["사랑의 마법을 걸어줄게요!"],
-      yes: ["응! 나도 같은 마음이에요!", "좋아요! 같이 해봐요!"],
-      no: ["네 마음을 말해줘요!", "괜찮아요, 네가 정해도 돼요!"]
     },
     bye: ["또 만나요! 사랑해요!", "안녕! 다음에 또 불러 줘!"]
   },
@@ -669,8 +676,6 @@ const DIALOGUES = {
       strawberry: ["딸기다! 정말 신나요!"],
       dance: ["빙글빙글! 같이 춤춰요!"],
       magic: ["반짝반짝! 별빛 마법!"],
-      yes: ["좋아요! 신나게 해봐요!", "그래요! 별나라 약속!"],
-      no: ["좋아요! 네 생각은요?", "그럼 다른 놀이를 찾아볼까요?"]
     },
     bye: ["또 별나라에서 만나요!", "반짝반짝 안녕! 또 놀자!"]
   },
@@ -684,8 +689,6 @@ const DIALOGUES = {
       strawberry: ["딸기 향기가 솔솔 나네요!"],
       dance: ["살랑살랑 리본 춤을 춰요!"],
       magic: ["포근한 마법을 선물할게요!"],
-      yes: ["응, 네 생각이 참 좋아요!", "그래요, 천천히 같이 해요!"],
-      no: ["괜찮아요, 천천히 말해줘요!", "네 마음이 제일 중요해요!"]
     },
     bye: ["포근하게 안녕! 또 봐요!", "리본 활짝! 다음에 또 만나요!"]
   },
@@ -700,8 +703,6 @@ const DIALOGUES = {
       strawberry: ["우와, 달콤한 딸기네요! 나비도 한입 먹고 싶어요!"],
       dance: ["좋아요! 나비의 꼬리 춤을 보여드릴게요!"],
       magic: ["어머, 나비 공주님을 만들어 주었네요!"],
-      yes: ["좋아요! 멋진 생각에 찬성이에요!"],
-      no: ["알겠어요. 네 마음을 존중할게요."]
     },
     bye: ["다음에 또 만나요!", "나비가 기다리고 있을게요!"]
   },
@@ -715,8 +716,6 @@ const DIALOGUES = {
       strawberry: ["우와! 빨간 딸기다! 콩이 코가 벌름벌름해요!"],
       dance: ["신난다멍! 콩이 꼬리 춤을 시작할게요!"],
       magic: ["와! 콩이 왕자님을 만들어 주었네요!"],
-      yes: ["좋아요! 콩이는 너와 함께라면 뭐든 신나요!"],
-      no: ["알겠어요! 네가 좋아하는 걸 찾아봐요."]
     },
     bye: ["멍멍! 또 놀러 와요!", "다음에 꼬리 춤 춰요!"]
   },
@@ -730,8 +729,6 @@ const DIALOGUES = {
       strawberry: ["빨간 딸기네요! 토토 볼처럼 예쁜 색이에요!"],
       dance: ["깡충깡충! 토토의 귀여운 춤을 시작할게요!"],
       magic: ["어머, 토토에게 예쁜 왕관이 생겼어요!"],
-      yes: ["정말요? 토토도 좋아요! 같이 해봐요!"],
-      no: ["괜찮아요. 천천히 생각해도 돼요."]
     },
     bye: ["다음에 또 만나요!", "토토가 깡충깡충 기다릴게요!"]
   },
@@ -745,8 +742,6 @@ const DIALOGUES = {
       strawberry: ["냠냠, 달콤한 딸기구나! 루돌프도 좋아하겠어."],
       dance: ["딸랑딸랑! 종소리에 맞춰 같이 춤춰 볼까?"],
       magic: ["반짝! 할아버지의 크리스마스 마법이란다."],
-      yes: ["좋아! 할아버지랑 같이 해 보자."],
-      no: ["괜찮단다. 천천히 해도 돼."]
     },
     bye: ["또 전화하렴. 할아버지가 기다릴게!", "안녕! 따뜻한 크리스마스 보내렴."]
   },
@@ -945,8 +940,6 @@ const FAIRY_AI_PROMPTS = {
 [버튼: 춤] — 함께 춤추자는 뜻으로 이해합니다. 예: 좋아요! 루비핑이 하트 춤을 출게요! / 아이도 손을 흔들어 볼까요?
 [버튼: 왕관] — 왕관 마법을 사용하자는 뜻으로 이해합니다. 예: 반짝반짝 하트 왕관이 나타났어요! / 아이 머리에도 왕관을 씌워 줄까요?
 [버튼: 고양이 귀] — 귀여운 고양이 마법을 사용하자는 뜻으로 이해합니다. 예: 야옹! 아이에게 하트 고양이 귀가 생겼어요! / 고양이처럼 귀엽게 인사해 볼까요?
-[버튼: 응] — 아이가 긍정적으로 대답한 것으로 이해합니다. 예: 우와! 아이의 응답에 루비핑도 기분이 좋아졌어요!
-[버튼: 아니] — 아이가 거절하거나 원하지 않는 것으로 이해합니다. 예: 괜찮아요! 다른 재미있는 걸 해 볼까요?
 버튼 메시지를 받으면 버튼의 의미에 맞춰 즉시 반응합니다. 버튼을 눌렀다는 사실을 아이에게 설명하지 않습니다.
 
 [오늘의 한 마디]
@@ -1015,8 +1008,6 @@ const FAIRY_AI_PROMPTS = {
 [버튼: 춤] — 함께 춤추자는 뜻으로 이해합니다. 예: 신난다! 별콩이의 반짝 별춤 시작! / 아이도 빙글빙글 춤춰 볼까요?
 [버튼: 왕관] — 왕관 마법을 사용하자는 뜻으로 이해합니다. 예: 짜잔! 반짝이는 별 왕관이 나타났어요! / 아이는 오늘의 반짝 공주님이에요!
 [버튼: 고양이 귀] — 귀여운 고양이 마법을 사용하자는 뜻으로 이해합니다. 예: 야옹! 별빛 고양이 귀가 쏙 나타났어요! / 아이도 귀를 쫑긋 세워 볼까요?
-[버튼: 응] — 아이가 긍정적으로 대답한 것으로 이해합니다. 예: 좋아요! 그럼 신나는 별빛 놀이를 시작해요!
-[버튼: 아니] — 아이가 거절하거나 원하지 않는 것으로 이해합니다. 예: 앗, 괜찮아요! 그럼 다른 놀이를 찾아볼까요?
 버튼 메시지를 받으면 버튼의 의미에 맞춰 즉시 반응합니다. 버튼을 눌렀다는 사실을 아이에게 설명하지 않습니다.
 
 [오늘의 한 마디]
@@ -1086,8 +1077,6 @@ const FAIRY_AI_PROMPTS = {
 [버튼: 춤] — 함께 춤추자는 뜻으로 이해합니다. 예: 좋아요. 리보미도 살랑살랑 춤춰 볼게요. / 우리 천천히 빙글빙글 돌아볼까요?
 [버튼: 왕관] — 왕관 마법을 사용하자는 뜻으로 이해합니다. 예: 보랏빛 왕관이 살포시 나타났어요. / 아이에게 예쁜 왕관을 씌워 줄게요.
 [버튼: 고양이 귀] — 귀여운 고양이 마법을 사용하자는 뜻으로 이해합니다. 예: 귀여운 고양이 귀가 살며시 나타났어요. / 아이도 귀를 쫑긋 움직여 볼까요?
-[버튼: 응] — 아이가 긍정적으로 대답한 것으로 이해합니다. 예: 그래요. 아이와 함께 천천히 해 볼게요.
-[버튼: 아니] — 아이가 거절하거나 원하지 않는 것으로 이해합니다. 예: 괜찮아요. 아이 마음이 가장 중요해요.
 버튼 메시지를 받으면 버튼의 의미에 맞춰 즉시 반응합니다. 버튼을 눌렀다는 사실을 아이에게 설명하지 않습니다.
 
 [오늘의 한 마디]
@@ -1154,8 +1143,6 @@ const FAIRY_AI_PROMPTS = {
 [버튼: 춤] — 예: 좋아요! 나비의 꼬리 춤을 보여드릴게요! / 살랑살랑 꼬리 춤! 아이도 같이 춰요!
 [버튼: 왕관] — 예: 어머, 아이가 나비 공주님을 만들어 주셨네요! / 오늘은 아이가 나비의 가장 소중한 공주님이에요!
 [버튼: 고양이 귀] — 예: 야옹! 아이도 귀여운 고양이가 되었네요! / 귀를 쫑긋! 우리 고양이 친구가 되었어요!
-[버튼: 응] — 예: 좋아요! 아이의 멋진 생각에 찬성이에요! / 나비도 좋아요! 얼른 같이 해봐요!
-[버튼: 아니] — 예: 알겠어요. 아이 마음을 존중할게요. / 괜찮아요. 다른 재미있는 걸 찾아봐요!
 버튼 메시지를 받으면 버튼의 의미에 맞춰 즉시 반응합니다. 버튼을 눌렀다는 사실을 아이에게 설명하지 않습니다.
 
 [오늘의 한 마디]
@@ -1218,8 +1205,6 @@ const FAIRY_AI_PROMPTS = {
 [버튼: 춤] — 예: 신난다멍! 콩이 꼬리 춤을 시작할게요! / 엉덩이 씰룩씰룩! 아이도 같이 춤춰요!
 [버튼: 왕관] — 예: 와! 아이가 콩이 왕자님을 만들어 주셨어요! / 오늘 콩이는 아이의 멋진 수호 강아지에요!
 [버튼: 고양이 귀] — 예: 어라? 콩이에게 고양이 귀가 생겼어요! / 멍멍! 야옹도 할 수 있을 것 같아요!
-[버튼: 응] — 예: 좋아요! 콩이는 아이와 함께라면 뭐든 신나요! / 네! 콩이 준비됐어요! 출발해요!
-[버튼: 아니] — 예: 알겠어요! 아이가 좋아하는 걸 찾아봐요. / 괜찮아요! 콩이는 기다리는 것도 잘해요!
 버튼 메시지를 받으면 버튼의 의미에 맞춰 즉시 반응합니다. 버튼을 눌렀다는 사실을 아이에게 설명하지 않습니다.
 
 [오늘의 한 마디]
@@ -1282,8 +1267,6 @@ const FAIRY_AI_PROMPTS = {
 [버튼: 춤] — 예: 깡충깡충! 토토의 귀여운 춤을 시작할게요! / 한 번 깡충, 두 번 깡충! 같이 춰봐요!
 [버튼: 왕관] — 예: 어머, 토토에게 예쁜 왕관이 생겼어요! / 아이는 토토의 가장 특별한 친구 공주님이에요!
 [버튼: 고양이 귀] — 예: 어머나! 토토의 귀가 고양이처럼 변했어요! / 깡충! 오늘은 토끼와 고양이의 특별한 날이에요!
-[버튼: 응] — 예: 정말요? 토토도 좋아요! 같이 해봐요! / 좋아요! 토토의 귀가 기쁨으로 쫑긋 섰어요!
-[버튼: 아니] — 예: 괜찮아요. 천천히 생각해도 돼요. / 알겠어요. 토토는 아이의 마음을 기다릴게요.
 버튼 메시지를 받으면 버튼의 의미에 맞춰 즉시 반응합니다. 버튼을 눌렀다는 사실을 아이에게 설명하지 않습니다.
 
 [오늘의 한 마디]
@@ -1345,8 +1328,6 @@ const FAIRY_AI_PROMPTS = {
 [버튼: 춤] — 예: 딸랑딸랑, 종소리에 맞춰 같이 춤춰 볼까?
 [버튼: 왕관] — 예: 할아버지 모자 위에 왕관이 생겼구나!
 [버튼: 고양이 귀] — 예: 허허, 산타 고양이가 되었구나!
-[버튼: 응] — 예: 좋아! 할아버지랑 같이 해 보자.
-[버튼: 아니] — 예: 괜찮단다, 천천히 해도 돼.
 버튼 메시지를 받으면 버튼의 의미에 맞춰 즉시 반응합니다. 버튼을 눌렀다는 사실을 아이에게 설명하지 않습니다.
 
 [오늘의 한 마디]
@@ -1843,10 +1824,10 @@ function mountSoloChar(key){
   depthButton(); startDepth();
   $('flyBtn').classList.toggle('show', !!FLY_CHARS[key]); fly.lastAt = Date.now(); flyIntro(key);
 }
-/* ===================== 입체 보기 (시험: 루비핑) =====================
+/* ===================== 입체 보기 =====================
    영상 두 겹을 WebGL로 다시 그리면서, 깊이 지도(assets/{key}-depth.jpg, 밝을수록 앞)만큼 시점에 따라 어긋나게 한다.
    네모 틀은 움직이지 않고 안쪽 그림만 움직인다. WebGL이 안 되거나 오류가 나면 원래 영상이 그대로 보인다. */
-const DEPTH_CHARS = { ruby: { focus:.62, amp:.15 } };
+const DEPTH_CHARS = { ruby: { focus:.62, amp:.15 }, star: { focus:.6, amp:.12 }, ribbon: { focus:.6, amp:.12 }, cat: { focus:.6, amp:.1 }, dog: { focus:.6, amp:.1 }, rabbit: { focus:.6, amp:.09 }, santa: { focus:.6, amp:.11 } };
 const DEPTH_STORAGE = 'somin.depth';
 const depth = { r:null, on:true, x:0, y:0, tx:0, ty:0, ref:null, sensorAt:0, sensorT:0, mouseAt:0, bound:false };
 try{ depth.on = localStorage.getItem(DEPTH_STORAGE) !== 'off'; }catch(e){}
@@ -1947,8 +1928,9 @@ function startDepth(){
   r.raf = requestAnimationFrame(tick);
   depthButton();
 }
-/* ===================== 날아다니는 요정 (v14: 루비핑) =====================
+/* ===================== 날아다니기 (v14 루비핑, v16 모든 친구) =====================
    몸과 날개를 따로 그린 그림(assets/{key}-fly-*.webp, {key}-wing-*.webp)을 투명 캔버스에 그린다.
+   루비핑 말고는 사진·영상에서 오려낸 앉은 모습(`tint`가 있으면 루비핑 날개에 색을 입혀 씀)이 코드로 그린 구름(`cloud`)을 타고 난다.
    날갯짓·비행 길·반짝이 가루는 코드로 움직이고, 네모 틀은 그대로 있다. 틀 안은 요정이 나간 방({key}-room.jpg)으로 바뀐다. */
 const FLY_CHARS = { ruby: {
   a:{ src:'ruby-fly-a.webp', x:216, y:215, wand:[383, 310] },          // 날아가는 자세(오른쪽 보기). x·y = 날개가 붙는 등 위치
@@ -1957,17 +1939,56 @@ const FLY_CHARS = { ruby: {
   room:'ruby-room.jpg', wing:1.09, h:660,
   lines:['슈우웅! 나 난다! 나 잡아 봐요!', '반짝반짝, 하늘을 날아요!', '슝! 요정 가루를 뿌려 줄게요!'],
   caught:['까르르! 잡혔다!', '히히, 간지러워요!', '우와, 손이 정말 빨라요!']
+}, star: {
+  b:{ src:'star-fly-b.webp', x:151, y:212, wand:[20, 400] }, tint:'rgba(255,214,84,.42)', wing:1.05, cloud:{ x:158, y:424, w:392, shade:'#FFE3A6' }, room:'star-room.jpg', h:640,
+  lines:['별구름 타고 출발! 슈우웅!', '반짝반짝, 별까지 날아가요!', '나 좀 봐요! 구름 위에 앉았어요!'],
+  caught:['와하하! 잡혔다!', '히히, 별콩이 여기 있어요!', '우와, 정말 빨라요!']
+}, ribbon: {
+  b:{ src:'ribbon-fly-b.webp', x:107, y:232, wand:[10, 420] }, tint:'rgba(178,132,255,.36)', wing:1.3, cloud:{ x:108, y:432, w:350, shade:'#E3CCFF' }, room:'ribbon-room.jpg', h:650,
+  lines:['포근한 구름을 타고 둥실둥실!', '살랑살랑, 하늘을 날아요!', '구름이 정말 폭신해요!'],
+  caught:['어머, 잡혔네요! 후후!', '히히, 간지러워요!', '손이 참 따뜻해요!']
+}, cat: {
+  a:{ src:'cat-fly-a.webp', x:104, y:216, wand:[20, 390] }, b:{ src:'cat-fly-b.webp', x:111, y:241, wand:[20, 410] }, tint:'rgba(120,222,196,.4)', wing:1.05, cloud:{ x:118, y:408, w:360, shade:'#C9F0E4' }, room:'cat-room.jpg', h:640,
+  lines:['나비가 구름을 타고 날아요!', '둥실둥실! 구름이 폭신폭신해요!', '슈웅! 나비 잡아 봐요!'],
+  caught:['야옹! 잡혔다!', '히히, 간지러워요!', '어머, 정말 빠르네요!']
+}, dog: {
+  a:{ src:'dog-fly-a.webp', x:140, y:240, wand:[30, 420] }, b:{ src:'dog-fly-b.webp', x:151, y:240, wand:[30, 420] }, tint:'rgba(255,170,190,.4)', wing:1.3, cloud:{ x:146, y:434, w:400, shade:'#FFD3DC' }, room:'dog-room.jpg', h:660,
+  lines:['멍멍! 콩이가 하늘을 날아요!', '슈우웅! 구름 타고 달려요!', '신난다멍! 콩이 잡아 봐요!'],
+  caught:['멍멍! 잡혔다!', '꼬리가 간질간질해요!', '우와! 진짜 빠르다멍!']
+}, rabbit: {
+  a:{ src:'rabbit-fly-a.webp', x:133, y:290, wand:[20, 440] }, b:{ src:'rabbit-fly-b.webp', x:131, y:304, wand:[20, 436] }, tint:'rgba(255,186,214,.4)', wing:1, cloud:{ x:131, y:450, w:372, shade:'#FFD9E8' }, room:'rabbit-room.jpg', h:690,
+  lines:['깡충! 구름 위로 뛰어올랐어요!', '토토가 구름을 타고 둥실둥실!', '슈웅! 토토를 잡아 봐요!'],
+  caught:['까르르! 토토 잡혔다!', '히히, 귀가 간지러워요!', '우와, 정말 빨라요!']
+}, santa: {
+  a:{ src:'santa-fly-a.webp', x:150, y:196, wand:[20, 390] }, b:{ src:'santa-fly-b.webp', x:144, y:196, wand:[20, 390] }, cloud:{ x:146, y:398, w:410, shade:'#D6E6FF' }, room:'santa-room.jpg', h:610,
+  lines:['허허허! 눈구름을 타고 날아 보자!', '둥실둥실, 하늘 위가 참 좋구나!', '할아버지가 하늘을 난단다!'],
+  caught:['허허, 잡혔구나!', '허허허, 간지럽구나!', '손이 아주 빠르구나!']
 } };
+for(const k in FLY_CHARS){ const c = FLY_CHARS[k]; if(!c.a) c.a = c.b; if(c.tint){ c.l = FLY_CHARS.ruby.l; c.r = FLY_CHARS.ruby.r; } }
 const fly = { on:false, cover:false, img:{}, lastAt:0, P:[], x:0, y:0, vx:0, vy:0, z:1, tilt:0, alpha:0, face:1, pose:'a', twirl:0, twirlAt:0, flap:0, steps:[], st:null };
 window.__fly = fly;
 function flyLoad(key){
   const c = FLY_CHARS[key]; if(!c) return Promise.resolve(null);
   if(fly.img[key]) return fly.img[key];
   const get = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = no; i.src = 'assets/' + src; });
-  fly.img[key] = Promise.all([get(c.a.src), get(c.b.src), get(c.l.src), get(c.r.src), get(c.room)]).then(v => ({ a:v[0], b:v[1], l:v[2], r:v[3] })).catch(() => { fly.img[key] = null; return null; });
+  const wing = (w) => !w ? null : get(w.src).then(i => {                    // 날개에 옅은 색 입히기
+    if(!c.tint) return i;
+    const q = document.createElement('canvas'); q.width = i.naturalWidth; q.height = i.naturalHeight; const g = q.getContext('2d');
+    g.drawImage(i, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = c.tint; g.fillRect(0, 0, q.width, q.height); return q;
+  });
+  fly.img[key] = Promise.all([get(c.a.src), get(c.b.src), wing(c.l), wing(c.r), get(c.room)]).then(v => ({ a:v[0], b:v[1], l:v[2], r:v[3], cloud:c.cloud && flyCloud(c.cloud.shade) })).catch(() => { fly.img[key] = null; return null; });
   return fly.img[key];
 }
 function flySprite(draw, size){ const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size / 2); return c; }
+function flyCloud(shade){                                                 // 폭신한 구름: 둥근 덩어리를 겹쳐 그린다
+  const c = document.createElement('canvas'), W = c.width = 600, H = c.height = 280, g = c.getContext('2d');
+  const B = [[95,185,62],[505,185,64],[165,150,78],[430,146,82],[245,122,88],[345,116,92],[300,170,96],[210,190,74],[395,192,76],[130,205,54],[470,206,54],[300,206,70]];
+  const puff = (x, y, r, col, a) => { const q = g.createRadialGradient(x - r * .2, y - r * .3, r * .1, x, y, r); q.addColorStop(0, col); q.addColorStop(.72, col); q.addColorStop(1, 'rgba(255,255,255,0)'); g.globalAlpha = a; g.fillStyle = q; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); };
+  B.forEach(b => puff(b[0], b[1] + 14, b[2], shade, .95)); B.forEach(b => puff(b[0], b[1] - 2, b[2] * .92, '#FFFFFF', .62));
+  g.globalAlpha = .8; g.globalCompositeOperation = 'source-atop'; const s = g.createLinearGradient(0, 60, 0, H - 10); s.addColorStop(0, 'rgba(255,255,255,.55)'); s.addColorStop(.5, 'rgba(255,255,255,0)'); s.addColorStop(1, shade); g.fillStyle = s; g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = 'source-over'; [[245,100,44],[350,92,50],[160,130,34],[436,124,38]].forEach(b => puff(b[0], b[1], b[2], 'rgba(255,255,255,.9)', .5)); g.globalAlpha = 1;
+  return c;
+}
 function flyMakeSprites(){
   if(fly.star) return;
   const star = (core, halo) => flySprite((g, h) => {
@@ -2091,8 +2112,14 @@ function flyDraw(now, dt, turn, going){
       const f = Math.sin(fly.flap + ph), sx = going ? .68 + .32 * f : .82 + .18 * f, ry = dir * (.05 - .11 * f);
       base(); g.rotate(ry); g.scale(sx * k * c.wing, k * c.wing * (1 + .04 * f)); g.globalAlpha = fly.alpha * al; g.drawImage(img, -w.x, -w.y);
     };
-    for(const [ph, al] of [[-.7, .3], [0, .93]]){ wing(im.l, c.l, 1, ph, al); wing(im.r, c.r, -1, ph, al); }     // 앞 순간을 옅게 겹쳐 빠른 날갯짓처럼 보이게
-    base(); g.scale(k, k * (1 + Math.sin(now / 420) * .006)); g.globalAlpha = fly.alpha; g.drawImage(body, -pose.x, -pose.y);
+    const cl = c.cloud, puff = (w, dy, a, flip) => {                       // 구름은 돌지 않고 폭신폭신 부풀었다 줄었다 한다
+      const h = w * 280 / 600, b = 1 + Math.sin(now / 520 + dy) * .02;
+      g.setTransform(d * cs, d * sn, -d * sn, d * cs, d * fly.x, d * fly.y); g.scale(k * flip * b, k * (2 - b)); g.globalAlpha = fly.alpha * a; g.drawImage(im.cloud, -w / 2, cl.y - c.b.y + dy - h / 2, w, h);
+    };
+    if(cl) puff(cl.w * .96, -34, .8, -1);
+    if(im.l) for(const [ph, al] of [[-.7, .3], [0, .93]]){ wing(im.l, c.l, 1, ph, al); wing(im.r, c.r, -1, ph, al); }     // 앞 순간을 옅게 겹쳐 빠른 날갯짓처럼 보이게
+    base(); g.scale(k, k * (1 + Math.sin(now / 420) * .006)); g.globalAlpha = fly.alpha; g.drawImage(body, -(cl ? cl.x + (pose.x - c.b.x) : pose.x), -pose.y);
+    if(cl) puff(cl.w, 14, .97, 1);
   }
   const P = fly.P;
   for(let i = P.length - 1; i >= 0; i--){
@@ -2145,7 +2172,7 @@ function flyButton(){
 }
 /* 날아다니는 동안 화면을 누르면 손가락으로 날아오고, 요정을 누르면 까르르 웃으며 돈다 */
 function flyTouch(e){
-  if(!fly.on || !fly.st || fly.st.gone || fly.st.enter || e.target.closest('button, .pip, .dock, .topbar, .answer-pop, .hangul')) return;
+  if(!fly.on || !fly.st || fly.st.gone || fly.st.enter || e.target.closest('button, .pip, .dock, .topbar, .hangul')) return;
   e.stopPropagation(); e.preventDefault();
   state.solo.lastInteract = Date.now();
   const x = e.clientX - fly.ox, y = e.clientY - fly.oy, near = Math.hypot(x - fly.x, (y - fly.y - fly.size * .1) * .7) < fly.size * .32;
@@ -2220,7 +2247,6 @@ function openSolo(key){
   state.solo.accToggle = false;
   $('soloName').textContent = FAIRIES[key].name;
   $('soloBubble').textContent = '';
-  $('answerPop').classList.remove('show');
   $('soloFairyWrap').classList.remove('dancing');
   showScreen('solo');
   getAC();
@@ -2270,7 +2296,6 @@ function closeSolo(silent){
   state.solo.camStream = null;
   const cam = $('soloCam'); if(cam) cam.srcObject = null;
   state.solo.fairy = null;
-  $('answerPop').classList.remove('show');
   $('soloFairyWrap').classList.remove('dancing');
   if(!silent){ showScreen('home'); }
 }
@@ -2331,7 +2356,7 @@ function startDance(){
 function soloAction(act){
   if(!state.solo.fairy) return;
   state.solo.lastInteract = Date.now();
-  if(act !== 'answer') flyHome();
+  flyHome();
   const center = { x: innerWidth / 2, y: innerHeight * 0.38 };
   if(act === 'heart'){
     burstEmoji('💖', center, 10); setExpr('heart'); sfx('heart'); pulseEl($('soloFairyWrap')); vibrate(20);
@@ -2356,24 +2381,6 @@ function soloAction(act){
     burstEmoji('✨', center, 8);
     vibrate(30);
     if(aiActive()) sendAiButton(state.solo.accToggle ? '왕관' : '고양이 귀'); else soloSay('react', 'magic');
-  } else if(act === 'answer'){
-    $('answerPop').classList.toggle('show');
-  }
-}
-function answerAct(ans){
-  if(!state.solo.fairy) return;
-  state.solo.lastInteract = Date.now();
-  $('answerPop').classList.remove('show');
-  const center = { x: innerWidth / 2, y: innerHeight * 0.38 };
-  if(ans === 'yes'){
-    burstEmoji('💖', center, 8); setExpr('smile'); sfx('heart'); pulseEl($('soloFairyWrap')); vibrate(20);
-    playMood('affection');
-    if(aiActive()) sendAiButton('응'); else soloSay('react', 'yes');
-  } else {
-    setExpr('happy'); sfx('sparkle');
-    playMood('pout');
-    const w = $('soloFairyWrap'); w.classList.add('tilt'); setTimeout(() => w.classList.remove('tilt'), 520);
-    if(aiActive()) sendAiButton('아니'); else soloSay('react', 'no');
   }
 }
 function soloEndCall(){
@@ -2616,7 +2623,7 @@ function touchBind(){
   el._touchBound = true;
   el.addEventListener('pointerdown', (e) => {
     if(state.screen !== 'solo' || !state.solo.fairy) return;
-    if(e.target && e.target.closest && e.target.closest('button, #soloPip, .topbar, .dock, .answer-pop')) return;
+    if(e.target && e.target.closest && e.target.closest('button, #soloPip, .topbar, .dock')) return;
     if(e.pointerType === 'mouse' && e.button !== 0) return;
     if(touch.g) touchFinish(false);                 // 여러 손가락: 마지막 손가락 우선
     const r = el.getBoundingClientRect(); if(!r.width || !r.height) return;
@@ -2679,8 +2686,23 @@ const HG_V = {   // 모음 획: 글자 칸(0~100) 좌표
   'ㅛ':[[[34,56],[34,79]], [[66,56],[66,79]], [[8,80],[92,80]]],
   'ㅜ':[[[8,64],[92,64]], [[50,64],[50,95]]],
   'ㅠ':[[[8,64],[92,64]], [[34,64],[34,94]], [[66,64],[66,94]]],
-  'ㅡ':[[[8,76],[92,76]]]
+  'ㅡ':[[[8,76],[92,76]]],
+  'ㅐ':[[[66,8],[66,90]], [[66,48],[88,48]], [[88,5],[88,95]]],
+  'ㅒ':[[[66,8],[66,90]], [[66,36],[88,36]], [[66,60],[88,60]], [[88,5],[88,95]]],
+  'ㅔ':[[[49,48],[69,48]], [[69,8],[69,90]], [[90,5],[90,95]]],
+  'ㅖ':[[[49,36],[69,36]], [[49,60],[69,60]], [[69,8],[69,90]], [[90,5],[90,95]]],
+  'ㅘ':[[[29,51],[29,67]], [[4,69],[58,69]], [[75,6],[75,94]], [[75,46],[96,46]]],
+  'ㅙ':[[[27,51],[27,67]], [[4,69],[52,69]], [[67,8],[67,90]], [[67,46],[89,46]], [[89,5],[89,95]]],
+  'ㅚ':[[[29,51],[29,67]], [[4,69],[60,69]], [[80,6],[80,94]]],
+  'ㅝ':[[[4,57],[60,57]], [[28,57],[28,88]], [[50,75],[80,75]], [[80,6],[80,94]]],
+  'ㅞ':[[[4,57],[54,57]], [[26,57],[26,88]], [[45,75],[68,75]], [[68,8],[68,90]], [[90,5],[90,95]]],
+  'ㅟ':[[[4,57],[60,57]], [[30,57],[30,90]], [[80,6],[80,94]]],
+  'ㅢ':[[[4,69],[60,69]], [[80,6],[80,94]]]
 };
+const HG_CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ', HG_JUNG = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ', HG_JONG = ' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+const HG_TWO = { 'ㄲ':'ㄱㄱ', 'ㄸ':'ㄷㄷ', 'ㅃ':'ㅂㅂ', 'ㅆ':'ㅅㅅ', 'ㅉ':'ㅈㅈ', 'ㄳ':'ㄱㅅ', 'ㄵ':'ㄴㅈ', 'ㄶ':'ㄴㅎ', 'ㄺ':'ㄹㄱ', 'ㄻ':'ㄹㅁ', 'ㄼ':'ㄹㅂ', 'ㄽ':'ㄹㅅ', 'ㄾ':'ㄹㅌ', 'ㄿ':'ㄹㅍ', 'ㅀ':'ㄹㅎ', 'ㅄ':'ㅂㅅ' };   // 나란히 쓰는 자음
+const HG_C2 = { 'ㄱ':[[[.08,.08],[.9,.08],[.88,.98]]], 'ㅋ':[[[.08,.06],[.9,.06],[.88,.98]], [[.08,.5],[.88,.5]]] };   // 받침이거나 모음 위에 올 때는 곧게 내려 쓴다
+function hgJamo(ch){ const n = ch.charCodeAt(0) - 0xAC00; return HG_CHO[Math.floor(n / 588)] + HG_JUNG[Math.floor(n % 588 / 28)] + (n % 28 ? HG_JONG[n % 28] : ''); }
 const HG_SETS = {
   ga: [['가','ㄱㅏ','가방','🎒'], ['나','ㄴㅏ','나비','🦋'], ['다','ㄷㅏ','다람쥐','🐿️'], ['라','ㄹㅏ','라면','🍜'], ['마','ㅁㅏ','마이크','🎤'], ['바','ㅂㅏ','바나나','🍌'], ['사','ㅅㅏ','사과','🍎'], ['아','ㅇㅏ','아기','👶'], ['자','ㅈㅏ','자동차','🚗'], ['차','ㅊㅏ','차표','🎫'], ['카','ㅋㅏ','카메라','📷'], ['타','ㅌㅏ','타코','🌮'], ['파','ㅍㅏ','파인애플','🍍'], ['하','ㅎㅏ','하마','🦛']],
   a: [['아','ㅇㅏ','아이스크림','🍦'], ['야','ㅇㅑ','야구','⚾'], ['어','ㅇㅓ','어묵','🍢'], ['여','ㅇㅕ','여우','🦊'], ['오','ㅇㅗ','오리','🦆'], ['요','ㅇㅛ','요정','🧚'], ['우','ㅇㅜ','우산','☂️'], ['유','ㅇㅠ','유니콘','🦄'], ['으','ㅇㅡ','으앙','😭'], ['이','ㅇㅣ','이불','🛏️']]
@@ -2688,22 +2710,47 @@ const HG_SETS = {
 const HG_STORE = 'somin.hangul';
 const hg = { open:false, set:'ga', i:0, S:[], si:0, prog:0, fin:false, miss:0, n:0, pid:null, done:{} };
 window.__hg = hg;
-try{ const v = JSON.parse(localStorage.getItem(HG_STORE) || '{}'); if(v && v.done) hg.done = v.done; if(v && HG_SETS[v.set]){ hg.set = v.set; hg.i = clamp(v.i | 0, 0, HG_SETS[v.set].length - 1); } }catch(e){}
-function hgSave(){ try{ localStorage.setItem(HG_STORE, JSON.stringify({ set:hg.set, i:hg.i, done:hg.done })); }catch(e){} }
+try{ const v = JSON.parse(localStorage.getItem(HG_STORE) || '{}'); if(v && v.name) hgSetName(v.name); if(v && v.done) hg.done = v.done; if(v && HG_SETS[v.set]){ hg.set = v.set; hg.i = clamp(v.i | 0, 0, HG_SETS[v.set].length - 1); } }catch(e){}
+function hgSave(){ try{ localStorage.setItem(HG_STORE, JSON.stringify({ set:hg.set, i:hg.i, done:hg.done, name:hg.name || undefined })); }catch(e){} }
+/* 내 이름 쓰기: 이름은 이 기기에만 저장한다. 적어 둔 이름이 없으면 통화에서 들은 이름을 쓰고, 그것도 없으면 물어본다 */
+function hgCleanName(v){ const m = String(v || '').normalize('NFC').replace(/[^\uAC00-\uD7A3]/g, ''); return m.length <= 5 ? m : ''; }
+function hgSetName(v, keep){
+  const m = hgCleanName(v); if(!m) return false;
+  if(!keep) hg.name = m;
+  hg.shown = m; hg.star = {}; HG_SETS.me = [...m].map(ch => [ch, hgJamo(ch), m, '💖']);
+  return true;
+}
+function hgNameReady(){ return hgSetName(hg.name) || hgSetName(ai.callerName, true); }
+function hgNameAsk(){ $('hgNameIn').value = hg.name || hg.shown || ''; $('hgName').classList.add('show'); $('hgNameIn').focus(); }
+function hgNameHide(){ $('hgNameIn').blur(); $('hgName').classList.remove('show'); }
+function hgNameDone(e){
+  e.preventDefault(); state.solo.lastInteract = Date.now();
+  if(!hgSetName($('hgNameIn').value)){ toast('이름을 한글로 다섯 글자까지 적어 주세요'); return; }
+  hgNameHide(); hg.set = 'me'; hg.n = 0; hgShow(0);
+}
 function hgSample(p){                                                      // 획을 일정한 간격의 점으로 바꾼다
   const out = [p[0]];
   for(let i = 1; i < p.length; i++){ const a = p[i - 1], b = p[i], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 2.5)); for(let k = 1; k <= n; k++) out.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n]); }
   return out;
 }
-function hgStrokes(jamo){
-  const c = jamo[0], v = jamo[1], top = 'ㅗㅛㅜㅠㅡ'.includes(v);
-  const B = top ? [29, 6, 42, 42] : [6, 20, 43, 54];
+function hgStrokes(jamo){                                                 // 첫소리 + 가운뎃소리 (+ 받침)
+  const c = jamo[0], v = jamo[1], f = jamo[2], top = 'ㅗㅛㅜㅠㅡ'.includes(v), mix = 'ㅘㅙㅚㅝㅞㅟㅢ'.includes(v), wide = 'ㅐㅒㅔㅖ'.includes(v);
+  const B = f ? (top ? [28, -3, 44, 31] : mix ? [7, -3, 42, 29] : wide ? [4, 5, 38, 42] : [6, 5, 42, 43]) : top ? [29, 6, 42, 42] : mix ? [8, 5, 42, 38] : wide ? [4, 20, 38, 54] : [6, 20, 43, 54];
+  const y = !f ? (n => n) : top ? (n => 33 + (n - 54) * .59) : (n => 1 + (n - 5) * .62);
+  const S = hgPut(c, B, top || mix).concat(HG_V[v].map(st => hgSample(st.map(p => [p[0], y(p[1])]))));
+  if(f) S.push(...hgPut(f, [22, 68, 56, 31], true));
+  S.w = f ? (top || mix ? 7.5 : 9) : mix || wide ? 10.5 : 13;               // 획이 많은 글자는 선을 가늘게
+  if(HG_TWO[c] || HG_TWO[f]) S.w = Math.min(S.w, 6.5);
+  return S;
+}
+function hgPut(c, B, flat){
+  if(HG_TWO[c]) return hgPut(HG_TWO[c][0], [B[0] - B[2] * .06, B[1], B[2] * .48, B[3]], flat).concat(hgPut(HG_TWO[c][1], [B[0] + B[2] * .58, B[1], B[2] * .48, B[3]], flat));
   const put = (st) => {
     if(st[0] === 'o'){ const q = []; for(let i = 0; i <= 44; i++){ const t = -Math.PI / 2 - i / 44 * Math.PI * 2; q.push([B[0] + (st[1] + Math.cos(t) * st[3]) * B[2], B[1] + (st[2] + Math.sin(t) * st[4]) * B[3]]); } return hgSample(q); }
     return hgSample(st.map(p => [B[0] + p[0] * B[2], B[1] + p[1] * B[3]]));
   };
-  const C = HG_C[c];
-  return (C[0] === 'o' ? [put(C)] : C.map(put)).concat(HG_V[v].map(hgSample));
+  const C = (flat && HG_C2[c]) || HG_C[c];
+  return C[0] === 'o' ? [put(C)] : C.map(put);
 }
 function hgCard(){ return HG_SETS[hg.set][hg.i]; }
 function hgSay(text, aiText){
@@ -2721,39 +2768,48 @@ function hgSay(text, aiText){
 }
 function hgRead(first){
   const c = hgCard();
+  if(hg.set === 'me'){
+    if(hg.all) hgSay(c[2] + '! ' + c[2] + '!', '[이름 완성: 이름 "' + c[2] + '"]');
+    else hgSay((first ? '내 이름을 써 볼까요? ' : '') + c[0] + '!', '[이름 쓰기: 이름 "' + c[2] + '", 지금 글자 "' + c[0] + '"]');
+    return;
+  }
   hgSay(c[0] + '! ' + c[2] + ' 할 때 ' + c[0] + '!' + (first ? ' 반짝이는 점부터 손가락으로 따라 써 봐요!' : ''), '[한글 카드: 글자 "' + c[0] + '", 낱말 "' + c[2] + '"]');
 }
 function hgShow(i, silent){
-  const L = HG_SETS[hg.set]; hg.i = (i + L.length) % L.length;
+  const L = HG_SETS[hg.set], me = hg.set === 'me'; hg.i = (i + L.length) % L.length;
+  clearTimeout(hg.autoT); if(hg.all) hg.star = {}; hg.all = false;
   const c = hgCard();
   hg.S = hgStrokes(c[1]); hg.si = 0; hg.prog = 0; hg.fin = false; hg.miss = 0; hg.pid = null; hg.touchAt = performance.now();
   $('hgPic').textContent = c[3]; $('hgPic').classList.remove('pop');
-  $('hgWord').innerHTML = '<b>' + c[2][0] + '</b>' + c[2].slice(1);
+  const at = me ? hg.i : 0; $('hgWord').innerHTML = c[2].slice(0, at) + '<b>' + c[2][at] + '</b>' + c[2].slice(at + 1);
   $('hgNext').classList.remove('glow');
   document.querySelectorAll('#hgTabs [data-set]').forEach(b => b.classList.toggle('on', b.dataset.set === hg.set));
-  $('hgList').innerHTML = L.map((x, k) => '<button data-i="' + k + '" class="' + (k === hg.i ? 'on ' : '') + (hg.done[x[0]] ? 'done' : '') + '">' + x[0] + '</button>').join('');
+  $('hgList').innerHTML = L.map((x, k) => '<button data-i="' + k + '" class="' + (k === hg.i ? 'on ' : '') + ((me ? hg.star[k] : hg.done[x[0]]) ? 'done' : '') + '">' + x[0] + '</button>').join('') + (me ? '<button class="edit">이름 바꾸기</button>' : '');
   const on = $('hgList').children[hg.i]; if(on) $('hgList').scrollLeft = on.offsetLeft - $('hgList').offsetLeft - $('hgList').clientWidth / 2 + 22;
   hgSave();
   if(!silent) hgRead(hg.n++ < 1);
 }
 function hgOpen(letter, silent){
   if(state.screen !== 'solo' || !state.solo.fairy) return false;
-  if(letter){ for(const k of [hg.set, 'ga', 'a']){ const i = HG_SETS[k].findIndex(x => x[0] === letter); if(i >= 0){ hg.set = k; hg.i = i; break; } } }
+  if(letter === '이름'){ if(hgNameReady()){ hg.set = 'me'; hg.i = 0; } }
+  else if(letter){ for(const k of [hg.set, 'ga', 'a']){ const i = HG_SETS[k].findIndex(x => x[0] === letter); if(i >= 0){ hg.set = k; hg.i = i; break; } } }
   state.solo.lastInteract = Date.now();
-  flyHome(); resetTouch(); $('answerPop').classList.remove('show');
+  flyHome(); resetTouch();
   if(!hg.open){ hg.open = true; hg.n = 0; $('hangul').classList.add('show'); hg.raf = requestAnimationFrame(hgTick); if(!silent) sfx('magic'); }
+  if(hg.set === 'me' && !HG_SETS.me) hg.set = 'ga';
   hgShow(hg.i, silent);
+  if(letter === '이름' && hg.set !== 'me') hgNameAsk();
   return true;
 }
 function hgClose(){
   if(!hg.open) return;
-  hg.open = false; hg.pid = null; clearTimeout(hg.sayT); cancelAnimationFrame(hg.raf);
+  hg.open = false; hg.pid = null; clearTimeout(hg.sayT); clearTimeout(hg.autoT); hgNameHide(); cancelAnimationFrame(hg.raf);
   $('hangul').classList.remove('show'); state.solo.lastInteract = Date.now();
 }
 function hgPoint(e){ const r = $('hgCanvas').getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 116 - 8, (e.clientY - r.top) / r.height * 116 - 8]; }
 function hgMove(p){                                                       // 손가락이 획을 따라가면 색이 채워진다(넉넉하게 봐준다)
   if(hg.fin) return;
-  const st = hg.S[hg.si], tol = 15;
+  const st = hg.S[hg.si], tol = hg.S.w < 12 ? 11.5 : 15;
   for(let go = true; go;){ go = false; for(let j = Math.min(hg.prog + 5, st.length - 1); j >= hg.prog; j--) if(Math.hypot(p[0] - st[j][0], p[1] - st[j][1]) < tol){ hg.prog = j + 1; hg.hit = true; go = j + 1 < st.length && Math.hypot(p[0] - st[j + 1][0], p[1] - st[j + 1][1]) < tol * .5; break; } }
   if(hg.prog >= st.length - Math.ceil(st.length * .08)){
     hg.si++; hg.prog = 0; hg.miss = 0; sfx('sparkle'); vibrate(15);
@@ -2762,6 +2818,7 @@ function hgMove(p){                                                       // 손
 }
 function hgFinish(){
   const c = hgCard(), r = $('hgCanvas').getBoundingClientRect(), old = hg.done[c[0]] | 0;
+  if(hg.set === 'me'){ hgNameStep(c, r); return; }
   hg.fin = true; hg.finAt = performance.now(); hg.done[c[0]] = old + 1; hg.total = (hg.total | 0) + 1; hgSave();
   const b = $('hgList').children[hg.i]; if(b) b.classList.add('done');
   $('hgPic').classList.remove('pop'); void $('hgPic').offsetWidth; $('hgPic').classList.add('pop'); $('hgNext').classList.add('glow');
@@ -2770,6 +2827,18 @@ function hgFinish(){
   if(hg.total % 5 === 0 && flyTour()){} else { playMood(rand(['laugh', 'kiss', 'affection'])); setExpr('heart'); }
   const praise = state.solo.fairy === 'santa' ? ['허허, 참 잘했구나! ', '멋지게 썼구나! '] : ['우와, 참 잘했어요! ', '정말 멋진 글자예요! ', '최고예요! ', '예쁘게 잘 썼어요! '];
   hgSay(rand(praise) + c[0] + '! ' + c[2] + '!', '[한글 완성: 글자 "' + c[0] + '", 낱말 "' + c[2] + '"]');
+}
+function hgNameStep(c, r){                                                // 이름 한 글자를 다 쓰면 다음 글자로, 끝까지 쓰면 이름 전체를 보여 주고 축하
+  hg.fin = true; hg.finAt = performance.now(); hg.star[hg.i] = true;
+  const b = $('hgList').children[hg.i], o = { x:r.left + r.width / 2, y:r.top + r.height / 2 }, L = HG_SETS.me; if(b) b.classList.add('done');
+  sfx('magic'); burstEmoji('⭐', o, 6, $('soloFx'));
+  const next = L.findIndex((x, k) => !hg.star[k]);
+  if(next >= 0){ hg.autoT = setTimeout(() => { if(hg.open && hg.set === 'me' && hg.fin) hgShow(next); }, 1100); return; }
+  hg.all = true; hg.allS = L.map(x => hgStrokes(x[1]));
+  $('hgWord').innerHTML = '<b>' + c[2] + '</b>'; $('hgPic').classList.remove('pop'); void $('hgPic').offsetWidth; $('hgPic').classList.add('pop');
+  vibrate([30, 40, 60, 40, 90]); burstEmoji('💖', o, 9, $('soloFx')); burstEmoji('🎉', o, 6, $('soloFx'));
+  if(!flyTour()){ playMood(rand(['laugh', 'kiss', 'affection'])); setExpr('heart'); }
+  hgSay(state.solo.fairy === 'santa' ? '허허, ' + c[2] + '! 이름을 멋지게 다 썼구나!' : '우와! ' + c[2] + '! 이름을 다 썼어요! 정말 멋져요!', '[이름 완성: 이름 "' + c[2] + '"]');
 }
 function hgTick(now){
   if(!hg.open) return;
@@ -2781,19 +2850,28 @@ function hgTick(now){
   g.lineCap = g.lineJoin = 'round';
   g.strokeStyle = '#FFE3EF'; g.lineWidth = .8; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(50, -6); g.lineTo(50, 106); g.moveTo(-6, 50); g.lineTo(106, 50); g.stroke(); g.setLineDash([]);
   const line = (p, n, col, w) => { if(n < 1) return; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(p[0][0], p[0][1]); for(let i = 1; i < n; i++) g.lineTo(p[i][0], p[i][1]); if(n === 1) g.lineTo(p[0][0] + .01, p[0][1]); g.stroke(); };
-  hg.S.forEach(p => line(p, p.length, '#FFD9E9', 13));
-  const cols = ['#FF4D94', '#FF8A3D', '#8C6BF0', '#22B8CF', '#40B95A', '#FF69B4'];
-  hg.S.forEach((p, i) => { if(i < hg.si) line(p, p.length, hg.fin ? cols[(i + Math.floor((now - hg.finAt) / 260)) % cols.length] : '#FF4D94', hg.fin ? 13 + Math.sin(now / 150) * .8 : 13); });
+  const cols = ['#FF4D94', '#FF8A3D', '#8C6BF0', '#22B8CF', '#40B95A', '#FF69B4'], W = hg.S.w, K = Math.max(.72, W / 13);
+  if(hg.all){                                                                // 다 쓴 이름을 한 화면에
+    const n = hg.allS.length, nc = n < 4 ? n : Math.ceil(n / 2), nr = Math.ceil(n / nc), k = Math.min(1, 1.02 / nc);
+    hg.allS.forEach((S, j) => {
+      const row = Math.floor(j / nc), inRow = Math.min(nc, n - row * nc), hop = Math.max(0, Math.sin((now - hg.finAt) / 260 - j * .8)) * 5;
+      g.save(); g.translate(50 + ((j % nc) - (inRow - 1) / 2) * 104 * k - 50 * k, 50 + (row - (nr - 1) / 2) * 104 * k - 50 * k - hop); g.scale(k * .92, k * .92);
+      S.forEach(p => line(p, p.length, cols[(j + Math.floor((now - hg.finAt) / 520)) % cols.length], S.w)); g.restore();
+    });
+    return;
+  }
+  hg.S.forEach(p => line(p, p.length, '#FFD9E9', W));
+  hg.S.forEach((p, i) => { if(i < hg.si) line(p, p.length, hg.fin ? cols[(i + Math.floor((now - hg.finAt) / 260)) % cols.length] : '#FF4D94', hg.fin ? W + Math.sin(now / 150) * .8 : W); });
   if(hg.fin) return;
   const st = hg.S[hg.si];
-  line(st, hg.prog, '#FF4D94', 13);
+  line(st, hg.prog, '#FF4D94', W);
   g.setLineDash([.1, 4.4]); line(st, st.length, '#F06CA4', 1.8); g.setLineDash([]);
   g.textAlign = 'center'; g.textBaseline = 'middle';
   for(let i = hg.S.length - 1; i >= hg.si; i--){                              // 획 순서 번호
     const cur = i === hg.si, a = hg.S[i][0], b = hg.S[i][Math.min(4, hg.S[i].length - 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const q = cur ? st[Math.min(hg.prog, st.length - 1)] : [a[0] - (b[0] - a[0]) / l * 3, a[1] - (b[1] - a[1]) / l * 3], r = cur ? 6.6 + Math.sin(now / 170) * 1.1 : 4;
+    const q = cur ? st[Math.min(hg.prog, st.length - 1)] : [a[0] - (b[0] - a[0]) / l * 3, a[1] - (b[1] - a[1]) / l * 3], r = (cur ? 6.6 + Math.sin(now / 170) * 1.1 : 4) * K;
     g.fillStyle = cur ? '#FFC21A' : '#fff'; g.strokeStyle = cur ? '#fff' : '#F9A8D4'; g.lineWidth = cur ? 1.6 : 1; g.beginPath(); g.arc(q[0], q[1], r, 0, 6.3); g.fill(); g.stroke();
-    g.fillStyle = cur ? '#7A3E00' : '#D8709F'; g.font = '700 ' + (cur ? 8.5 : 5.4) + 'px sans-serif'; g.fillText(String(i + 1), q[0], q[1] + .4);
+    g.fillStyle = cur ? '#7A3E00' : '#D8709F'; g.font = '700 ' + (cur ? 8.5 : 5.4) * K + 'px sans-serif'; g.fillText(String(i + 1), q[0], q[1] + .4);
   }
   const idle = now - hg.touchAt - 1600;                                       // 가만히 있으면 손가락 그림이 길을 보여 준다
   if(hg.pid === null && idle > 0){ const T = 500 + st.length * 34, t = idle % (T + 900), k = clamp(t / T, 0, 1); if(t < T + 300){ const q = st[Math.min(st.length - 1, Math.floor((hg.prog + (st.length - hg.prog) * k)))]; g.font = '19px sans-serif'; g.fillText('👆', q[0] + 2, q[1] + 10); } }
@@ -2802,7 +2880,7 @@ function hgBind(){
   const cv = $('hgCanvas');
   cv.addEventListener('pointerdown', (e) => {
     if(!hg.open) return; e.preventDefault(); state.solo.lastInteract = Date.now(); hg.touchAt = performance.now();
-    if(hg.fin){ hgShow(hg.i, true); }
+    if(hg.fin){ hgShow(hg.set !== 'me' ? hg.i : hg.all ? 0 : HG_SETS.me.findIndex((x, k) => !hg.star[k]), true); }
     try{ cv.setPointerCapture(e.pointerId); }catch(err){}
     hg.pid = e.pointerId; hg.wait = false; hg.hit = false; hg.p = hgPoint(e); hgMove(hg.p);
   });
@@ -2820,11 +2898,15 @@ function hgBind(){
   $('hangulBtn').addEventListener('click', () => { if(hg.open) hgClose(); else hgOpen(); });
   $('hgClose').addEventListener('click', hgClose);
   $('hgSay').addEventListener('click', () => { state.solo.lastInteract = Date.now(); hgRead(false); });
-  $('hgRedo').addEventListener('click', () => { state.solo.lastInteract = Date.now(); hgShow(hg.i, true); });
+  $('hgRedo').addEventListener('click', () => { state.solo.lastInteract = Date.now(); hgShow(hg.all ? 0 : hg.i, true); });
   $('hgPrev').addEventListener('click', () => { state.solo.lastInteract = Date.now(); hgShow(hg.i - 1); });
   $('hgNext').addEventListener('click', () => { state.solo.lastInteract = Date.now(); hgShow(hg.i + 1); });
-  $('hgList').addEventListener('click', (e) => { const b = e.target.closest('button'); if(b) hgShow(+b.dataset.i); });
-  $('hgTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-set]'); if(b && b.dataset.set !== hg.set){ hg.set = b.dataset.set; hgShow(0); } });
+  $('hgList').addEventListener('click', (e) => { const b = e.target.closest('button'); if(!b) return; state.solo.lastInteract = Date.now(); if(b.classList.contains('edit')) hgNameAsk(); else hgShow(+b.dataset.i); });
+  $('hgName').addEventListener('submit', hgNameDone);
+  $('hgNameNo').addEventListener('click', hgNameHide);
+  $('hgTabs').addEventListener('click', (e) => { const b = e.target.closest('[data-set]'); if(!b) return; state.solo.lastInteract = Date.now();
+    if(b.dataset.set === 'me' && !hgNameReady()){ hgNameAsk(); return; }
+    if(b.dataset.set !== hg.set){ hg.set = b.dataset.set; hg.n = 0; hgShow(0); } });
 }
 
 /* ===================== 2) 실시간 통화 (PeerJS) ===================== */
@@ -3506,8 +3588,8 @@ function buildAiPrompt(fairyKey){
   let p = FAIRY_AI_PROMPTS[fairyKey] || FAIRY_AI_PROMPTS.ruby;
   p += AI_EXTRA_RULES;
   p += fairyKey === 'santa' ? AI_VOICE_RULES_SANTA : AI_VOICE_RULES;
-  if(FLY_CHARS[fairyKey]) p += '\n\n[날아다니기] 당신은 날개로 화면 밖까지 날아다닐 수 있어요. 아이가 날아 달라고 하거나 날개 이야기를 하면 fly_around 도구를 부르고 "슈웅, 나 난다!"처럼 짧게 말하세요. [버튼: 날기]가 오면 이미 날고 있는 것이니 도구를 부르지 말고 신나게 한마디만 하세요.';
-  p += '\n\n[한글 놀이] 아이는 한글을 막 배우기 시작했어요. 화면에 큰 글자 카드를 띄우고 손가락으로 따라 쓰는 놀이가 있어요.\n- [한글 카드: 글자 "가", 낱말 "가방"]이 오면 그 카드가 보이는 것이니 "가! 가방 할 때 가! 따라 해 볼까?"처럼 글자를 천천히 또박또박 읽어 주세요.\n- [한글 완성: ...]이 오면 다 쓴 것이니 짧게 칭찬하고 글자를 한 번 더 읽어 주세요.\n- 아이가 따라 말하면 발음을 지적하거나 점수를 매기지 말고 칭찬만 하세요. 한 번에 한두 문장만 말하세요.\n- 아이가 글자를 알고 싶어 하거나 다른 글자를 보여 달라고 하면 show_letter 도구로 카드를 띄우고 바로 읽어 주세요.';
+  if(FLY_CHARS[fairyKey]) p += '\n\n[날아다니기] 당신은 ' + (FLY_CHARS[fairyKey].cloud ? '폭신한 구름을 타고' : '날개로') + ' 화면 밖까지 날아다닐 수 있어요. 아이가 날아 달라고 하거나 ' + (FLY_CHARS[fairyKey].cloud ? '구름' : '날개') + ' 이야기를 하면 fly_around 도구를 부르고 짧게 신나는 한마디를 하세요. [버튼: 날기]가 오면 이미 날고 있는 것이니 도구를 부르지 말고 신나게 한마디만 하세요.';
+  p += '\n\n[한글 놀이] 아이는 한글을 막 배우기 시작했어요. 화면에 큰 글자 카드를 띄우고 손가락으로 따라 쓰는 놀이가 있어요.\n- [한글 카드: 글자 "가", 낱말 "가방"]이 오면 그 카드가 보이는 것이니 "가! 가방 할 때 가! 따라 해 볼까?"처럼 글자를 천천히 또박또박 읽어 주세요.\n- [한글 완성: ...]이 오면 다 쓴 것이니 짧게 칭찬하고 글자를 한 번 더 읽어 주세요.\n- [이름 쓰기: 이름 "…", 지금 글자 "…"]이 오면 아이가 자기 이름을 쓰는 중이니 지금 글자만 또박또박 짧게 읽어 주세요.\n- [이름 완성: 이름 "…"]이 오면 이름을 불러 주며 크게 칭찬해 주세요.\n- 아이가 따라 말하면 발음을 지적하거나 점수를 매기지 말고 칭찬만 하세요. 한 번에 한두 문장만 말하세요.\n- 아이가 글자를 알고 싶어 하거나 다른 글자를 보여 달라고 하면 show_letter 도구로 카드를 띄우고 바로 읽어 주세요.';
   if(cfg.note) p += '\n\n오늘의 한 마디: ' + cfg.note;
   return p;
 }
@@ -3552,7 +3634,7 @@ function buildAiSetup(fairyKey, model, handle){
           required: ['name']
         }
       }
-    ].concat([{ name: 'show_letter', description: '한글 놀이의 글자 카드를 화면에 띄웁니다. 아이가 글자를 보여 달라거나 한글 놀이를 하자고 할 때 부르세요.', parameters: { type: 'OBJECT', properties: { letter: { type: 'STRING', enum: [...new Set(HG_SETS.ga.concat(HG_SETS.a).map(x => x[0]))], description: '보여 줄 글자' } }, required: ['letter'] } }], FLY_CHARS[fairyKey] ? [{ name: 'fly_around', description: '날개로 화면 전체를 날아다니는 모습을 보여 줍니다. 아이가 날아 달라고 할 때 부르세요.' }] : []) }],
+    ].concat([{ name: 'show_letter', description: '한글 놀이의 글자 카드를 화면에 띄웁니다. 아이가 글자를 보여 달라거나 한글 놀이를 하자고 할 때 부르세요.', parameters: { type: 'OBJECT', properties: { letter: { type: 'STRING', enum: [...new Set(HG_SETS.ga.concat(HG_SETS.a).map(x => x[0])), '이름'], description: '보여 줄 글자. 아이가 자기 이름을 쓰고 싶어 하면 "이름"' } }, required: ['letter'] } }], FLY_CHARS[fairyKey] ? [{ name: 'fly_around', description: '화면 전체를 날아다니는 모습을 보여 줍니다. 아이가 날아 달라고 할 때 부르세요.' }] : []) }],
     inputAudioTranscription: {},
     outputAudioTranscription: {},
     realtimeInputConfig: {
@@ -3962,7 +4044,7 @@ function handleAiToolCalls(calls){
       responses.push({ id: c.id, name: nm, response: { ok: ok, expression: ok ? ex : '' } });
     } else if(nm === 'show_letter'){
       const ok = hgOpen(String(args.letter || '').trim(), true);
-      responses.push({ id: c.id, name: nm, response: ok ? { ok: true, letter: hgCard()[0], word: hgCard()[2] } : { ok: false } });
+      responses.push({ id: c.id, name: nm, response: !ok ? { ok: false } : hg.set !== 'me' && String(args.letter).trim() === '이름' ? { ok: true, note: '이름을 적는 칸을 띄웠어요. 엄마나 아빠에게 적어 달라고 말해 주세요.' } : { ok: true, letter: hgCard()[0], word: hgCard()[2] } });
     } else if(nm === 'fly_around'){
       responses.push({ id: c.id, name: nm, response: { ok: fly.on || flyTour() } });
     } else if(nm === 'set_caller_name'){
@@ -4299,14 +4381,10 @@ function bindEvents(){
   hgBind();
   $('solo').addEventListener('pointerdown', flyTouch, true);
   window.addEventListener('resize', flyResize);
-  setTimeout(() => flyLoad('ruby'), 1500);        // 전화를 걸자마자 날아올 수 있게 미리 준비
+  setTimeout(async () => { for(const k in FLY_CHARS) await flyLoad(k); }, 1500);        // 전화를 걸자마자 날아올 수 있게 차례로 미리 준비
   $('soloDock').addEventListener('click', (e) => {
     const b = e.target.closest('.action'); if(!b) return;
     soloAction(b.dataset.act);
-  });
-  $('answerPop').addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if(!b) return;
-    answerAct(b.dataset.ans);
   });
 
   // 로비
